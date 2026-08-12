@@ -1,0 +1,58 @@
+<div class="login-wrapper">
+  <div class="login-card">
+
+    <h1 class="login-title">Plataforma Pedagógica</h1>
+    <p class="login-subtitle">Acesse com suas credenciais institucionais</p>
+
+    <form [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+
+      <div class="campo">
+        <label for="email">E-mail</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="seu@email.com"
+          autocomplete="username"
+        />
+        <span class="erro-campo" *ngIf="campo('email')?.invalid && campo('email')?.touched">
+          Informe um e-mail válido.
+        </span>
+      </div>
+
+      <div class="campo">
+        <label for="senha">Senha</label>
+        <input
+          id="senha"
+          type="password"
+          formControlName="senha"
+          placeholder="••••••••"
+          autocomplete="current-password"
+        />
+        <span class="erro-campo" *ngIf="campo('senha')?.invalid && campo('senha')?.touched">
+          A senha deve ter ao menos 8 caracteres.
+        </span>
+      </div>
+
+      <div class="campo">
+        <label for="idInstituicao">Código da Instituição</label>
+        <input
+          id="idInstituicao"
+          type="number"
+          formControlName="idInstituicao"
+          placeholder="Ex: 1"
+        />
+        <span class="erro-campo" *ngIf="campo('idInstituicao')?.invalid && campo('idInstituicao')?.touched">
+          Informe o código da instituição.
+        </span>
+      </div>
+
+      <div class="erro-geral" *ngIf="erro">{{ erro }}</div>
+
+      <button type="submit" class="btn-entrar" [disabled]="carregando">
+        {{ carregando ? 'Entrando...' : 'Entrar' }}
+      </button>
+
+    </form>
+  </div>
+</div>
