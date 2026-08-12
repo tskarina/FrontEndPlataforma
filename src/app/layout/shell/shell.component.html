@@ -1,0 +1,67 @@
+<mat-sidenav-container class="shell-container">
+
+  <mat-sidenav #sidenav
+    [mode]="isMobile ? 'over' : 'side'"
+    [opened]="!isMobile"
+    class="shell-sidenav">
+
+    <div class="sidenav-logo">
+      <mat-icon class="logo-icon">auto_stories</mat-icon>
+      <div>
+        <div class="logo-title">Plataforma</div>
+        <div class="logo-sub">Pedagógica</div>
+      </div>
+    </div>
+
+    <mat-nav-list class="nav-list">
+      <a mat-list-item routerLink="/dashboard" routerLinkActive="active-link">
+        <mat-icon matListItemIcon>dashboard</mat-icon>
+        <span matListItemTitle>Dashboard</span>
+      </a>
+      <a mat-list-item routerLink="/alunos" routerLinkActive="active-link">
+        <mat-icon matListItemIcon>people</mat-icon>
+        <span matListItemTitle>Alunos</span>
+      </a>
+      <a mat-list-item routerLink="/observacoes" routerLinkActive="active-link">
+        <mat-icon matListItemIcon>edit_note</mat-icon>
+        <span matListItemTitle>Observações</span>
+      </a>
+    </mat-nav-list>
+
+    <div class="sidenav-footer">
+      <div class="user-chip">
+        <div class="user-avatar">{{ iniciais }}</div>
+        <div class="user-info">
+          <div class="user-email">{{ usuario?.email }}</div>
+          <div class="user-role">{{ roleLabel }}</div>
+        </div>
+      </div>
+    </div>
+
+  </mat-sidenav>
+
+  <mat-sidenav-content class="shell-content">
+
+    <mat-toolbar class="shell-toolbar">
+      <button mat-icon-button *ngIf="isMobile" (click)="sidenav.toggle()">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <span class="toolbar-titulo">{{ tituloPagina }}</span>
+      <span class="spacer"></span>
+      <button mat-icon-button
+        (click)="toggleTema()"
+        [matTooltip]="isDark ? 'Tema claro' : 'Tema noturno'">
+        <mat-icon>{{ isDark ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
+      <button mat-icon-button matTooltip="Sair" (click)="sair()">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </mat-toolbar>
+
+    <div class="shell-page">
+      <router-outlet></router-outlet>
+    </div>
+
+  </mat-sidenav-content>
+
+</mat-sidenav-container>

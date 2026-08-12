@@ -14,6 +14,7 @@ export class LoginComponent {
   form: FormGroup;
   erro: string | null = null;
   carregando = false;
+  mostrarSenha = false;
 
   constructor(
     private fb: FormBuilder,
@@ -21,9 +22,9 @@ export class LoginComponent {
     private router: Router
   ) {
     this.form = this.fb.group({
-      email:          ['', [Validators.required, Validators.email]],
-      senha:          ['', [Validators.required, Validators.minLength(8)]],
-      idInstituicao:  ['', [Validators.required, Validators.min(1)]]
+      email:         ['', [Validators.required, Validators.email]],
+      senha:         ['', [Validators.required, Validators.minLength(8)]],
+      idInstituicao: ['', [Validators.required, Validators.min(1)]]
     });
   }
 

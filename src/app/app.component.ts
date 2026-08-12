@@ -1,11 +1,16 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 
 @Component({
   selector: 'app-root',
-  templateUrl: './app.component.html',
   standalone: false,
-  styleUrl: './app.component.scss'
+  template: '<router-outlet></router-outlet>'
 })
-export class AppComponent {
-  title = 'FrontEndPlataforma';
+export class AppComponent implements OnInit {
+  ngOnInit(): void {
+    const saved = localStorage.getItem('theme');
+    const prefereDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (saved === 'dark' || (!saved && prefereDark)) {
+      document.documentElement.classList.add('dark');
+    }
+  }
 }

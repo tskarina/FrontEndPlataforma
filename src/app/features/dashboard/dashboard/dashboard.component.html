@@ -1,1 +1,33 @@
-<p>dashboard works!</p>
+<div class="dashboard">
+
+  <!-- Cabeçalho -->
+  <div class="dash-header">
+    <div>
+      <h1 class="dash-saudacao">Olá, {{ primeiroNome | titlecase }} 👋</h1>
+      <p class="dash-sub">{{ dataHoje }}</p>
+    </div>
+  </div>
+
+  <!-- Skeletons enquanto carrega -->
+  <div class="cards-grid" *ngIf="carregando">
+    <div class="metric-card skeleton" *ngFor="let i of [1,2,3,4,5]"></div>
+  </div>
+
+  <!-- Cards de métricas -->
+  <div class="cards-grid" *ngIf="!carregando">
+    <mat-card class="metric-card" [class.destaque]="card.destaque"
+      *ngFor="let card of cards; let i = index"
+      [style.animation-delay]="(i * 60) + 'ms'">
+      <mat-card-content>
+        <div class="metric-top">
+          <div class="metric-icon" [class.icon-destaque]="card.destaque">
+            <mat-icon>{{ card.icone }}</mat-icon>
+          </div>
+        </div>
+        <div class="metric-num">{{ valorCard(card.campo) | number }}</div>
+        <div class="metric-label">{{ card.label }}</div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+</div>

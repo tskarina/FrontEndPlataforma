@@ -1,1 +1,127 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+
+// ── Material M3 Theme ──────────────────────────────────────────────────────
+html {
+  @include mat.theme((
+    color: (
+      theme-type: light,
+      primary: mat.$blue-palette,
+      tertiary: mat.$orange-palette,
+    ),
+    density: (scale: -1),
+  ));
+}
+
+html.dark {
+  @include mat.theme((
+    color: (
+      theme-type: dark,
+      primary: mat.$blue-palette,
+      tertiary: mat.$orange-palette,
+    ),
+  ));
+}
+
+// ── CSS Design Tokens ──────────────────────────────────────────────────────
+:root {
+  --c-bg:        #F5F7FF;
+  --c-surface:   #FFFFFF;
+  --c-sidebar:   #1E3A8A;
+  --c-sidebar-dk:#162d70;
+  --c-border:    #DDE3F0;
+  --c-text:      #0D1525;
+  --c-text-2:    #5E6E8A;
+  --c-primary:   #1D4ED8;
+  --c-accent:    #EA580C;
+  --c-accent-lt: #FFF1EC;
+  --c-success:   #059669;
+  --c-error:     #DC2626;
+  --c-shadow:    rgba(13, 21, 37, .08);
+  --c-shadow-md: rgba(13, 21, 37, .14);
+}
+
+html.dark {
+  --c-bg:        #0B1120;
+  --c-surface:   #162032;
+  --c-sidebar:   #0D1F52;
+  --c-sidebar-dk:#081540;
+  --c-border:    #253347;
+  --c-text:      #EDF2FA;
+  --c-text-2:    #7A8EA8;
+  --c-primary:   #6B9FFF;
+  --c-accent:    #FB8C50;
+  --c-accent-lt: #3A1800;
+  --c-success:   #10B981;
+  --c-error:     #F87171;
+  --c-shadow:    rgba(0, 0, 0, .35);
+  --c-shadow-md: rgba(0, 0, 0, .5);
+}
+
+// ── Global Reset ───────────────────────────────────────────────────────────
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  transition: background .25s, color .25s;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: var(--c-text);
+  line-height: 1.25;
+}
+
+// ── Material overrides ─────────────────────────────────────────────────────
+.mat-mdc-card {
+  --mdc-elevated-card-container-color: var(--c-surface);
+  --mdc-outlined-card-container-color: var(--c-surface);
+}
+
+.mat-mdc-form-field {
+  width: 100%;
+}
+
+.mat-drawer-container {
+  background: var(--c-bg) !important;
+}
+
+.mat-drawer {
+  background: var(--c-sidebar) !important;
+  border-right: none !important;
+}
+
+.mat-toolbar {
+  background: var(--c-surface) !important;
+  border-bottom: 1px solid var(--c-border) !important;
+  color: var(--c-text) !important;
+}
+
+.mat-mdc-nav-list .mat-mdc-list-item {
+  color: rgba(255, 255, 255, .65) !important;
+  border-radius: 8px !important;
+  margin: 2px 8px !important;
+}
+
+.mat-mdc-nav-list .mat-mdc-list-item:hover {
+  background: rgba(255, 255, 255, .08) !important;
+  color: #fff !important;
+}
+
+.mat-mdc-nav-list .mat-mdc-list-item.active-link {
+  background: rgba(255, 255, 255, .14) !important;
+  color: #fff !important;
+}
+
+.mat-mdc-nav-list .mat-icon {
+  color: inherit !important;
+}
+
+.mat-mdc-progress-bar {
+  --mdc-linear-progress-track-color: transparent;
+}
