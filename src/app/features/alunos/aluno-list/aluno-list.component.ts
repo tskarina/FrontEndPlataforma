@@ -66,7 +66,7 @@ export class AlunoListComponent implements OnInit {
   }
 
   podeAdicionar(): boolean {
-    return ['COORDENADOR', 'ORIENTADOR', 'DIRETOR'].includes(this.role);
+    return this.role === 'SECRETARIA';
   }
 
   abrirDialog(): void {
