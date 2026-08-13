@@ -22,7 +22,7 @@
         <mat-icon matListItemIcon>people</mat-icon>
         <span matListItemTitle>Alunos</span>
       </a>
-      <a mat-list-item routerLink="/observacoes" routerLinkActive="active-link">
+      <a mat-list-item routerLink="/observacoes" routerLinkActive="active-link" *ngIf="!isSecretaria">
         <mat-icon matListItemIcon>edit_note</mat-icon>
         <span matListItemTitle>Observações</span>
       </a>

@@ -56,6 +56,10 @@ export class ShellComponent implements OnInit {
     return email.substring(0, 2).toUpperCase();
   }
 
+  get isSecretaria(): boolean {
+    return this.usuario?.role === 'SECRETARIA';
+  }
+
   get roleLabel(): string {
     const map: Record<string, string> = {
       PROFESSOR:    'Professor(a)',
