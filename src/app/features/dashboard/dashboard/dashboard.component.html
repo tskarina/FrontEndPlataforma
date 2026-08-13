@@ -8,26 +8,98 @@
     </div>
   </div>
 
-  <!-- Skeletons enquanto carrega -->
-  <div class="cards-grid" *ngIf="carregando">
-    <div class="metric-card skeleton" *ngFor="let i of [1,2,3,4,5]"></div>
-  </div>
+  <!-- ── SECRETARIA dashboard ────────────────────────── -->
+  <ng-container *ngIf="isSecretaria">
 
-  <!-- Cards de métricas -->
-  <div class="cards-grid" *ngIf="!carregando">
-    <mat-card class="metric-card" [class.destaque]="card.destaque"
-      *ngFor="let card of cards; let i = index"
-      [style.animation-delay]="(i * 60) + 'ms'">
-      <mat-card-content>
-        <div class="metric-top">
-          <div class="metric-icon" [class.icon-destaque]="card.destaque">
-            <mat-icon>{{ card.icone }}</mat-icon>
+    <!-- Skeletons -->
+    <div class="cards-grid" *ngIf="carregando">
+      <div class="metric-card skeleton" *ngFor="let i of [1,2,3,4,5]"></div>
+    </div>
+
+    <ng-container *ngIf="!carregando">
+      <p class="dash-secao">Visão geral da escola</p>
+
+      <div class="cards-grid">
+
+        <mat-card class="metric-card" style="animation-delay: 0ms">
+          <mat-card-content>
+            <div class="metric-top">
+              <div class="metric-icon"><mat-icon>people_alt</mat-icon></div>
+            </div>
+            <div class="metric-num">{{ dadosSecretaria.total | number }}</div>
+            <div class="metric-label">Total de alunos</div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="metric-card card-ativos" style="animation-delay: 60ms">
+          <mat-card-content>
+            <div class="metric-top">
+              <div class="metric-icon icon-ativos"><mat-icon>check_circle</mat-icon></div>
+            </div>
+            <div class="metric-num">{{ dadosSecretaria.ativos | number }}</div>
+            <div class="metric-label">Alunos ativos</div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="metric-card card-transferidos" style="animation-delay: 120ms">
+          <mat-card-content>
+            <div class="metric-top">
+              <div class="metric-icon icon-transferidos"><mat-icon>swap_horiz</mat-icon></div>
+            </div>
+            <div class="metric-num">{{ dadosSecretaria.transferidos | number }}</div>
+            <div class="metric-label">Transferidos</div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="metric-card card-inativos" style="animation-delay: 180ms">
+          <mat-card-content>
+            <div class="metric-top">
+              <div class="metric-icon icon-inativos"><mat-icon>block</mat-icon></div>
+            </div>
+            <div class="metric-num">{{ dadosSecretaria.inativos | number }}</div>
+            <div class="metric-label">Desativados</div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="metric-card" style="animation-delay: 240ms">
+          <mat-card-content>
+            <div class="metric-top">
+              <div class="metric-icon"><mat-icon>class</mat-icon></div>
+            </div>
+            <div class="metric-num">{{ dadosSecretaria.turmas | number }}</div>
+            <div class="metric-label">Turmas</div>
+          </mat-card-content>
+        </mat-card>
+
+      </div>
+    </ng-container>
+  </ng-container>
+
+  <!-- ── Demais perfis (pedagógico) ─────────────────── -->
+  <ng-container *ngIf="!isSecretaria">
+
+    <!-- Skeletons -->
+    <div class="cards-grid" *ngIf="carregando">
+      <div class="metric-card skeleton" *ngFor="let i of [1,2,3,4,5]"></div>
+    </div>
+
+    <!-- Cards de métricas -->
+    <div class="cards-grid" *ngIf="!carregando">
+      <mat-card class="metric-card" [class.destaque]="card.destaque"
+        *ngFor="let card of cards; let i = index"
+        [style.animation-delay]="(i * 60) + 'ms'">
+        <mat-card-content>
+          <div class="metric-top">
+            <div class="metric-icon" [class.icon-destaque]="card.destaque">
+              <mat-icon>{{ card.icone }}</mat-icon>
+            </div>
           </div>
-        </div>
-        <div class="metric-num">{{ valorCard(card.campo) | number }}</div>
-        <div class="metric-label">{{ card.label }}</div>
-      </mat-card-content>
-    </mat-card>
-  </div>
+          <div class="metric-num">{{ valorCard(card.campo) | number }}</div>
+          <div class="metric-label">{{ card.label }}</div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+  </ng-container>
 
 </div>

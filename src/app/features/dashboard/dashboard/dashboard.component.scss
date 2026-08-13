@@ -128,3 +128,30 @@
   text-transform: uppercase;
   letter-spacing: .06em;
 }
+
+// ── Secretaria card variants ───────────────────────────────────────────────
+.dash-secao {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-text-2);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin: 0 0 16px;
+}
+
+.card-ativos    { border-top-color: #22c55e !important; }
+.card-transferidos { border-top-color: #f59e0b !important; }
+.card-inativos  { border-top-color: #ef4444 !important; }
+
+.icon-ativos {
+  background: color-mix(in srgb, #22c55e 12%, transparent) !important;
+  mat-icon { color: #16a34a !important; }
+}
+.icon-transferidos {
+  background: color-mix(in srgb, #f59e0b 12%, transparent) !important;
+  mat-icon { color: #b45309 !important; }
+}
+.icon-inativos {
+  background: color-mix(in srgb, #ef4444 12%, transparent) !important;
+  mat-icon { color: #dc2626 !important; }
+}
