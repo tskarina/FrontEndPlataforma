@@ -50,7 +50,8 @@ export class PerfilComponent implements OnInit {
       PROFESSOR: 'Professor(a)',
       COORDENADOR: 'Coordenador(a)',
       ORIENTADOR: 'Orientador(a)',
-      DIRETOR: 'Diretor(a)'
+      DIRETOR: 'Diretor(a)',
+      SECRETARIA: 'Secretaria'
     };
     return m[cargo] ?? cargo;
   }

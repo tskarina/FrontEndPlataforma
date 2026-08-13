@@ -5,6 +5,7 @@ export interface AlunoResponse {
   matriculaAluno: string;
   dataNascimentoAluno?: string;
   statusAluno: string;
+  idTurma?: number;
 }
 
 export interface CriarAlunoRequest {

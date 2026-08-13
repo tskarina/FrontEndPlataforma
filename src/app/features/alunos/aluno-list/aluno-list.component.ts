@@ -17,6 +17,7 @@ export class AlunoListComponent implements OnInit {
   filtrados: AlunoResponse[] = [];
   carregando = true;
   busca = '';
+  filtroStatus: 'TODOS' | 'ATIVO' | 'TRANSFERIDO' | 'INATIVO' = 'TODOS';
 
   private idInstituicao!: number;
   role = '';
@@ -54,14 +55,20 @@ export class AlunoListComponent implements OnInit {
 
   aplicarFiltro(): void {
     const termo = this.busca.toLowerCase();
-    this.filtrados = this.alunos.filter(a =>
-      a.nomeAluno.toLowerCase().includes(termo) ||
-      a.matriculaAluno.toLowerCase().includes(termo)
-    );
+    this.filtrados = this.alunos.filter(a => {
+      const baterTexto = a.nomeAluno.toLowerCase().includes(termo) || a.matriculaAluno.toLowerCase().includes(termo);
+      const baterStatus = this.filtroStatus === 'TODOS' || a.statusAluno === this.filtroStatus;
+      return baterTexto && baterStatus;
+    });
   }
 
   onBusca(valor: string): void {
     this.busca = valor;
+    this.aplicarFiltro();
+  }
+
+  onFiltroStatus(valor: string): void {
+    this.filtroStatus = (valor as any) || 'TODOS';
     this.aplicarFiltro();
   }
 

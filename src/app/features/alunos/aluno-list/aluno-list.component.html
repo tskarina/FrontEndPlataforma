@@ -11,12 +11,21 @@
     </button>
   </div>
 
-  <!-- Busca -->
-  <mat-form-field appearance="outline" class="campo-busca">
-    <mat-label>Buscar por nome ou matrícula</mat-label>
-    <input matInput [value]="busca" (input)="onBusca($any($event.target).value)" />
-    <mat-icon matSuffix>search</mat-icon>
-  </mat-form-field>
+  <!-- Busca + filtro -->
+  <div class="barra-filtros">
+    <mat-form-field appearance="outline" class="campo-busca">
+      <mat-label>Buscar por nome ou matrícula</mat-label>
+      <input matInput [value]="busca" (input)="onBusca($any($event.target).value)" />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    <mat-chip-listbox class="chips-status" [value]="filtroStatus" (change)="onFiltroStatus($event.value)">
+      <mat-chip-option value="TODOS">Todos</mat-chip-option>
+      <mat-chip-option value="ATIVO">Ativos</mat-chip-option>
+      <mat-chip-option value="TRANSFERIDO">Transferidos</mat-chip-option>
+      <mat-chip-option value="INATIVO">Desativados</mat-chip-option>
+    </mat-chip-listbox>
+  </div>
 
   <!-- Skeleton -->
   <div *ngIf="carregando" class="grid-alunos">
@@ -33,8 +42,10 @@
           <span class="aluno-matricula">Matrícula: {{ aluno.matriculaAluno }}</span>
           <span class="aluno-idade" *ngIf="aluno.dataNascimentoAluno">{{ calcularIdade(aluno.dataNascimentoAluno) }}</span>
         </div>
-        <span class="badge-status" [class.ativo]="aluno.statusAluno === 'ATIVO'">
-          {{ aluno.statusAluno === 'ATIVO' ? 'Ativo' : 'Inativo' }}
+        <span class="badge-status"
+          [class.ativo]="aluno.statusAluno === 'ATIVO'"
+          [class.transferido]="aluno.statusAluno === 'TRANSFERIDO'">
+          {{ aluno.statusAluno === 'ATIVO' ? 'Ativo' : aluno.statusAluno === 'TRANSFERIDO' ? 'Transferido' : 'Inativo' }}
         </span>
         <button mat-icon-button *ngIf="podeAdicionar()" [matMenuTriggerFor]="menu" class="btn-acoes">
           <mat-icon>more_vert</mat-icon>

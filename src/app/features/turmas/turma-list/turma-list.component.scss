@@ -1,0 +1,192 @@
+.page-turmas {
+  animation: fadeIn .3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--c-text);
+  margin: 0 0 4px;
+}
+
+.page-sub {
+  font-size: 13px;
+  color: var(--c-text-2);
+  margin: 0;
+}
+
+.grid-turmas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.skeleton {
+  height: 130px;
+  border-radius: 14px;
+  background: linear-gradient(
+    90deg,
+    var(--c-border) 25%,
+    color-mix(in srgb, var(--c-border) 60%, var(--c-surface)) 50%,
+    var(--c-border) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.card-turma {
+  border-radius: 14px !important;
+  background: var(--c-surface) !important;
+  border: 1px solid var(--c-border) !important;
+  border-top: 3px solid var(--c-primary) !important;
+  box-shadow: 0 2px 8px var(--c-shadow) !important;
+  transition: transform .2s, box-shadow .2s;
+  animation: cardIn .35s ease both;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px var(--c-shadow-md) !important;
+  }
+
+  mat-card-content {
+    padding: 16px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.turma-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.turma-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--c-primary) 12%, transparent);
+  color: var(--c-primary);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.turma-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.turma-nome {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--c-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.turma-detalhe {
+  font-size: 12px;
+  color: var(--c-text-2);
+}
+
+.badge-turno {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--c-primary) 12%, transparent);
+  color: var(--c-primary);
+  flex-shrink: 0;
+}
+
+.turma-stats {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 10px 0 2px;
+  border-top: 1px solid var(--c-border);
+}
+
+.stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.stat-divider {
+  width: 1px;
+  height: 28px;
+  background: var(--c-border);
+}
+
+.stat-num {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+
+  &.ativos       { color: #16a34a; }
+  &.transferidos { color: #b45309; }
+  &.inativos     { color: var(--c-text-2); }
+}
+
+.stat-label {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--c-text-2);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.estado-vazio {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 0;
+  color: var(--c-text-2);
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    opacity: .4;
+    margin-bottom: 12px;
+  }
+
+  p { margin: 0; font-size: 14px; }
+}

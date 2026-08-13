@@ -25,6 +25,7 @@ export class ShellComponent implements OnInit {
     '/dashboard':   'Dashboard',
     '/alunos':      'Alunos',
     '/observacoes': 'Observações',
+    '/turmas':      'Turmas',
     '/perfil':      'Meu Perfil',
   };
 
@@ -66,6 +67,7 @@ export class ShellComponent implements OnInit {
       COORDENADOR:  'Coordenador(a)',
       ORIENTADOR:   'Orientador(a)',
       DIRETOR:      'Diretor(a)',
+      SECRETARIA:   'Secretaria',
     };
     return map[this.usuario?.role ?? ''] ?? this.usuario?.role ?? '';
   }

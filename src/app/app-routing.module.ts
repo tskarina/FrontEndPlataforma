@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { blockSecretariaGuard } from './core/guards/block-secretaria.guard';
 import { ShellComponent } from './layout/shell/shell.component';
 
 const routes: Routes = [
@@ -24,7 +25,12 @@ const routes: Routes = [
       },
       {
         path: 'observacoes',
+        canActivate: [blockSecretariaGuard],
         loadChildren: () => import('./features/observacoes/observacoes.module').then(m => m.ObservacoesModule)
+      },
+      {
+        path: 'turmas',
+        loadChildren: () => import('./features/turmas/turmas.module').then(m => m.TurmasModule)
       },
       {
         path: 'perfil',

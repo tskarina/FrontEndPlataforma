@@ -1,0 +1,57 @@
+<div class="page-turmas">
+
+  <!-- Cabeçalho -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Turmas</h1>
+      <p class="page-sub">{{ turmas.length }} turma{{ turmas.length !== 1 ? 's' : '' }} cadastrada{{ turmas.length !== 1 ? 's' : '' }}</p>
+    </div>
+  </div>
+
+  <!-- Skeleton -->
+  <div *ngIf="carregando" class="grid-turmas">
+    <div class="skeleton" *ngFor="let i of [1,2,3,4,5,6]"></div>
+  </div>
+
+  <!-- Grid -->
+  <div *ngIf="!carregando" class="grid-turmas">
+
+    <mat-card class="card-turma" *ngFor="let t of turmas">
+      <mat-card-content>
+        <div class="turma-top">
+          <div class="turma-avatar">{{ iniciais(t.nomeTurma) }}</div>
+          <div class="turma-info">
+            <span class="turma-nome">{{ t.nomeTurma }}</span>
+            <span class="turma-detalhe">{{ t.serie }}</span>
+          </div>
+          <span class="badge-turno">{{ labelTurno(t.turno) }}</span>
+        </div>
+
+        <div class="turma-stats">
+          <div class="stat">
+            <span class="stat-num ativos">{{ t.totalAtivos }}</span>
+            <span class="stat-label">Ativos</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <span class="stat-num transferidos">{{ t.totalTransferidos }}</span>
+            <span class="stat-label">Transfer.</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <span class="stat-num inativos">{{ t.totalInativos }}</span>
+            <span class="stat-label">Inativos</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Vazio -->
+    <div class="estado-vazio" *ngIf="turmas.length === 0">
+      <mat-icon>class</mat-icon>
+      <p>Nenhuma turma encontrada.</p>
+    </div>
+
+  </div>
+
+</div>

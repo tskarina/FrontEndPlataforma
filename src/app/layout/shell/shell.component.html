@@ -26,6 +26,10 @@
         <mat-icon matListItemIcon>edit_note</mat-icon>
         <span matListItemTitle>Observações</span>
       </a>
+      <a mat-list-item routerLink="/turmas" routerLinkActive="active-link" *ngIf="isSecretaria">
+        <mat-icon matListItemIcon>class</mat-icon>
+        <span matListItemTitle>Turmas</span>
+      </a>
     </mat-nav-list>
 
     <div class="sidenav-footer">
