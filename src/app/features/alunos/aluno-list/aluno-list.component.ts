@@ -23,7 +23,8 @@ export class AlunoListComponent implements OnInit {
   turmas: TurmaResponse[] = [];
   carregando = true;
   busca = '';
-  filtroStatus: 'TODOS' | 'ATIVO' | 'TRANSFERIDO' | 'INATIVO' = 'TODOS';
+  filtroStatus: 'TODOS' | 'ATIVO' | 'TRANSFERIDO' | 'INATIVO' | 'SEMTURMA' = 'TODOS';
+  ordenacao: 'NOME_ASC' | 'NOME_DESC' | 'DATA_DESC' | 'DATA_ASC' = 'NOME_ASC';
 
   private idInstituicao!: number;
   role = '';
@@ -69,11 +70,25 @@ export class AlunoListComponent implements OnInit {
 
   aplicarFiltro(): void {
     const termo = this.busca.toLowerCase();
-    this.filtrados = this.alunos.filter(a => {
-      const baterTexto = a.nomeAluno.toLowerCase().includes(termo) || a.matriculaAluno.toLowerCase().includes(termo);
-      const baterStatus = this.filtroStatus === 'TODOS' || a.statusAluno === this.filtroStatus;
+    let lista = this.alunos.filter(a => {
+      const baterTexto = !termo || a.nomeAluno.toLowerCase().includes(termo) || a.matriculaAluno.toLowerCase().includes(termo);
+      const baterStatus =
+        this.filtroStatus === 'TODOS' ? true :
+        this.filtroStatus === 'SEMTURMA' ? !a.idTurma :
+        a.statusAluno === this.filtroStatus;
       return baterTexto && baterStatus;
     });
+
+    lista = lista.sort((a, b) => {
+      switch (this.ordenacao) {
+        case 'NOME_ASC':   return a.nomeAluno.localeCompare(b.nomeAluno);
+        case 'NOME_DESC':  return b.nomeAluno.localeCompare(a.nomeAluno);
+        case 'DATA_DESC':  return new Date(b.criadoEm).getTime() - new Date(a.criadoEm).getTime();
+        case 'DATA_ASC':   return new Date(a.criadoEm).getTime() - new Date(b.criadoEm).getTime();
+      }
+    });
+
+    this.filtrados = lista;
   }
 
   onBusca(valor: string): void {
@@ -84,6 +99,15 @@ export class AlunoListComponent implements OnInit {
   onFiltroStatus(valor: string): void {
     this.filtroStatus = (valor as any) || 'TODOS';
     this.aplicarFiltro();
+  }
+
+  onOrdenacao(valor: string): void {
+    this.ordenacao = valor as any;
+    this.aplicarFiltro();
+  }
+
+  get semTurmaCount(): number {
+    return this.alunos.filter(a => !a.idTurma).length;
   }
 
   podeAdicionar(): boolean {

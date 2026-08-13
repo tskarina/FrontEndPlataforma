@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { TurmaResponse } from '../models/turma.model';
+import { TurmaResponse, CriarTurmaRequest } from '../models/turma.model';
 
 @Injectable({ providedIn: 'root' })
 export class TurmaService {
@@ -12,5 +12,9 @@ export class TurmaService {
 
   listar(idInstituicao: number): Observable<TurmaResponse[]> {
     return this.http.get<TurmaResponse[]>(`${this.api}?idInstituicao=${idInstituicao}`);
+  }
+
+  criar(request: CriarTurmaRequest): Observable<TurmaResponse> {
+    return this.http.post<TurmaResponse>(this.api, request);
   }
 }

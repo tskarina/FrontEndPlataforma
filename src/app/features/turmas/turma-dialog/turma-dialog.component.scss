@@ -1,0 +1,27 @@
+.dialog-titulo {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700 !important;
+  color: var(--c-text) !important;
+  padding-bottom: 8px;
+}
+
+.dialog-corpo {
+  padding: 8px 24px 16px !important;
+  min-width: 380px;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+}
+
+.campo-full {
+  width: 100%;
+}
+
+.campos-row {
+  display: flex;
+  gap: 12px;
+}
+
+.campo-metade {
+  flex: 1;
+}

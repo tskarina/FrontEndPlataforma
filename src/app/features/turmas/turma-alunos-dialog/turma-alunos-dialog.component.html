@@ -1,0 +1,53 @@
+<div class="turma-alunos-dialog">
+
+  <div class="dialog-header">
+    <div>
+      <h2 class="dialog-titulo">{{ turma.nomeTurma }}</h2>
+      <p class="dialog-sub">{{ alunos.length }} aluno{{ alunos.length !== 1 ? 's' : '' }} nesta turma</p>
+    </div>
+    <button mat-icon-button mat-dialog-close class="btn-fechar">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Busca -->
+  <mat-form-field appearance="outline" class="campo-busca" *ngIf="!carregando && alunos.length > 0">
+    <mat-label>Buscar por nome ou matrícula</mat-label>
+    <input matInput [(ngModel)]="busca" />
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+
+  <!-- Skeleton -->
+  <div *ngIf="carregando" class="lista-alunos">
+    <div class="skeleton-item" *ngFor="let i of [1,2,3,4,5]"></div>
+  </div>
+
+  <!-- Lista -->
+  <div *ngIf="!carregando" class="lista-alunos">
+    <div class="aluno-item" *ngFor="let a of filtrados">
+      <div class="aluno-avatar">{{ a.nomeAluno.charAt(0).toUpperCase() }}</div>
+      <div class="aluno-info">
+        <span class="aluno-nome">{{ a.nomeAluno }}</span>
+        <span class="aluno-sub">{{ a.matriculaAluno }}{{ a.dataNascimentoAluno ? ' · ' + calcularIdade(a.dataNascimentoAluno) : '' }}</span>
+      </div>
+      <span class="badge-status"
+        [class.ativo]="a.statusAluno === 'ATIVO'"
+        [class.transferido]="a.statusAluno === 'TRANSFERIDO'">
+        {{ statusLabel(a.statusAluno) }}
+      </span>
+    </div>
+
+    <!-- Vazio após busca -->
+    <div class="estado-vazio" *ngIf="filtrados.length === 0 && busca">
+      <mat-icon>search_off</mat-icon>
+      <p>Nenhum aluno encontrado para "{{ busca }}"</p>
+    </div>
+
+    <!-- Turma vazia -->
+    <div class="estado-vazio" *ngIf="alunos.length === 0">
+      <mat-icon>school</mat-icon>
+      <p>Nenhum aluno nesta turma ainda.</p>
+    </div>
+  </div>
+
+</div>

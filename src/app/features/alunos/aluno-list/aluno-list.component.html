@@ -29,7 +29,20 @@
       <mat-chip-option value="ATIVO">Ativos</mat-chip-option>
       <mat-chip-option value="TRANSFERIDO">Transferidos</mat-chip-option>
       <mat-chip-option value="INATIVO">Desativados</mat-chip-option>
+      <mat-chip-option value="SEMTURMA" class="chip-semturma">
+        Sem turma <span class="chip-count" *ngIf="semTurmaCount > 0">{{ semTurmaCount }}</span>
+      </mat-chip-option>
     </mat-chip-listbox>
+
+    <mat-form-field appearance="outline" class="campo-ordenar">
+      <mat-label>Ordenar por</mat-label>
+      <mat-select [value]="ordenacao" (selectionChange)="onOrdenacao($event.value)">
+        <mat-option value="NOME_ASC">Nome A → Z</mat-option>
+        <mat-option value="NOME_DESC">Nome Z → A</mat-option>
+        <mat-option value="DATA_DESC">Mais recentes</mat-option>
+        <mat-option value="DATA_ASC">Mais antigos</mat-option>
+      </mat-select>
+    </mat-form-field>
   </div>
 
   <!-- Skeleton -->

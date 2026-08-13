@@ -6,10 +6,15 @@
       <h1 class="page-title">Turmas</h1>
       <p class="page-sub">{{ turmas.length }} turma{{ turmas.length !== 1 ? 's' : '' }} cadastrada{{ turmas.length !== 1 ? 's' : '' }}</p>
     </div>
-    <button mat-stroked-button class="btn-promover" (click)="abrirRematricula()" [disabled]="carregando || turmas.length < 2"
-      matTooltip="Mover alunos ativos de uma turma para outra">
-      <mat-icon>upgrade</mat-icon> Promover turma
-    </button>
+    <div class="header-acoes">
+      <button mat-stroked-button class="btn-promover" (click)="abrirRematricula()" [disabled]="carregando || turmas.length < 2"
+        matTooltip="Mover alunos ativos de uma turma para outra">
+        <mat-icon>upgrade</mat-icon> Promover turma
+      </button>
+      <button mat-flat-button class="btn-nova" (click)="abrirNovaTurma()">
+        <mat-icon>add</mat-icon> Nova turma
+      </button>
+    </div>
   </div>
 
   <!-- Skeleton -->
@@ -20,7 +25,7 @@
   <!-- Grid -->
   <div *ngIf="!carregando" class="grid-turmas">
 
-    <mat-card class="card-turma" *ngFor="let t of turmas">
+    <mat-card class="card-turma card-clicavel" *ngFor="let t of turmas" (click)="verAlunos(t)" matTooltip="Ver alunos desta turma">
       <mat-card-content>
         <div class="turma-top">
           <div class="turma-avatar">{{ iniciais(t.nomeTurma) }}</div>

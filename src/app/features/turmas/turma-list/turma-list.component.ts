@@ -6,6 +6,8 @@ import { AlunoService } from '../../../core/services/aluno.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { TurmaResponse } from '../../../core/models/turma.model';
 import { TurmaRematriculaDialogComponent } from '../turma-rematricula-dialog/turma-rematricula-dialog.component';
+import { TurmaAlunosDialogComponent } from '../turma-alunos-dialog/turma-alunos-dialog.component';
+import { TurmaDialogComponent } from '../turma-dialog/turma-dialog.component';
 
 interface TurmaCard extends TurmaResponse {
   totalAtivos: number;
@@ -79,6 +81,24 @@ export class TurmaListComponent implements OnInit {
     });
     ref.afterClosed().subscribe(ok => {
       if (ok) this.ngOnInit();
+    });
+  }
+
+  verAlunos(turma: TurmaCard): void {
+    this.dialog.open(TurmaAlunosDialogComponent, {
+      data: { turma },
+      width: '520px',
+      maxHeight: '80vh',
+    });
+  }
+
+  abrirNovaTurma(): void {
+    const ref = this.dialog.open(TurmaDialogComponent, {
+      data: { idInstituicao: this.idInstituicao },
+      width: '480px',
+    });
+    ref.afterClosed().subscribe(criada => {
+      if (criada) this.ngOnInit();
     });
   }
 }

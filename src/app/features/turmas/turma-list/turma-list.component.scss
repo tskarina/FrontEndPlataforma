@@ -14,6 +14,25 @@
   margin-bottom: 24px;
 }
 
+.header-acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-nova {
+  background: var(--c-primary) !important;
+  color: #fff !important;
+  border-radius: 10px !important;
+  font-weight: 600;
+  gap: 6px;
+}
+
+.card-clicavel {
+  cursor: pointer;
+  &:hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(--c-shadow-md) !important; }
+}
+
 .btn-promover {
   border-radius: 10px !important;
   font-weight: 600;

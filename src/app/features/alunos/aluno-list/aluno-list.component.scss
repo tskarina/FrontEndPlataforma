@@ -70,6 +70,30 @@
   padding-top: 4px;
 }
 
+.chip-semturma {
+  border-color: #f59e0b !important;
+}
+
+.chip-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f59e0b;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  margin-left: 4px;
+}
+
+.campo-ordenar {
+  min-width: 160px;
+  margin-bottom: 0;
+  padding-top: 4px;
+}
+
 .grid-alunos {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));

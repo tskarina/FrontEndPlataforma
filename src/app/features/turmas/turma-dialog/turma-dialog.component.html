@@ -1,0 +1,45 @@
+<h2 mat-dialog-title class="dialog-titulo">Nova Turma</h2>
+
+<mat-dialog-content class="dialog-corpo" [formGroup]="form">
+
+  <mat-form-field appearance="outline" class="campo-full">
+    <mat-label>Nome da turma*</mat-label>
+    <input matInput formControlName="nomeTurma" placeholder="Ex: Turma A, 6º Ano B..." />
+    <mat-error *ngIf="form.get('nomeTurma')?.hasError('required')">Nome obrigatório</mat-error>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="campo-full">
+    <mat-label>Ano letivo*</mat-label>
+    <mat-select formControlName="idAnoLetivo">
+      <mat-option *ngFor="let a of anosLetivos" [value]="a.id">{{ a.anoLetivo }}</mat-option>
+    </mat-select>
+    <mat-hint *ngIf="carregandoAnos">Carregando anos letivos…</mat-hint>
+    <mat-error *ngIf="form.get('idAnoLetivo')?.hasError('required')">Selecione o ano letivo</mat-error>
+  </mat-form-field>
+
+  <div class="campos-row">
+    <mat-form-field appearance="outline" class="campo-metade">
+      <mat-label>Série*</mat-label>
+      <mat-select formControlName="serie">
+        <mat-option *ngFor="let s of series" [value]="s.valor">{{ s.label }}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="form.get('serie')?.hasError('required')">Obrigatório</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="campo-metade">
+      <mat-label>Turno*</mat-label>
+      <mat-select formControlName="turno">
+        <mat-option *ngFor="let t of turnos" [value]="t.valor">{{ t.label }}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="form.get('turno')?.hasError('required')">Obrigatório</mat-error>
+    </mat-form-field>
+  </div>
+
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancelar()" [disabled]="salvando">Cancelar</button>
+  <button mat-flat-button color="primary" (click)="salvar()" [disabled]="form.invalid || salvando">
+    <mat-icon>add</mat-icon> Criar turma
+  </button>
+</mat-dialog-actions>
