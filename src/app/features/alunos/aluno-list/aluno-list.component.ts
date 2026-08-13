@@ -1,4 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { AlunoService } from '../../../core/services/aluno.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { AlunoResponse } from '../../../core/models/aluno.model';
+import { AlunoDialogComponent } from '../aluno-dialog/aluno-dialog.component';
 
 @Component({
   selector: 'app-aluno-list',
@@ -6,6 +12,78 @@ import { Component } from '@angular/core';
   templateUrl: './aluno-list.component.html',
   styleUrl: './aluno-list.component.scss'
 })
-export class AlunoListComponent {
+export class AlunoListComponent implements OnInit {
+  alunos: AlunoResponse[] = [];
+  filtrados: AlunoResponse[] = [];
+  carregando = true;
+  busca = '';
 
+  private idInstituicao!: number;
+  role = '';
+
+  constructor(
+    private alunoService: AlunoService,
+    private authService: AuthService,
+    private dialog: MatDialog,
+    private snack: MatSnackBar
+  ) {}
+
+  ngOnInit(): void {
+    const usuario = this.authService.getUsuarioLogado();
+    if (usuario) {
+      this.idInstituicao = usuario.idInstituicao;
+      this.role = usuario.role;
+    }
+    this.carregar();
+  }
+
+  carregar(): void {
+    this.carregando = true;
+    this.alunoService.listar(this.idInstituicao).subscribe({
+      next: (data) => {
+        this.alunos = data;
+        this.aplicarFiltro();
+        this.carregando = false;
+      },
+      error: () => {
+        this.snack.open('Erro ao carregar alunos.', 'Fechar', { duration: 4000 });
+        this.carregando = false;
+      }
+    });
+  }
+
+  aplicarFiltro(): void {
+    const termo = this.busca.toLowerCase();
+    this.filtrados = this.alunos.filter(a =>
+      a.nomeAluno.toLowerCase().includes(termo) ||
+      a.matriculaAluno.toLowerCase().includes(termo)
+    );
+  }
+
+  onBusca(valor: string): void {
+    this.busca = valor;
+    this.aplicarFiltro();
+  }
+
+  podeAdicionar(): boolean {
+    return ['COORDENADOR', 'ORIENTADOR', 'DIRETOR'].includes(this.role);
+  }
+
+  abrirDialog(): void {
+    const ref = this.dialog.open(AlunoDialogComponent, {
+      width: '480px',
+      data: { idInstituicao: this.idInstituicao }
+    });
+    ref.afterClosed().subscribe(criado => {
+      if (criado) this.carregar();
+    });
+  }
+
+  calcularIdade(dataNascimento?: string): string {
+    if (!dataNascimento) return '—';
+    const anos = Math.floor(
+      (Date.now() - new Date(dataNascimento).getTime()) / (365.25 * 24 * 60 * 60 * 1000)
+    );
+    return `${anos} anos`;
+  }
 }

@@ -1,0 +1,163 @@
+.page-alunos {
+  animation: fadeIn .3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--c-text);
+  margin: 0 0 4px;
+}
+
+.page-sub {
+  font-size: 13px;
+  color: var(--c-text-2);
+  margin: 0;
+}
+
+.btn-novo {
+  background: var(--c-primary) !important;
+  color: #fff !important;
+  border-radius: 10px !important;
+  font-weight: 600;
+  gap: 6px;
+}
+
+.campo-busca {
+  width: 100%;
+  max-width: 420px;
+  margin-bottom: 24px;
+}
+
+.grid-alunos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.skeleton {
+  height: 90px;
+  border-radius: 14px;
+  background: linear-gradient(
+    90deg,
+    var(--c-border) 25%,
+    color-mix(in srgb, var(--c-border) 60%, var(--c-surface)) 50%,
+    var(--c-border) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.card-aluno {
+  border-radius: 14px !important;
+  background: var(--c-surface) !important;
+  border: 1px solid var(--c-border) !important;
+  box-shadow: 0 2px 8px var(--c-shadow) !important;
+  transition: transform .2s, box-shadow .2s;
+  animation: cardIn .35s ease both;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px var(--c-shadow-md) !important;
+  }
+
+  mat-card-content {
+    padding: 16px !important;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.aluno-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c-primary) 15%, transparent);
+  color: var(--c-primary);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.aluno-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.aluno-nome {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--c-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.aluno-matricula,
+.aluno-idade {
+  font-size: 12px;
+  color: var(--c-text-2);
+}
+
+.badge-status {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--c-text-2) 15%, transparent);
+  color: var(--c-text-2);
+  flex-shrink: 0;
+
+  &.ativo {
+    background: color-mix(in srgb, #22c55e 15%, transparent);
+    color: #16a34a;
+  }
+}
+
+.estado-vazio {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 0;
+  color: var(--c-text-2);
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    opacity: .4;
+    margin-bottom: 12px;
+  }
+
+  p { margin: 0; font-size: 14px; }
+}

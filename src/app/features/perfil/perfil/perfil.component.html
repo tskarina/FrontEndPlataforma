@@ -1,1 +1,69 @@
-<p>perfil works!</p>
+<div class="page-perfil">
+
+  <!-- Skeleton -->
+  <div *ngIf="carregando" class="skeleton-perfil">
+    <div class="sk-avatar"></div>
+    <div class="sk-lines">
+      <div class="sk-line sk-line-lg"></div>
+      <div class="sk-line sk-line-md"></div>
+    </div>
+  </div>
+
+  <!-- Dados do usuário -->
+  <div *ngIf="!carregando && usuario" class="perfil-card">
+    <div class="perfil-avatar">{{ usuario.nomeUsuario.charAt(0).toUpperCase() }}</div>
+    <div class="perfil-dados">
+      <h1 class="perfil-nome">{{ usuario.nomeUsuario }}</h1>
+      <span class="perfil-cargo">{{ labelCargo(usuario.cargoEscolar) }}</span>
+      <span class="perfil-email">{{ usuario.emailUsuario }}</span>
+    </div>
+    <span class="badge-ativo" [class.inativo]="!usuario.usuarioAtivo">
+      {{ usuario.usuarioAtivo ? 'Ativo' : 'Inativo' }}
+    </span>
+  </div>
+
+  <!-- Formulário de senha -->
+  <div class="senha-section">
+    <h2 class="section-title">Alterar senha</h2>
+
+    <form [formGroup]="formSenha" (ngSubmit)="alterarSenha()" class="form-senha">
+
+      <mat-form-field appearance="outline">
+        <mat-label>Senha atual</mat-label>
+        <input matInput [type]="mostrarAtual ? 'text' : 'password'" formControlName="senhaAtual" />
+        <button mat-icon-button matSuffix type="button" (click)="mostrarAtual = !mostrarAtual">
+          <mat-icon>{{ mostrarAtual ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <mat-error>Senha atual obrigatória</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nova senha</mat-label>
+        <input matInput [type]="mostrarNova ? 'text' : 'password'" formControlName="novaSenha" />
+        <button mat-icon-button matSuffix type="button" (click)="mostrarNova = !mostrarNova">
+          <mat-icon>{{ mostrarNova ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <mat-error *ngIf="formSenha.get('novaSenha')?.hasError('required')">Nova senha obrigatória</mat-error>
+        <mat-error *ngIf="formSenha.get('novaSenha')?.hasError('minlength')">Mínimo 8 caracteres</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Confirmar nova senha</mat-label>
+        <input matInput [type]="mostrarConfirmar ? 'text' : 'password'" formControlName="confirmarSenha" />
+        <button mat-icon-button matSuffix type="button" (click)="mostrarConfirmar = !mostrarConfirmar">
+          <mat-icon>{{ mostrarConfirmar ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <mat-error *ngIf="formSenha.get('confirmarSenha')?.hasError('required')">Confirmação obrigatória</mat-error>
+        <mat-error *ngIf="formSenha.hasError('senhasDivergentes') && !formSenha.get('confirmarSenha')?.hasError('required')">
+          As senhas não coincidem
+        </mat-error>
+      </mat-form-field>
+
+      <button mat-flat-button type="submit" class="btn-salvar" [disabled]="salvando || formSenha.invalid">
+        {{ salvando ? 'Salvando…' : 'Alterar senha' }}
+      </button>
+
+    </form>
+  </div>
+
+</div>

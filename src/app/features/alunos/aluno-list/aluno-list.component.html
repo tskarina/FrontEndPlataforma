@@ -1,1 +1,49 @@
-<p>aluno-list works!</p>
+<div class="page-alunos">
+
+  <!-- Cabeçalho -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Alunos</h1>
+      <p class="page-sub">{{ filtrados.length }} aluno{{ filtrados.length !== 1 ? 's' : '' }} encontrado{{ filtrados.length !== 1 ? 's' : '' }}</p>
+    </div>
+    <button mat-flat-button class="btn-novo" *ngIf="podeAdicionar()" (click)="abrirDialog()">
+      <mat-icon>add</mat-icon> Novo aluno
+    </button>
+  </div>
+
+  <!-- Busca -->
+  <mat-form-field appearance="outline" class="campo-busca">
+    <mat-label>Buscar por nome ou matrícula</mat-label>
+    <input matInput [value]="busca" (input)="onBusca($any($event.target).value)" />
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+
+  <!-- Skeleton -->
+  <div *ngIf="carregando" class="grid-alunos">
+    <div class="skeleton" *ngFor="let i of [1,2,3,4,5,6]"></div>
+  </div>
+
+  <!-- Lista -->
+  <div *ngIf="!carregando" class="grid-alunos">
+    <mat-card class="card-aluno" *ngFor="let aluno of filtrados">
+      <mat-card-content>
+        <div class="aluno-avatar">{{ aluno.nomeAluno.charAt(0).toUpperCase() }}</div>
+        <div class="aluno-info">
+          <span class="aluno-nome">{{ aluno.nomeAluno }}</span>
+          <span class="aluno-matricula">Matrícula: {{ aluno.matriculaAluno }}</span>
+          <span class="aluno-idade" *ngIf="aluno.dataNascimentoAluno">{{ calcularIdade(aluno.dataNascimentoAluno) }}</span>
+        </div>
+        <span class="badge-status" [class.ativo]="aluno.statusAluno === 'ATIVO'">
+          {{ aluno.statusAluno === 'ATIVO' ? 'Ativo' : 'Inativo' }}
+        </span>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Vazio -->
+    <div class="estado-vazio" *ngIf="filtrados.length === 0">
+      <mat-icon>school</mat-icon>
+      <p>Nenhum aluno encontrado.</p>
+    </div>
+  </div>
+
+</div>

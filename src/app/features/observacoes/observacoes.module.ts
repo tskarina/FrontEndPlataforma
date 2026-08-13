@@ -1,14 +1,35 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatChipsModule } from '@angular/material/chips';
 
 import { ObservacoesRoutingModule } from './observacoes-routing.module';
-
+import { ObservacaoListComponent } from './observacao-list/observacao-list.component';
+import { ObservacaoDialogComponent } from './observacao-dialog/observacao-dialog.component';
 
 @NgModule({
-  declarations: [],
+  declarations: [ObservacaoListComponent, ObservacaoDialogComponent],
   imports: [
     CommonModule,
-    ObservacoesRoutingModule
+    ReactiveFormsModule,
+    ObservacoesRoutingModule,
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatDialogModule,
+    MatSnackBarModule,
+    MatChipsModule,
   ]
 })
-export class ObservacoesModule { }
+export class ObservacoesModule {}

@@ -125,3 +125,33 @@ h1, h2, h3, h4 {
 .mat-mdc-progress-bar {
   --mdc-linear-progress-track-color: transparent;
 }
+
+// ── Utilitários globais ────────────────────────────────────────────────────
+.w-full { width: 100%; }
+
+// Dialog padrão
+mat-dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px !important;
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+}
+
+.btn-salvar {
+  background: var(--c-primary) !important;
+  color: #fff !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+}
+
+// ── Page wrapper padrão ───────────────────────────────────────────────────
+.page-content {
+  padding: 32px;
+  max-width: 1200px;
+}

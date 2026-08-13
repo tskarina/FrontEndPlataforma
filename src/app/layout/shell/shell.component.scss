@@ -85,6 +85,15 @@
   cursor: default;
 
   &:hover { background: rgba(255, 255, 255, .07); }
+  cursor: pointer;
+}
+
+.perfil-icon {
+  color: rgba(255, 255, 255, .3);
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
 }
 
 .user-avatar {

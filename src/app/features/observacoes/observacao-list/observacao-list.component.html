@@ -1,0 +1,62 @@
+<div class="page-obs">
+
+  <!-- Cabeçalho -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Observações Pedagógicas</h1>
+      <p class="page-sub">{{ filtradas.length }} registro{{ filtradas.length !== 1 ? 's' : '' }}</p>
+    </div>
+    <button mat-flat-button class="btn-novo" (click)="abrirDialog()">
+      <mat-icon>add</mat-icon> Nova observação
+    </button>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filtros-row">
+    <mat-form-field appearance="outline" class="campo-busca">
+      <mat-label>Buscar</mat-label>
+      <input matInput [value]="busca" (input)="onBusca($any($event.target).value)" />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="campo-cat">
+      <mat-label>Categoria</mat-label>
+      <mat-select [value]="categoriaFiltro" (selectionChange)="onCategoria($event.value)">
+        <mat-option *ngFor="let c of categorias" [value]="c.valor">{{ c.label }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <!-- Skeleton -->
+  <div *ngIf="carregando" class="lista-obs">
+    <div class="skeleton" *ngFor="let i of [1,2,3,4]"></div>
+  </div>
+
+  <!-- Lista -->
+  <div *ngIf="!carregando" class="lista-obs">
+    <mat-card class="card-obs" *ngFor="let obs of filtradas">
+      <mat-card-content>
+        <div class="obs-top">
+          <span class="badge-cat" [class]="corCategoria(obs.categoria)">
+            {{ labelCategoria(obs.categoria) }}
+          </span>
+          <span class="badge-escopo">{{ obs.escopo === 'INDIVIDUAL' ? 'Individual' : 'Turma' }}</span>
+          <span class="obs-data">{{ formatarData(obs.dataObservacao) }}</span>
+        </div>
+        <p class="obs-desc">{{ obs.descricao }}</p>
+        <div class="obs-sujeitos" *ngIf="obs.sujeitos.length > 0">
+          <mat-chip *ngFor="let s of obs.sujeitos" class="chip-sujeito">
+            {{ s.nomeAluno }}
+            <span class="chip-papel">{{ s.papel === 'PROTAGONISTA' ? '★' : '○' }}</span>
+          </mat-chip>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <div class="estado-vazio" *ngIf="filtradas.length === 0">
+      <mat-icon>notes</mat-icon>
+      <p>Nenhuma observação encontrada.</p>
+    </div>
+  </div>
+
+</div>

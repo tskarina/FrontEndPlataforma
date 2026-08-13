@@ -29,12 +29,13 @@
     </mat-nav-list>
 
     <div class="sidenav-footer">
-      <div class="user-chip">
+      <div class="user-chip" routerLink="/perfil" matTooltip="Meu perfil" matTooltipPosition="right">
         <div class="user-avatar">{{ iniciais }}</div>
         <div class="user-info">
           <div class="user-email">{{ usuario?.email }}</div>
           <div class="user-role">{{ roleLabel }}</div>
         </div>
+        <mat-icon class="perfil-icon">chevron_right</mat-icon>
       </div>
     </div>
 
