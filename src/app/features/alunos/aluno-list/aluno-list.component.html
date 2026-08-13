@@ -34,7 +34,7 @@
 
   <!-- Lista -->
   <div *ngIf="!carregando" class="grid-alunos">
-    <mat-card class="card-aluno" *ngFor="let aluno of filtrados">
+    <mat-card class="card-aluno card-clicavel" *ngFor="let aluno of filtrados" (click)="verDetalhe(aluno, $event)">
       <mat-card-content>
         <div class="aluno-avatar">{{ aluno.nomeAluno.charAt(0).toUpperCase() }}</div>
         <div class="aluno-info">

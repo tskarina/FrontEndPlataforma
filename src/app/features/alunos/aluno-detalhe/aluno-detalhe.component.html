@@ -1,0 +1,78 @@
+<div class="detalhe-sheet">
+
+  <div class="sheet-handle"></div>
+
+  <!-- Avatar + nome + status -->
+  <div class="detalhe-header">
+    <div class="detalhe-avatar">{{ aluno.nomeAluno.charAt(0).toUpperCase() }}</div>
+    <div class="detalhe-nome-bloco">
+      <h2 class="detalhe-nome">{{ aluno.nomeAluno }}</h2>
+      <span class="badge-status"
+        [class.ativo]="aluno.statusAluno === 'ATIVO'"
+        [class.transferido]="aluno.statusAluno === 'TRANSFERIDO'">
+        {{ aluno.statusAluno === 'ATIVO' ? 'Ativo' : aluno.statusAluno === 'TRANSFERIDO' ? 'Transferido' : 'Inativo' }}
+      </span>
+    </div>
+    <button mat-icon-button class="btn-fechar" (click)="fechar()" matTooltip="Fechar">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <!-- Dados -->
+  <div class="detalhe-campos">
+
+    <div class="campo-item">
+      <mat-icon class="campo-icone">badge</mat-icon>
+      <div class="campo-info">
+        <span class="campo-label">Matrícula</span>
+        <span class="campo-valor">{{ aluno.matriculaAluno }}</span>
+      </div>
+    </div>
+
+    <div class="campo-item">
+      <mat-icon class="campo-icone">class</mat-icon>
+      <div class="campo-info">
+        <span class="campo-label">Turma atual</span>
+        <span class="campo-valor">{{ nomeTurmaAtual }}</span>
+      </div>
+    </div>
+
+    <div class="campo-item">
+      <mat-icon class="campo-icone">cake</mat-icon>
+      <div class="campo-info">
+        <span class="campo-label">Data de nascimento</span>
+        <span class="campo-valor">
+          {{ aluno.dataNascimentoAluno ? formatarData(aluno.dataNascimentoAluno) + ' · ' + calcularIdade(aluno.dataNascimentoAluno) : '—' }}
+        </span>
+      </div>
+    </div>
+
+    <div class="campo-item">
+      <mat-icon class="campo-icone">calendar_today</mat-icon>
+      <div class="campo-info">
+        <span class="campo-label">Cadastrado em</span>
+        <span class="campo-valor">{{ formatarData(aluno.criadoEm) }}</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Ações SECRETARIA -->
+  <div class="detalhe-acoes" *ngIf="isSecretaria && aluno.statusAluno === 'ATIVO'">
+    <mat-divider></mat-divider>
+    <div class="acoes-row">
+      <button mat-stroked-button class="btn-acao" (click)="trocarTurma()" [disabled]="atualizando">
+        <mat-icon>swap_horiz</mat-icon> Trocar turma
+      </button>
+      <button mat-stroked-button class="btn-acao btn-transferir" (click)="transferir()" [disabled]="atualizando">
+        <mat-icon>directions_walk</mat-icon> Transferir
+      </button>
+      <button mat-stroked-button class="btn-acao btn-desativar" (click)="desativar()" [disabled]="atualizando">
+        <mat-icon>block</mat-icon> Desativar
+      </button>
+    </div>
+  </div>
+
+</div>

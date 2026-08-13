@@ -10,13 +10,19 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatSelectModule } from '@angular/material/select';
+import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { AlunosRoutingModule } from './alunos-routing.module';
 import { AlunoListComponent } from './aluno-list/aluno-list.component';
 import { AlunoDialogComponent } from './aluno-dialog/aluno-dialog.component';
+import { AlunoDetalheComponent } from './aluno-detalhe/aluno-detalhe.component';
+import { AlunoTrocarTurmaDialogComponent } from './aluno-trocar-turma-dialog/aluno-trocar-turma-dialog.component';
 
 @NgModule({
-  declarations: [AlunoListComponent, AlunoDialogComponent],
+  declarations: [AlunoListComponent, AlunoDialogComponent, AlunoDetalheComponent, AlunoTrocarTurmaDialogComponent],
   imports: [
     CommonModule,
     ReactiveFormsModule,
@@ -30,6 +36,10 @@ import { AlunoDialogComponent } from './aluno-dialog/aluno-dialog.component';
     MatMenuModule,
     MatChipsModule,
     MatSnackBarModule,
+    MatSelectModule,
+    MatBottomSheetModule,
+    MatDividerModule,
+    MatTooltipModule,
   ]
 })
 export class AlunosModule {}

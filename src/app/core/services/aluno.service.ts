@@ -25,4 +25,8 @@ export class AlunoService {
   transferir(id: number): Observable<AlunoResponse> {
     return this.http.patch<AlunoResponse>(`${this.api}/${id}/transferir`, {});
   }
+
+  mudarTurma(id: number, idTurma: number): Observable<AlunoResponse> {
+    return this.http.patch<AlunoResponse>(`${this.api}/${id}/turma`, { idTurma });
+  }
 }

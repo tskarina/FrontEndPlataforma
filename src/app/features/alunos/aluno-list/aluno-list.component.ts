@@ -1,10 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AlunoService } from '../../../core/services/aluno.service';
+import { TurmaService } from '../../../core/services/turma.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { AlunoResponse } from '../../../core/models/aluno.model';
+import { TurmaResponse } from '../../../core/models/turma.model';
 import { AlunoDialogComponent } from '../aluno-dialog/aluno-dialog.component';
+import { AlunoDetalheComponent } from '../aluno-detalhe/aluno-detalhe.component';
 
 @Component({
   selector: 'app-aluno-list',
@@ -15,6 +19,7 @@ import { AlunoDialogComponent } from '../aluno-dialog/aluno-dialog.component';
 export class AlunoListComponent implements OnInit {
   alunos: AlunoResponse[] = [];
   filtrados: AlunoResponse[] = [];
+  turmas: TurmaResponse[] = [];
   carregando = true;
   busca = '';
   filtroStatus: 'TODOS' | 'ATIVO' | 'TRANSFERIDO' | 'INATIVO' = 'TODOS';
@@ -24,8 +29,10 @@ export class AlunoListComponent implements OnInit {
 
   constructor(
     private alunoService: AlunoService,
+    private turmaService: TurmaService,
     private authService: AuthService,
     private dialog: MatDialog,
+    private bottomSheet: MatBottomSheet,
     private snack: MatSnackBar
   ) {}
 
@@ -35,6 +42,9 @@ export class AlunoListComponent implements OnInit {
       this.idInstituicao = usuario.idInstituicao;
       this.role = usuario.role;
     }
+    this.turmaService.listar(this.idInstituicao).subscribe({
+      next: (t) => { this.turmas = t; }
+    });
     this.carregar();
   }
 
@@ -95,6 +105,23 @@ export class AlunoListComponent implements OnInit {
         this.carregar();
       },
       error: () => this.snack.open('Erro ao transferir aluno.', 'Fechar', { duration: 4000 })
+    });
+  }
+
+  verDetalhe(aluno: AlunoResponse, event: Event): void {
+    const target = event.target as HTMLElement;
+    if (target.closest('button')) return;
+    const sheet = this.bottomSheet.open(AlunoDetalheComponent, {
+      data: {
+        aluno,
+        turmas: this.turmas,
+        isSecretaria: this.podeAdicionar(),
+        idInstituicao: this.idInstituicao,
+      },
+      panelClass: 'detalhe-panel',
+    });
+    sheet.afterDismissed().subscribe(result => {
+      if (result?.atualizado) this.carregar();
     });
   }
 

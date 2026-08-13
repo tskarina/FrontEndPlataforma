@@ -81,6 +81,8 @@
   100% { background-position: -200% 0; }
 }
 
+.card-clicavel { cursor: pointer; }
+
 .card-aluno {
   border-radius: 14px !important;
   background: var(--c-surface) !important;

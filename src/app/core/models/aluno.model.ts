@@ -6,11 +6,13 @@ export interface AlunoResponse {
   dataNascimentoAluno?: string;
   statusAluno: string;
   idTurma?: number;
+  criadoEm: string;
 }
 
 export interface CriarAlunoRequest {
   idInstituicao: number;
   nomeAluno: string;
   matriculaAluno: string;
+  idTurma: number;
   dataNascimentoAluno?: string;
 }

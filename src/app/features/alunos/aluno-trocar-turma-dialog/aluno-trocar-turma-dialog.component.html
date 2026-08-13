@@ -1,0 +1,22 @@
+<h2 mat-dialog-title>Trocar turma</h2>
+
+<mat-dialog-content [formGroup]="form">
+  <p class="dialog-sub">{{ data.aluno.nomeAluno }}</p>
+
+  <mat-form-field appearance="outline" class="w-full">
+    <mat-label>Nova turma</mat-label>
+    <mat-select formControlName="idTurma">
+      <mat-option *ngFor="let t of turmasDisponiveis" [value]="t.id">
+        {{ t.nomeTurma }}
+      </mat-option>
+    </mat-select>
+    <mat-error *ngIf="form.get('idTurma')?.hasError('required')">Selecione uma turma</mat-error>
+  </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancelar</button>
+  <button mat-flat-button class="btn-salvar" (click)="salvar()" [disabled]="salvando || form.invalid">
+    {{ salvando ? 'Salvando…' : 'Confirmar' }}
+  </button>
+</mat-dialog-actions>
