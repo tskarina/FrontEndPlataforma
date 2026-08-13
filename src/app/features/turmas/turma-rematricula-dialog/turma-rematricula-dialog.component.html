@@ -1,0 +1,44 @@
+<h2 mat-dialog-title class="dialog-titulo">Promover turma</h2>
+
+<mat-dialog-content class="dialog-corpo">
+
+  <p class="dialog-descricao">
+    Move todos os alunos <strong>ativos</strong> de uma turma para outra de forma automática.
+  </p>
+
+  <mat-form-field appearance="outline" class="campo-full">
+    <mat-label>Turma de origem</mat-label>
+    <mat-select [(ngModel)]="turmaOrigemId" (ngModelChange)="onOrigemChange()">
+      <mat-option *ngFor="let t of turmas" [value]="t.id">{{ t.nomeTurma }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <div class="alunos-preview" *ngIf="turmaOrigemId">
+    <span *ngIf="carregandoAlunos" class="preview-texto">Carregando alunos…</span>
+    <span *ngIf="!carregandoAlunos && alunosDaOrigem.length > 0" class="preview-texto">
+      <mat-icon class="preview-icone">people</mat-icon>
+      {{ alunosDaOrigem.length }} aluno(s) ativo(s) serão movidos
+    </span>
+    <span *ngIf="!carregandoAlunos && alunosDaOrigem.length === 0" class="preview-texto preview-vazio">
+      Nenhum aluno ativo nesta turma
+    </span>
+  </div>
+
+  <mat-form-field appearance="outline" class="campo-full" *ngIf="turmaOrigemId && alunosDaOrigem.length > 0">
+    <mat-label>Turma de destino</mat-label>
+    <mat-select [(ngModel)]="turmaDestinoId">
+      <mat-option *ngFor="let t of turmasDestino" [value]="t.id">{{ t.nomeTurma }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-progress-bar *ngIf="promovendo" mode="determinate" [value]="progresso" class="barra-progresso"></mat-progress-bar>
+
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancelar()" [disabled]="promovendo">Cancelar</button>
+  <button mat-flat-button color="primary" (click)="promover()" [disabled]="!podePromover">
+    <mat-icon>upgrade</mat-icon>
+    Promover {{ alunosDaOrigem.length > 0 ? alunosDaOrigem.length + ' aluno(s)' : '' }}
+  </button>
+</mat-dialog-actions>

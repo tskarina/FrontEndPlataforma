@@ -143,6 +143,23 @@
 .card-transferidos { border-top-color: #f59e0b !important; }
 .card-inativos  { border-top-color: #ef4444 !important; }
 
+.grafico-card {
+  border-radius: 14px !important;
+  background: var(--c-surface) !important;
+  border: 1px solid var(--c-border) !important;
+  box-shadow: 0 2px 8px var(--c-shadow) !important;
+
+  mat-card-content {
+    padding: 20px !important;
+  }
+}
+
+.grafico-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
 .icon-ativos {
   background: color-mix(in srgb, #22c55e 12%, transparent) !important;
   mat-icon { color: #16a34a !important; }

@@ -1,9 +1,9 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AlunoService } from '../../../core/services/aluno.service';
-import { AlunoResponse } from '../../../core/models/aluno.model';
+import { AlunoResponse, HistoricoAluno } from '../../../core/models/aluno.model';
 import { TurmaResponse } from '../../../core/models/turma.model';
 import { AlunoTrocarTurmaDialogComponent } from '../aluno-trocar-turma-dialog/aluno-trocar-turma-dialog.component';
 
@@ -20,13 +20,14 @@ export interface AlunoDetalheData {
   templateUrl: './aluno-detalhe.component.html',
   styleUrl: './aluno-detalhe.component.scss',
 })
-export class AlunoDetalheComponent {
+export class AlunoDetalheComponent implements OnInit {
 
   aluno: AlunoResponse;
   turmas: TurmaResponse[];
   isSecretaria: boolean;
   idInstituicao: number;
   atualizando = false;
+  historico: HistoricoAluno | null = null;
 
   constructor(
     @Inject(MAT_BOTTOM_SHEET_DATA) data: AlunoDetalheData,
@@ -39,6 +40,12 @@ export class AlunoDetalheComponent {
     this.turmas = data.turmas;
     this.isSecretaria = data.isSecretaria;
     this.idInstituicao = data.idInstituicao;
+  }
+
+  ngOnInit(): void {
+    this.alunoService.historico(this.aluno.id).subscribe({
+      next: h => { this.historico = h; },
+    });
   }
 
   get nomeTurmaAtual(): string {

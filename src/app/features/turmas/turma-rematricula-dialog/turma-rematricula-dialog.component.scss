@@ -1,0 +1,54 @@
+.dialog-titulo {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700 !important;
+  color: var(--c-text) !important;
+  padding-bottom: 8px;
+}
+
+.dialog-corpo {
+  padding: 8px 24px 16px !important;
+  min-width: 380px;
+  max-width: 440px;
+}
+
+.dialog-descricao {
+  font-size: 13px;
+  color: var(--c-text-2);
+  margin: 0 0 20px;
+  line-height: 1.5;
+}
+
+.campo-full {
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.alunos-preview {
+  display: flex;
+  align-items: center;
+  margin: 0 0 16px;
+}
+
+.preview-texto {
+  font-size: 13px;
+  color: var(--c-text-2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.preview-icone {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: var(--c-primary);
+}
+
+.preview-vazio {
+  color: #b45309;
+}
+
+.barra-progresso {
+  margin-top: 16px;
+  border-radius: 4px;
+}

@@ -6,6 +6,10 @@
       <h1 class="page-title">Turmas</h1>
       <p class="page-sub">{{ turmas.length }} turma{{ turmas.length !== 1 ? 's' : '' }} cadastrada{{ turmas.length !== 1 ? 's' : '' }}</p>
     </div>
+    <button mat-stroked-button class="btn-promover" (click)="abrirRematricula()" [disabled]="carregando || turmas.length < 2"
+      matTooltip="Mover alunos ativos de uma turma para outra">
+      <mat-icon>upgrade</mat-icon> Promover turma
+    </button>
   </div>
 
   <!-- Skeleton -->

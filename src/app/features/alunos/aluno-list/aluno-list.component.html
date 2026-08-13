@@ -6,9 +6,14 @@
       <h1 class="page-title">Alunos</h1>
       <p class="page-sub">{{ filtrados.length }} aluno{{ filtrados.length !== 1 ? 's' : '' }} encontrado{{ filtrados.length !== 1 ? 's' : '' }}</p>
     </div>
-    <button mat-flat-button class="btn-novo" *ngIf="podeAdicionar()" (click)="abrirDialog()">
-      <mat-icon>add</mat-icon> Novo aluno
-    </button>
+    <div class="header-acoes">
+      <button mat-stroked-button class="btn-exportar" (click)="exportarCSV()" matTooltip="Exportar lista atual como CSV">
+        <mat-icon>download</mat-icon> Exportar
+      </button>
+      <button mat-flat-button class="btn-novo" *ngIf="podeAdicionar()" (click)="abrirDialog()">
+        <mat-icon>add</mat-icon> Novo aluno
+      </button>
+    </div>
   </div>
 
   <!-- Busca + filtro -->

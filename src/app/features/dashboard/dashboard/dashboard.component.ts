@@ -19,6 +19,8 @@ export class DashboardComponent implements OnInit {
   isSecretaria = false;
 
   dadosSecretaria = { total: 0, ativos: 0, transferidos: 0, inativos: 0, turmas: 0 };
+  mesesGrafico: { mes: string; count: number }[] = [];
+  maxGrafico = 1;
 
   constructor(
     private dashboardService: DashboardService,
@@ -56,10 +58,31 @@ export class DashboardComponent implements OnInit {
           inativos: alunos.filter(a => a.statusAluno === 'INATIVO').length,
           turmas: turmas.length
         };
+        this.computarGrafico(alunos.map(a => a.criadoEm).filter(Boolean) as string[]);
         this.carregando = false;
       },
       error: () => { this.carregando = false; }
     });
+  }
+
+  private computarGrafico(datas: string[]): void {
+    const counts: Record<string, number> = {};
+    const now = new Date();
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      counts[key] = 0;
+    }
+    datas.forEach(iso => {
+      const d = new Date(iso);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      if (key in counts) counts[key]++;
+    });
+    this.mesesGrafico = Object.entries(counts).map(([key, count]) => ({
+      mes: new Date(key + '-02').toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''),
+      count,
+    }));
+    this.maxGrafico = Math.max(...this.mesesGrafico.map(m => m.count), 1);
   }
 
   get primeiroNome(): string {

@@ -28,6 +28,19 @@
   margin: 0;
 }
 
+.header-acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-exportar {
+  border-radius: 10px !important;
+  font-weight: 600;
+  color: var(--c-text-2) !important;
+  gap: 6px;
+}
+
 .btn-novo {
   background: var(--c-primary) !important;
   color: #fff !important;

@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -31,6 +32,7 @@ export class AlunoListComponent implements OnInit {
     private alunoService: AlunoService,
     private turmaService: TurmaService,
     private authService: AuthService,
+    private route: ActivatedRoute,
     private dialog: MatDialog,
     private bottomSheet: MatBottomSheet,
     private snack: MatSnackBar
@@ -45,6 +47,8 @@ export class AlunoListComponent implements OnInit {
     this.turmaService.listar(this.idInstituicao).subscribe({
       next: (t) => { this.turmas = t; }
     });
+    const buscaParam = this.route.snapshot.queryParamMap.get('busca');
+    if (buscaParam) this.busca = buscaParam;
     this.carregar();
   }
 
@@ -123,6 +127,27 @@ export class AlunoListComponent implements OnInit {
     sheet.afterDismissed().subscribe(result => {
       if (result?.atualizado) this.carregar();
     });
+  }
+
+  exportarCSV(): void {
+    const linhas = [
+      ['Nome', 'Matrícula', 'Status', 'Data Nascimento', 'Cadastrado em'],
+      ...this.filtrados.map(a => [
+        a.nomeAluno,
+        a.matriculaAluno,
+        a.statusAluno,
+        a.dataNascimentoAluno ?? '',
+        a.criadoEm,
+      ])
+    ];
+    const csv = linhas.map(l => l.join(';')).join('\r\n');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `alunos_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   abrirDialog(): void {

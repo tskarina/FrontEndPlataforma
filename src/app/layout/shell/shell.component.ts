@@ -1,10 +1,12 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, HostListener, OnInit, ViewChild } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { MatSidenav } from '@angular/material/sidenav';
+import { MatDialog } from '@angular/material/dialog';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { filter } from 'rxjs/operators';
 import { AuthService } from '../../core/services/auth.service';
 import { UsuarioLogado } from '../../core/models/auth.model';
+import { BuscaGlobalComponent } from '../busca-global/busca-global.component';
 
 @Component({
   selector: 'app-shell',
@@ -33,7 +35,27 @@ export class ShellComponent implements OnInit {
     private authService: AuthService,
     private router: Router,
     private breakpoint: BreakpointObserver,
+    private dialog: MatDialog,
   ) {}
+
+  @HostListener('document:keydown', ['$event'])
+  onKeydown(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && event.key === 'k') {
+      event.preventDefault();
+      this.abrirBuscaGlobal();
+    }
+  }
+
+  abrirBuscaGlobal(): void {
+    const idInstituicao = this.usuario?.idInstituicao;
+    if (!idInstituicao) return;
+    this.dialog.open(BuscaGlobalComponent, {
+      data: { idInstituicao },
+      panelClass: 'busca-global-panel',
+      maxWidth: '520px',
+      width: '92vw',
+    });
+  }
 
   ngOnInit(): void {
     this.usuario = this.authService.getUsuarioLogado();

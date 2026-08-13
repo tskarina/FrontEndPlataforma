@@ -1,0 +1,47 @@
+<div class="busca-global">
+
+  <div class="busca-campo">
+    <mat-icon class="busca-icone">search</mat-icon>
+    <input
+      class="busca-input"
+      placeholder="Buscar aluno por nome ou matrícula…"
+      (input)="buscar($any($event.target).value)"
+      autofocus />
+    <span class="busca-esc" (click)="fechar()">Esc</span>
+  </div>
+
+  <!-- Loading -->
+  <div class="busca-estado" *ngIf="carregando">
+    <mat-icon class="estado-icone spin">refresh</mat-icon>
+    <span>Carregando…</span>
+  </div>
+
+  <!-- Resultados -->
+  <div class="busca-resultados" *ngIf="!carregando && filtrados.length > 0">
+    <div class="busca-item" *ngFor="let a of filtrados" (click)="selecionar(a)">
+      <div class="item-avatar">{{ a.nomeAluno.charAt(0).toUpperCase() }}</div>
+      <div class="item-info">
+        <span class="item-nome">{{ a.nomeAluno }}</span>
+        <span class="item-mat">{{ a.matriculaAluno }}</span>
+      </div>
+      <span class="item-badge"
+        [class.ativo]="a.statusAluno === 'ATIVO'"
+        [class.transferido]="a.statusAluno === 'TRANSFERIDO'">
+        {{ statusLabel(a.statusAluno) }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Vazio após busca -->
+  <div class="busca-estado" *ngIf="!carregando && termo && filtrados.length === 0">
+    <mat-icon class="estado-icone">search_off</mat-icon>
+    <span>Nenhum aluno encontrado para "{{ termo }}"</span>
+  </div>
+
+  <!-- Placeholder inicial -->
+  <div class="busca-estado busca-dica" *ngIf="!carregando && !termo">
+    <mat-icon class="estado-icone">manage_search</mat-icon>
+    <span>Digite para buscar um aluno</span>
+  </div>
+
+</div>

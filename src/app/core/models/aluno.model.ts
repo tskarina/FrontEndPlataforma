@@ -9,6 +9,12 @@ export interface AlunoResponse {
   criadoEm: string;
 }
 
+export interface HistoricoAluno {
+  idAluno: number;
+  totalObservacoes: number;
+  totalIntervencoes: number;
+}
+
 export interface CriarAlunoRequest {
   idInstituicao: number;
   nomeAluno: string;

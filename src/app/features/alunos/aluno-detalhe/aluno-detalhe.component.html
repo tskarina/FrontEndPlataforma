@@ -59,6 +59,22 @@
 
   </div>
 
+  <!-- Histórico acadêmico -->
+  <div class="historico-bloco" *ngIf="historico">
+    <p class="historico-titulo">Histórico acadêmico</p>
+    <div class="historico-stats">
+      <div class="hstat">
+        <span class="hstat-num">{{ historico.totalObservacoes }}</span>
+        <span class="hstat-label">Observações</span>
+      </div>
+      <div class="hstat-divider"></div>
+      <div class="hstat">
+        <span class="hstat-num">{{ historico.totalIntervencoes }}</span>
+        <span class="hstat-label">Intervenções</span>
+      </div>
+    </div>
+  </div>
+
   <!-- Ações SECRETARIA -->
   <div class="detalhe-acoes" *ngIf="isSecretaria && aluno.statusAluno === 'ATIVO'">
     <mat-divider></mat-divider>

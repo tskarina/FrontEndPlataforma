@@ -1,0 +1,151 @@
+.busca-global {
+  background: var(--c-surface);
+  border-radius: 16px;
+  overflow: hidden;
+  min-width: 480px;
+}
+
+.busca-campo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.busca-icone {
+  color: var(--c-text-2);
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.busca-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 16px;
+  color: var(--c-text);
+  font-family: inherit;
+
+  &::placeholder { color: var(--c-text-2); }
+}
+
+.busca-esc {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--c-text-2);
+  background: var(--c-border);
+  border-radius: 4px;
+  padding: 2px 7px;
+  cursor: pointer;
+  flex-shrink: 0;
+
+  &:hover { background: color-mix(in srgb, var(--c-primary) 15%, var(--c-border)); }
+}
+
+.busca-resultados {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.busca-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px;
+  cursor: pointer;
+  transition: background .15s;
+  border-bottom: 1px solid var(--c-border);
+
+  &:last-child { border-bottom: none; }
+
+  &:hover {
+    background: color-mix(in srgb, var(--c-primary) 6%, transparent);
+  }
+}
+
+.item-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c-primary) 15%, transparent);
+  color: var(--c-primary);
+  font-weight: 700;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.item-nome {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-mat {
+  font-size: 12px;
+  color: var(--c-text-2);
+}
+
+.item-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--c-text-2) 15%, transparent);
+  color: var(--c-text-2);
+  flex-shrink: 0;
+
+  &.ativo {
+    background: color-mix(in srgb, #22c55e 15%, transparent);
+    color: #16a34a;
+  }
+
+  &.transferido {
+    background: color-mix(in srgb, #f59e0b 15%, transparent);
+    color: #b45309;
+  }
+}
+
+.busca-estado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 20px;
+  color: var(--c-text-2);
+  font-size: 13px;
+}
+
+.estado-icone {
+  font-size: 32px;
+  width: 32px;
+  height: 32px;
+  opacity: .5;
+}
+
+.spin {
+  animation: rodar 1s linear infinite;
+}
+
+@keyframes rodar {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}

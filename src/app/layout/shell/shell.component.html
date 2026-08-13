@@ -53,6 +53,9 @@
       </button>
       <span class="toolbar-titulo">{{ tituloPagina }}</span>
       <span class="spacer"></span>
+      <button mat-icon-button matTooltip="Buscar aluno (Ctrl+K)" (click)="abrirBuscaGlobal()">
+        <mat-icon>search</mat-icon>
+      </button>
       <button mat-icon-button
         (click)="toggleTema()"
         [matTooltip]="isDark ? 'Tema claro' : 'Tema noturno'">
