@@ -7,6 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatDialogModule } from '@angular/material/dialog';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 
 import { AlunosRoutingModule } from './alunos-routing.module';
@@ -25,6 +26,7 @@ import { AlunoDialogComponent } from './aluno-dialog/aluno-dialog.component';
     MatFormFieldModule,
     MatInputModule,
     MatDialogModule,
+    MatMenuModule,
     MatSnackBarModule,
   ]
 })

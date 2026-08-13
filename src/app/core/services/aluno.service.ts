@@ -17,4 +17,12 @@ export class AlunoService {
   criar(dados: CriarAlunoRequest): Observable<AlunoResponse> {
     return this.http.post<AlunoResponse>(this.api, dados);
   }
+
+  desativar(id: number): Observable<AlunoResponse> {
+    return this.http.patch<AlunoResponse>(`${this.api}/${id}/desativar`, {});
+  }
+
+  transferir(id: number): Observable<AlunoResponse> {
+    return this.http.patch<AlunoResponse>(`${this.api}/${id}/transferir`, {});
+  }
 }

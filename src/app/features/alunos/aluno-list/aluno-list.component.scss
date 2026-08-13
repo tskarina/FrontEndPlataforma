@@ -145,6 +145,16 @@
   }
 }
 
+.btn-acoes {
+  color: var(--c-text-2) !important;
+  flex-shrink: 0;
+}
+
+::ng-deep .item-danger {
+  color: #dc2626 !important;
+  mat-icon { color: #dc2626 !important; }
+}
+
 .estado-vazio {
   grid-column: 1 / -1;
   text-align: center;

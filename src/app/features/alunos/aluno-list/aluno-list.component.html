@@ -36,6 +36,17 @@
         <span class="badge-status" [class.ativo]="aluno.statusAluno === 'ATIVO'">
           {{ aluno.statusAluno === 'ATIVO' ? 'Ativo' : 'Inativo' }}
         </span>
+        <button mat-icon-button *ngIf="podeAdicionar()" [matMenuTriggerFor]="menu" class="btn-acoes">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #menu="matMenu">
+          <button mat-menu-item (click)="transferir(aluno)" [disabled]="aluno.statusAluno !== 'ATIVO'">
+            <mat-icon>swap_horiz</mat-icon> Transferir
+          </button>
+          <button mat-menu-item (click)="desativar(aluno)" [disabled]="aluno.statusAluno !== 'ATIVO'" class="item-danger">
+            <mat-icon>block</mat-icon> Desativar
+          </button>
+        </mat-menu>
       </mat-card-content>
     </mat-card>
 

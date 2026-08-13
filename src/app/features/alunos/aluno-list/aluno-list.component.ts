@@ -69,6 +69,28 @@ export class AlunoListComponent implements OnInit {
     return this.role === 'SECRETARIA';
   }
 
+  desativar(aluno: AlunoResponse): void {
+    if (!confirm(`Desativar "${aluno.nomeAluno}"?`)) return;
+    this.alunoService.desativar(aluno.id).subscribe({
+      next: () => {
+        this.snack.open('Aluno desativado.', '', { duration: 3000 });
+        this.carregar();
+      },
+      error: () => this.snack.open('Erro ao desativar aluno.', 'Fechar', { duration: 4000 })
+    });
+  }
+
+  transferir(aluno: AlunoResponse): void {
+    if (!confirm(`Marcar "${aluno.nomeAluno}" como transferido?`)) return;
+    this.alunoService.transferir(aluno.id).subscribe({
+      next: () => {
+        this.snack.open('Aluno transferido.', '', { duration: 3000 });
+        this.carregar();
+      },
+      error: () => this.snack.open('Erro ao transferir aluno.', 'Fechar', { duration: 4000 })
+    });
+  }
+
   abrirDialog(): void {
     const ref = this.dialog.open(AlunoDialogComponent, {
       width: '480px',
