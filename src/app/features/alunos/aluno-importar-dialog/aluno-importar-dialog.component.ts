@@ -1,8 +1,8 @@
 import { Component, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { from } from 'rxjs';
-import { mergeMap, toArray } from 'rxjs/operators';
+import { from, of } from 'rxjs';
+import { catchError, mergeMap, toArray } from 'rxjs/operators';
 import { AlunoService } from '../../../core/services/aluno.service';
 import { TurmaResponse } from '../../../core/models/turma.model';
 
@@ -79,22 +79,38 @@ export class AlunoImportarDialogComponent {
 
     from(validas).pipe(
       mergeMap(l => this.alunoService.criar({
-        idInstituicao:      this.data.idInstituicao,
-        nomeAluno:          l.nomeAluno,
-        matriculaAluno:     l.matriculaAluno,
-        idTurma:            l.idTurma!,
+        idInstituicao:       this.data.idInstituicao,
+        nomeAluno:           l.nomeAluno,
+        matriculaAluno:      l.matriculaAluno,
+        idTurma:             l.idTurma!,
         dataNascimentoAluno: l.dataNascimentoAluno,
       }).pipe(
-        mergeMap(res => { this.progresso++; return [res]; })
+        mergeMap(res => { this.progresso++; return of({ ok: true as const, res }); }),
+        catchError(err => {
+          this.progresso++;
+          const msg = err?.error?.mensagem ?? 'Erro desconhecido';
+          return of({ ok: false as const, matricula: l.matriculaAluno, msg });
+        }),
       ), 3),
       toArray(),
     ).subscribe({
-      next: (criados) => {
-        this.snack.open(`${criados.length} aluno(s) importado(s) com sucesso!`, '', { duration: 4000 });
-        this.dialogRef.close(true);
+      next: (resultados) => {
+        const sucessos = resultados.filter(r => r.ok).length;
+        const falhas   = resultados.filter(r => !r.ok);
+        if (falhas.length === 0) {
+          this.snack.open(`${sucessos} aluno(s) importado(s) com sucesso!`, '', { duration: 4000 });
+        } else {
+          const msgs = falhas.map(f => !f.ok ? `${f.matricula}: ${f.msg}` : '').join('\n');
+          this.snack.open(
+            `${sucessos} importado(s), ${falhas.length} com erro:\n${msgs}`,
+            'Fechar', { duration: 8000 }
+          );
+        }
+        this.importando = false;
+        if (sucessos > 0) this.dialogRef.close(true);
       },
       error: () => {
-        this.snack.open('Erro durante a importação.', 'Fechar', { duration: 4000 });
+        this.snack.open('Erro inesperado durante a importação.', 'Fechar', { duration: 4000 });
         this.importando = false;
       }
     });
