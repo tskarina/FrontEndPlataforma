@@ -98,6 +98,16 @@
     </div>
   </div>
 
+  <!-- Ações PROFESSOR -->
+  <div class="detalhe-acoes" *ngIf="isProfessor">
+    <mat-divider></mat-divider>
+    <div class="acoes-row">
+      <button mat-stroked-button class="btn-acao" (click)="novaObservacao()">
+        <mat-icon>edit_note</mat-icon> Nova observação
+      </button>
+    </div>
+  </div>
+
   <!-- Ações SECRETARIA -->
   <div class="detalhe-acoes" *ngIf="isSecretaria">
     <mat-divider></mat-divider>

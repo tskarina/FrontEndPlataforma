@@ -1,8 +1,10 @@
 import { Component, Inject, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AlunoService } from '../../../core/services/aluno.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { AlunoResponse, HistoricoAluno, MatriculaAlunoResponse } from '../../../core/models/aluno.model';
 import { TurmaResponse } from '../../../core/models/turma.model';
 import { AlunoTrocarTurmaDialogComponent } from '../aluno-trocar-turma-dialog/aluno-trocar-turma-dialog.component';
@@ -36,6 +38,8 @@ export class AlunoDetalheComponent implements OnInit {
     @Inject(MAT_BOTTOM_SHEET_DATA) data: AlunoDetalheData,
     private sheetRef: MatBottomSheetRef<AlunoDetalheComponent>,
     private alunoService: AlunoService,
+    private authService: AuthService,
+    private router: Router,
     private dialog: MatDialog,
     private snack: MatSnackBar,
   ) {
@@ -53,6 +57,17 @@ export class AlunoDetalheComponent implements OnInit {
     this.alunoService.historicoTurmas(this.aluno.id).subscribe({
       next: lista => { this.historicoTurmas = lista; this.carregandoTurmas = false; },
       error: () => { this.carregandoTurmas = false; }
+    });
+  }
+
+  get isProfessor(): boolean {
+    return this.authService.getUsuarioLogado()?.role === 'PROFESSOR';
+  }
+
+  novaObservacao(): void {
+    this.sheetRef.dismiss();
+    this.router.navigate(['/observacoes'], {
+      queryParams: { novaObservacao: 'true', idAluno: this.aluno.id }
     });
   }
 

@@ -44,6 +44,10 @@ export class TurmaListComponent implements OnInit {
     private dialog: MatDialog,
   ) {}
 
+  get isSecretaria(): boolean {
+    return this.authService.getUsuarioLogado()?.role === 'SECRETARIA';
+  }
+
   ngOnInit(): void {
     const usuario = this.authService.getUsuarioLogado();
     if (!usuario) return;

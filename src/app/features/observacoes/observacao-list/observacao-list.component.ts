@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ObservacaoService } from '../../../core/services/observacao.service';
@@ -32,6 +33,7 @@ export class ObservacaoListComponent implements OnInit {
   constructor(
     private obsService: ObservacaoService,
     private authService: AuthService,
+    private route: ActivatedRoute,
     private dialog: MatDialog,
     private snack: MatSnackBar
   ) {}
@@ -43,6 +45,12 @@ export class ObservacaoListComponent implements OnInit {
       this.idUsuario = usuario.idUsuario;
     }
     this.carregar();
+
+    const params = this.route.snapshot.queryParamMap;
+    if (params.get('novaObservacao') === 'true') {
+      const idAluno = params.get('idAluno') ? Number(params.get('idAluno')) : undefined;
+      setTimeout(() => this.abrirDialog(idAluno), 300);
+    }
   }
 
   carregar(): void {
@@ -78,10 +86,10 @@ export class ObservacaoListComponent implements OnInit {
     this.carregar();
   }
 
-  abrirDialog(): void {
+  abrirDialog(idAluno?: number): void {
     const ref = this.dialog.open(ObservacaoDialogComponent, {
       width: '560px',
-      data: { idInstituicao: this.idInstituicao, idUsuario: this.idUsuario }
+      data: { idInstituicao: this.idInstituicao, idUsuario: this.idUsuario, idAluno }
     });
     ref.afterClosed().subscribe(criado => {
       if (criado) this.carregar();

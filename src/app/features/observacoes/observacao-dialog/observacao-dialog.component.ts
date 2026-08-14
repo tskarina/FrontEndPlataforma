@@ -36,7 +36,7 @@ export class ObservacaoDialogComponent implements OnInit {
     private turmaService: TurmaService,
     private snack: MatSnackBar,
     private dialogRef: MatDialogRef<ObservacaoDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) private data: { idInstituicao: number; idUsuario: number }
+    @Inject(MAT_DIALOG_DATA) private data: { idInstituicao: number; idUsuario: number; idAluno?: number }
   ) {
     this.form = this.fb.group({
       categoria: ['', Validators.required],
@@ -51,7 +51,12 @@ export class ObservacaoDialogComponent implements OnInit {
 
   ngOnInit(): void {
     this.alunoService.listar(this.data.idInstituicao).subscribe({
-      next: (data) => { this.alunos = data.filter(a => a.statusAluno === 'ATIVO'); },
+      next: (data) => {
+        this.alunos = data.filter(a => a.statusAluno === 'ATIVO');
+        if (this.data.idAluno) {
+          this.form.get('idAluno')?.setValue(this.data.idAluno);
+        }
+      },
       error: () => {}
     });
     this.turmaService.listar(this.data.idInstituicao).subscribe({
