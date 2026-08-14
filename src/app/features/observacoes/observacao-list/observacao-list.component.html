@@ -11,6 +11,15 @@
     </button>
   </div>
 
+  <!-- Chip filtro por aluno -->
+  <div class="filtro-aluno-chip" *ngIf="filtroAlunoId">
+    <mat-icon class="chip-icon">person</mat-icon>
+    <span>Observações de <strong>{{ filtroAlunoNome }}</strong></span>
+    <button mat-icon-button class="chip-remover" (click)="limparFiltroAluno()" matTooltip="Limpar filtro">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
   <!-- Filtros -->
   <div class="filtros-row">
     <mat-form-field appearance="outline" class="campo-busca">
@@ -25,6 +34,11 @@
         <mat-option *ngFor="let c of categorias" [value]="c.valor">{{ c.label }}</mat-option>
       </mat-select>
     </mat-form-field>
+
+    <button mat-stroked-button class="btn-minhas" [class.ativo]="filtroMinhas" (click)="toggleMinhas()">
+      <mat-icon>person</mat-icon>
+      {{ filtroMinhas ? 'Minhas' : 'Todas' }}
+    </button>
   </div>
 
   <!-- Skeleton -->
@@ -42,6 +56,18 @@
           </span>
           <span class="badge-escopo">{{ obs.escopo === 'INDIVIDUAL' ? 'Individual' : 'Turma' }}</span>
           <span class="obs-data">{{ formatarData(obs.dataObservacao) }}</span>
+          <button mat-icon-button class="btn-menu-obs" *ngIf="obs.idUsuario === idUsuario"
+            [matMenuTriggerFor]="menuObs" (click)="$event.stopPropagation()">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #menuObs="matMenu">
+            <button mat-menu-item (click)="editarObservacao(obs)">
+              <mat-icon>edit</mat-icon> Editar
+            </button>
+            <button mat-menu-item class="item-excluir" (click)="excluirObservacao(obs)">
+              <mat-icon>delete</mat-icon> Excluir
+            </button>
+          </mat-menu>
         </div>
         <p class="obs-desc">{{ obs.descricao }}</p>
         <div class="obs-sujeitos" *ngIf="obs.sujeitos.length > 0">

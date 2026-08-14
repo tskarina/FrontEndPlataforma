@@ -71,6 +71,13 @@ export class AlunoDetalheComponent implements OnInit {
     });
   }
 
+  verObservacoes(): void {
+    this.sheetRef.dismiss();
+    this.router.navigate(['/observacoes'], {
+      queryParams: { filtroAluno: this.aluno.id, nomeAluno: this.aluno.nomeAluno }
+    });
+  }
+
   get nomeTurmaAtual(): string {
     if (!this.aluno.idTurma) return '—';
     return this.turmas.find(t => t.id === this.aluno.idTurma)?.nomeTurma ?? '—';

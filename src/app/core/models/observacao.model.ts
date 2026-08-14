@@ -19,6 +19,11 @@ export interface SujeitoResponse {
   papel: 'PROTAGONISTA' | 'ENVOLVIDO';
 }
 
+export interface AtualizarObservacaoRequest {
+  categoria: string;
+  descricao: string;
+}
+
 export interface CriarObservacaoRequest {
   idInstituicao: number;
   idUsuario: number;

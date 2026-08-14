@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ObservacaoResponse, CriarObservacaoRequest } from '../models/observacao.model';
+import { ObservacaoResponse, CriarObservacaoRequest, AtualizarObservacaoRequest } from '../models/observacao.model';
 
 @Injectable({ providedIn: 'root' })
 export class ObservacaoService {
@@ -18,5 +18,13 @@ export class ObservacaoService {
 
   criar(dados: CriarObservacaoRequest): Observable<ObservacaoResponse> {
     return this.http.post<ObservacaoResponse>(this.api, dados);
+  }
+
+  atualizar(id: number, dados: AtualizarObservacaoRequest): Observable<ObservacaoResponse> {
+    return this.http.patch<ObservacaoResponse>(`${this.api}/${id}`, dados);
+  }
+
+  excluir(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.api}/${id}`);
   }
 }

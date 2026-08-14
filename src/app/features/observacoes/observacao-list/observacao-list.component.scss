@@ -46,6 +46,40 @@
 .campo-busca { flex: 1; min-width: 200px; }
 .campo-cat { width: 200px; }
 
+.btn-minhas {
+  align-self: center;
+  height: 40px;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  gap: 4px;
+  color: var(--c-text-2) !important;
+  border-color: var(--c-border) !important;
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+
+  &.ativo {
+    color: var(--c-primary) !important;
+    border-color: var(--c-primary) !important;
+    background: color-mix(in srgb, var(--c-primary) 8%, transparent) !important;
+  }
+}
+
+.filtro-aluno-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--c-primary) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c-primary) 30%, transparent);
+  font-size: 13px;
+  color: var(--c-text);
+
+  .chip-icon { color: var(--c-primary); font-size: 18px; width: 18px; height: 18px; }
+  .chip-remover { width: 28px; height: 28px; margin-left: auto; color: var(--c-text-2) !important; }
+  .chip-remover mat-icon { font-size: 16px; width: 16px; height: 16px; }
+}
+
 .lista-obs {
   display: flex;
   flex-direction: column;
@@ -99,6 +133,16 @@
   margin-bottom: 10px;
   flex-wrap: wrap;
 }
+
+.btn-menu-obs {
+  width: 32px !important;
+  height: 32px !important;
+  line-height: 32px !important;
+  color: var(--c-text-2) !important;
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+}
+
+.item-excluir { color: #dc2626; }
 
 .obs-data {
   margin-left: auto;

@@ -7,6 +7,14 @@ import { AlunoService } from '../../../core/services/aluno.service';
 import { TurmaService } from '../../../core/services/turma.service';
 import { AlunoResponse } from '../../../core/models/aluno.model';
 import { TurmaResponse } from '../../../core/models/turma.model';
+import { ObservacaoResponse } from '../../../core/models/observacao.model';
+
+export interface ObservacaoDialogData {
+  idInstituicao: number;
+  idUsuario: number;
+  idAluno?: number;
+  observacaoParaEditar?: ObservacaoResponse;
+}
 
 @Component({
   selector: 'app-observacao-dialog',
@@ -18,6 +26,8 @@ export class ObservacaoDialogComponent implements OnInit {
   salvando = false;
   alunos: AlunoResponse[] = [];
   turmas: TurmaResponse[] = [];
+
+  get modoEdicao(): boolean { return !!this.data.observacaoParaEditar; }
 
   categorias = ['COMPORTAMENTO', 'APRENDIZAGEM', 'SAUDE'];
   escopos = ['INDIVIDUAL', 'TURMA'];
@@ -36,24 +46,30 @@ export class ObservacaoDialogComponent implements OnInit {
     private turmaService: TurmaService,
     private snack: MatSnackBar,
     private dialogRef: MatDialogRef<ObservacaoDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) private data: { idInstituicao: number; idUsuario: number; idAluno?: number }
+    @Inject(MAT_DIALOG_DATA) private data: ObservacaoDialogData
   ) {
+    const obs = data.observacaoParaEditar;
     this.form = this.fb.group({
-      categoria: ['', Validators.required],
-      escopo: ['INDIVIDUAL', Validators.required],
-      idTurma: [null, Validators.required],
-      dataObservacao: ['', Validators.required],
-      descricao: ['', [Validators.required, Validators.minLength(10)]],
-      idAluno: [null],
-      papel: ['PROTAGONISTA']
+      categoria: [obs?.categoria ?? '', Validators.required],
+      escopo: [obs?.escopo ?? 'INDIVIDUAL', Validators.required],
+      idTurma: [obs?.idTurma ?? null, Validators.required],
+      dataObservacao: [obs?.dataObservacao ?? '', Validators.required],
+      descricao: [obs?.descricao ?? '', [Validators.required, Validators.minLength(10)]],
+      idAluno: [obs?.sujeitos?.[0]?.idAluno ?? null],
+      papel: [obs?.sujeitos?.[0]?.papel ?? 'PROTAGONISTA']
     });
+    if (obs) {
+      this.form.get('escopo')?.disable();
+      this.form.get('idTurma')?.disable();
+      this.form.get('dataObservacao')?.disable();
+    }
   }
 
   ngOnInit(): void {
     this.alunoService.listar(this.data.idInstituicao).subscribe({
       next: (data) => {
         this.alunos = data.filter(a => a.statusAluno === 'ATIVO');
-        if (this.data.idAluno) {
+        if (this.data.idAluno && !this.modoEdicao) {
           this.form.get('idAluno')?.setValue(this.data.idAluno);
         }
       },
@@ -66,18 +82,36 @@ export class ObservacaoDialogComponent implements OnInit {
   }
 
   get escopoIndividual(): boolean {
-    return this.form.get('escopo')?.value === 'INDIVIDUAL';
+    return this.form.getRawValue().escopo === 'INDIVIDUAL';
   }
 
   salvar(): void {
     if (this.form.invalid) return;
     this.salvando = true;
-    const v = this.form.value;
+    const v = this.form.getRawValue();
+
+    if (this.modoEdicao) {
+      this.obsService.atualizar(this.data.observacaoParaEditar!.id, {
+        categoria: v.categoria,
+        descricao: v.descricao,
+      }).subscribe({
+        next: () => {
+          this.snack.open('Observação atualizada!', '', { duration: 3000 });
+          this.dialogRef.close(true);
+        },
+        error: () => {
+          this.snack.open('Erro ao atualizar.', 'Fechar', { duration: 4000 });
+          this.salvando = false;
+        }
+      });
+      return;
+    }
+
     const sujeitos = this.escopoIndividual && v.idAluno
       ? [{ idAluno: v.idAluno, papel: v.papel }]
       : [];
 
-    const payload = {
+    this.obsService.criar({
       idInstituicao: this.data.idInstituicao,
       idUsuario: this.data.idUsuario,
       idTurma: v.idTurma,
@@ -86,9 +120,7 @@ export class ObservacaoDialogComponent implements OnInit {
       dataObservacao: v.dataObservacao,
       descricao: v.descricao,
       sujeitos
-    };
-
-    this.obsService.criar(payload).subscribe({
+    }).subscribe({
       next: () => {
         this.snack.open('Observação registrada!', '', { duration: 3000 });
         this.dialogRef.close(true);

@@ -1,0 +1,73 @@
+<div class="page-int">
+
+  <!-- Cabeçalho -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Intervenções</h1>
+      <p class="page-sub">{{ filtradas.length }} intervenç{{ filtradas.length !== 1 ? 'ões' : 'ão' }}</p>
+    </div>
+    <button mat-flat-button class="btn-novo" (click)="abrirDialog()">
+      <mat-icon>add</mat-icon> Nova intervenção
+    </button>
+  </div>
+
+  <!-- Filtro de status -->
+  <div class="filtros-row">
+    <button mat-stroked-button
+      *ngFor="let op of statusOpcoes"
+      class="btn-filtro-status"
+      [class.ativo]="filtroStatus === op.valor"
+      (click)="onFiltroStatus(op.valor)">
+      {{ op.label }}
+    </button>
+  </div>
+
+  <!-- Skeleton -->
+  <div *ngIf="carregando" class="lista-int">
+    <div class="skeleton" *ngFor="let i of [1,2,3]"></div>
+  </div>
+
+  <!-- Lista -->
+  <div *ngIf="!carregando" class="lista-int">
+
+    <mat-card class="card-int" *ngFor="let item of filtradas">
+      <mat-card-content>
+        <div class="int-top">
+          <span class="badge-tipo">{{ labelTipo(item.tipo) }}</span>
+          <span class="badge-status" [class]="classeStatus(item.status)">
+            {{ labelStatus(item.status) }}
+          </span>
+          <span class="int-data">{{ formatarData(item.dataIntervencao) }}</span>
+
+          <button mat-icon-button class="btn-menu" [matMenuTriggerFor]="menuInt"
+            *ngIf="item.status !== 'CONCLUIDA'" (click)="$event.stopPropagation()">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #menuInt="matMenu">
+            <button mat-menu-item *ngIf="item.status === 'ABERTA'"
+              (click)="atualizarStatus(item, 'EM_ANDAMENTO')">
+              <mat-icon>pending</mat-icon> Iniciar andamento
+            </button>
+            <button mat-menu-item (click)="atualizarStatus(item, 'CONCLUIDA')">
+              <mat-icon>check_circle</mat-icon> Marcar como concluída
+            </button>
+          </mat-menu>
+        </div>
+
+        <p class="int-desc">{{ item.descricao }}</p>
+
+        <div class="int-footer" *ngIf="item.dataConclusao">
+          <mat-icon class="footer-icon">event_available</mat-icon>
+          <span>Concluída em {{ formatarData(item.dataConclusao) }}</span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <div class="estado-vazio" *ngIf="filtradas.length === 0">
+      <mat-icon>assignment</mat-icon>
+      <p>Nenhuma intervenção encontrada.</p>
+    </div>
+
+  </div>
+
+</div>

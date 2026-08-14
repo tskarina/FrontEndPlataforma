@@ -1,0 +1,41 @@
+<h2 mat-dialog-title>Nova Intervenção</h2>
+
+<mat-dialog-content [formGroup]="form" class="dialog-content">
+
+  <mat-form-field appearance="outline" class="campo-full">
+    <mat-label>Observação vinculada*</mat-label>
+    <mat-select formControlName="idObservacao">
+      <mat-option *ngFor="let obs of observacoes" [value]="obs.id">
+        {{ resumoObservacao(obs) }}
+      </mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="campo-full">
+    <mat-label>Descrição da intervenção*</mat-label>
+    <textarea matInput formControlName="descricao" rows="3"
+      placeholder="Descreva a ação tomada ou planejada..."></textarea>
+  </mat-form-field>
+
+  <div class="row-2">
+    <mat-form-field appearance="outline" class="campo-half">
+      <mat-label>Tipo*</mat-label>
+      <mat-select formControlName="tipo">
+        <mat-option *ngFor="let t of tipos" [value]="t.valor">{{ t.label }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="campo-half">
+      <mat-label>Data*</mat-label>
+      <input matInput type="date" formControlName="dataIntervencao" />
+    </mat-form-field>
+  </div>
+
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancelar</button>
+  <button mat-flat-button color="primary" [disabled]="form.invalid || salvando" (click)="salvar()">
+    {{ salvando ? 'Salvando…' : 'Registrar' }}
+  </button>
+</mat-dialog-actions>

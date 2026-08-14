@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -10,6 +11,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatChipsModule } from '@angular/material/chips';
+import { MatMenuModule } from '@angular/material/menu';
 
 import { ObservacoesRoutingModule } from './observacoes-routing.module';
 import { ObservacaoListComponent } from './observacao-list/observacao-list.component';
@@ -19,6 +21,7 @@ import { ObservacaoDialogComponent } from './observacao-dialog/observacao-dialog
   declarations: [ObservacaoListComponent, ObservacaoDialogComponent],
   imports: [
     CommonModule,
+    RouterModule,
     ReactiveFormsModule,
     ObservacoesRoutingModule,
     MatCardModule,
@@ -30,6 +33,7 @@ import { ObservacaoDialogComponent } from './observacao-dialog/observacao-dialog
     MatDialogModule,
     MatSnackBarModule,
     MatChipsModule,
+    MatMenuModule,
   ]
 })
 export class ObservacoesModule {}

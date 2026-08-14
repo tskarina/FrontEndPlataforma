@@ -33,6 +33,11 @@ const routes: Routes = [
         loadChildren: () => import('./features/turmas/turmas.module').then(m => m.TurmasModule)
       },
       {
+        path: 'intervencoes',
+        canActivate: [blockSecretariaGuard],
+        loadChildren: () => import('./features/intervencoes/intervencoes.module').then(m => m.IntervencoesModule)
+      },
+      {
         path: 'perfil',
         loadChildren: () => import('./features/perfil/perfil.module').then(m => m.PerfilModule)
       }

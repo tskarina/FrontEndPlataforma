@@ -27,8 +27,9 @@ export class ShellComponent implements OnInit {
     '/dashboard':   'Dashboard',
     '/alunos':      'Alunos',
     '/observacoes': 'Observações',
-    '/turmas':      'Turmas',
-    '/perfil':      'Meu Perfil',
+    '/turmas':        'Turmas',
+    '/intervencoes':  'Intervenções',
+    '/perfil':        'Meu Perfil',
   };
 
   constructor(
