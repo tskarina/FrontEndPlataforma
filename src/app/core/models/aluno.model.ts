@@ -15,6 +15,15 @@ export interface HistoricoAluno {
   totalIntervencoes: number;
 }
 
+export interface MatriculaAlunoResponse {
+  idTurma: number;
+  nomeTurma: string;
+  serie: string;
+  dataMatricula: string;
+  dataEncerramento?: string;
+  statusMatricula: 'ATIVA' | 'ENCERRADA';
+}
+
 export interface CriarAlunoRequest {
   idInstituicao: number;
   nomeAluno: string;

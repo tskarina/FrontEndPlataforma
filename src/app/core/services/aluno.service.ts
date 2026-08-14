@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { AlunoResponse, CriarAlunoRequest, HistoricoAluno } from '../models/aluno.model';
+import { AlunoResponse, CriarAlunoRequest, HistoricoAluno, MatriculaAlunoResponse } from '../models/aluno.model';
 
 @Injectable({ providedIn: 'root' })
 export class AlunoService {
@@ -44,5 +44,9 @@ export class AlunoService {
 
   historico(id: number): Observable<HistoricoAluno> {
     return this.http.get<HistoricoAluno>(`${this.api}/${id}/historico`);
+  }
+
+  historicoTurmas(id: number): Observable<MatriculaAlunoResponse[]> {
+    return this.http.get<MatriculaAlunoResponse[]>(`${this.api}/${id}/turmas`);
   }
 }

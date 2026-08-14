@@ -75,6 +75,29 @@
     </div>
   </div>
 
+  <!-- Histórico de turmas -->
+  <div class="turmas-bloco" *ngIf="!carregandoTurmas && historicoTurmas.length > 0">
+    <p class="historico-titulo">Histórico de turmas</p>
+    <div class="turmas-timeline">
+      <div class="turma-item" *ngFor="let m of historicoTurmas; let i = index">
+        <div class="turma-dot" [class.ativa]="m.statusMatricula === 'ATIVA'"></div>
+        <div class="turma-linha" *ngIf="i < historicoTurmas.length - 1"></div>
+        <div class="turma-conteudo">
+          <div class="turma-nome-hist">{{ m.nomeTurma }}</div>
+          <div class="turma-serie-hist">{{ labelSerie(m.serie) }}</div>
+          <div class="turma-periodo">
+            {{ m.dataMatricula | date:'dd/MM/yyyy' }}
+            <span *ngIf="m.dataEncerramento"> → {{ m.dataEncerramento | date:'dd/MM/yyyy' }}</span>
+            <span *ngIf="!m.dataEncerramento"> → atual</span>
+          </div>
+        </div>
+        <span class="badge-matricula" [class.ativa]="m.statusMatricula === 'ATIVA'">
+          {{ m.statusMatricula === 'ATIVA' ? 'Ativa' : 'Encerrada' }}
+        </span>
+      </div>
+    </div>
+  </div>
+
   <!-- Ações SECRETARIA -->
   <div class="detalhe-acoes" *ngIf="isSecretaria">
     <mat-divider></mat-divider>

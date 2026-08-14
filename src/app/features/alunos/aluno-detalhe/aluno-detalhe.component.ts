@@ -3,7 +3,7 @@ import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bott
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AlunoService } from '../../../core/services/aluno.service';
-import { AlunoResponse, HistoricoAluno } from '../../../core/models/aluno.model';
+import { AlunoResponse, HistoricoAluno, MatriculaAlunoResponse } from '../../../core/models/aluno.model';
 import { TurmaResponse } from '../../../core/models/turma.model';
 import { AlunoTrocarTurmaDialogComponent } from '../aluno-trocar-turma-dialog/aluno-trocar-turma-dialog.component';
 import { AlunoDialogComponent } from '../aluno-dialog/aluno-dialog.component';
@@ -29,6 +29,8 @@ export class AlunoDetalheComponent implements OnInit {
   idInstituicao: number;
   atualizando = false;
   historico: HistoricoAluno | null = null;
+  historicoTurmas: MatriculaAlunoResponse[] = [];
+  carregandoTurmas = false;
 
   constructor(
     @Inject(MAT_BOTTOM_SHEET_DATA) data: AlunoDetalheData,
@@ -46,6 +48,11 @@ export class AlunoDetalheComponent implements OnInit {
   ngOnInit(): void {
     this.alunoService.historico(this.aluno.id).subscribe({
       next: h => { this.historico = h; },
+    });
+    this.carregandoTurmas = true;
+    this.alunoService.historicoTurmas(this.aluno.id).subscribe({
+      next: lista => { this.historicoTurmas = lista; this.carregandoTurmas = false; },
+      error: () => { this.carregandoTurmas = false; }
     });
   }
 
@@ -174,6 +181,19 @@ export class AlunoDetalheComponent implements OnInit {
 </body></html>`;
     const w = window.open('', '_blank', 'width=700,height=900');
     if (w) { w.document.write(html); w.document.close(); }
+  }
+
+  labelSerie(serie: string): string {
+    const map: Record<string, string> = {
+      BERCARIO: 'Berçário', MATERNAL_I: 'Maternal I', MATERNAL_II: 'Maternal II',
+      JARDIM_I: 'Jardim I', JARDIM_II: 'Jardim II',
+      PRIMEIRO_ANO: '1º Ano (EF)', SEGUNDO_ANO: '2º Ano (EF)', TERCEIRO_ANO: '3º Ano (EF)',
+      QUARTO_ANO: '4º Ano (EF)', QUINTO_ANO: '5º Ano (EF)', SEXTO_ANO: '6º Ano (EF)',
+      SETIMO_ANO: '7º Ano (EF)', OITAVO_ANO: '8º Ano (EF)', NONO_ANO: '9º Ano (EF)',
+      PRIMEIRO_ANO_MEDIO: '1º Ano (EM)', SEGUNDO_ANO_MEDIO: '2º Ano (EM)',
+      TERCEIRO_ANO_MEDIO: '3º Ano (EM)',
+    };
+    return map[serie] ?? serie;
   }
 
   fechar(): void {
