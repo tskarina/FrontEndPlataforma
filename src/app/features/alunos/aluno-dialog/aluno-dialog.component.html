@@ -1,4 +1,4 @@
-<h2 mat-dialog-title>Novo Aluno</h2>
+<h2 mat-dialog-title>{{ modoEdicao ? 'Editar Aluno' : 'Novo Aluno' }}</h2>
 
 <mat-dialog-content [formGroup]="form">
 
@@ -15,7 +15,7 @@
     <mat-error *ngIf="form.get('matriculaAluno')?.hasError('required')">Matrícula obrigatória</mat-error>
   </mat-form-field>
 
-  <mat-form-field appearance="outline" class="w-full">
+  <mat-form-field appearance="outline" class="w-full" *ngIf="!modoEdicao">
     <mat-label>Turma</mat-label>
     <mat-select formControlName="idTurma">
       <mat-option *ngFor="let t of turmas" [value]="t.id">{{ t.nomeTurma }}</mat-option>
@@ -34,6 +34,6 @@
 <mat-dialog-actions align="end">
   <button mat-button mat-dialog-close>Cancelar</button>
   <button mat-flat-button class="btn-salvar" (click)="salvar()" [disabled]="salvando || form.invalid">
-    {{ salvando ? 'Salvando…' : 'Salvar' }}
+    {{ salvando ? 'Salvando…' : modoEdicao ? 'Salvar alterações' : 'Salvar' }}
   </button>
 </mat-dialog-actions>

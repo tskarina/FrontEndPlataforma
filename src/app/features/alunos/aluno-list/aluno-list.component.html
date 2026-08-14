@@ -10,6 +10,9 @@
       <button mat-stroked-button class="btn-exportar" (click)="exportarCSV()" matTooltip="Exportar lista atual como CSV">
         <mat-icon>download</mat-icon> Exportar
       </button>
+      <button mat-stroked-button class="btn-exportar" *ngIf="podeAdicionar()" (click)="abrirImportar()" matTooltip="Importar alunos via CSV">
+        <mat-icon>upload</mat-icon> Importar
+      </button>
       <button mat-flat-button class="btn-novo" *ngIf="podeAdicionar()" (click)="abrirDialog()">
         <mat-icon>add</mat-icon> Novo aluno
       </button>
@@ -33,6 +36,14 @@
         Sem turma <span class="chip-count" *ngIf="semTurmaCount > 0">{{ semTurmaCount }}</span>
       </mat-chip-option>
     </mat-chip-listbox>
+
+    <mat-form-field appearance="outline" class="campo-ordenar">
+      <mat-label>Filtrar por turma</mat-label>
+      <mat-select [value]="filtroTurma" (selectionChange)="onFiltroTurma($event.value)">
+        <mat-option [value]="null">Todas as turmas</mat-option>
+        <mat-option *ngFor="let t of turmas" [value]="t.id">{{ t.nomeTurma }}</mat-option>
+      </mat-select>
+    </mat-form-field>
 
     <mat-form-field appearance="outline" class="campo-ordenar">
       <mat-label>Ordenar por</mat-label>

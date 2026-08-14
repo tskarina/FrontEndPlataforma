@@ -201,6 +201,51 @@
   letter-spacing: .05em;
 }
 
+.capacidade-bloco {
+  padding-top: 10px;
+  border-top: 1px solid var(--c-border);
+}
+
+.capacidade-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.capacidade-label {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--c-text-2);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.capacidade-num {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-primary);
+  font-variant-numeric: tabular-nums;
+
+  &.lotada { color: #dc2626; }
+}
+
+.capacidade-barra {
+  height: 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--c-border) 80%, transparent);
+  overflow: hidden;
+}
+
+.capacidade-preenchimento {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--c-primary);
+  transition: width .4s ease;
+
+  &.lotada { background: #dc2626; }
+}
+
 .estado-vazio {
   grid-column: 1 / -1;
   text-align: center;

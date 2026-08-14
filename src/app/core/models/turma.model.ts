@@ -5,6 +5,7 @@ export interface TurmaResponse {
   serie: string;
   turno: string;
   nomeTurma: string;
+  capacidadeMaxima?: number;
   criadoEm: string;
 }
 
@@ -14,6 +15,7 @@ export interface CriarTurmaRequest {
   serie: string;
   turno: string;
   nomeTurma: string;
+  capacidadeMaxima?: number;
 }
 
 export const SERIES_ESCOLARES: { valor: string; label: string }[] = [

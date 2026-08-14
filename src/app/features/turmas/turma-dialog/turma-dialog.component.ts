@@ -34,10 +34,11 @@ export class TurmaDialogComponent implements OnInit {
     private snack: MatSnackBar,
   ) {
     this.form = this.fb.group({
-      nomeTurma:   ['', Validators.required],
-      idAnoLetivo: [null, Validators.required],
-      serie:       [null, Validators.required],
-      turno:       [null, Validators.required],
+      nomeTurma:        ['', Validators.required],
+      idAnoLetivo:      [null, Validators.required],
+      serie:            [null, Validators.required],
+      turno:            [null, Validators.required],
+      capacidadeMaxima: [null, [Validators.min(1), Validators.max(60)]],
     });
   }
 

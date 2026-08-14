@@ -30,6 +30,14 @@ export class AlunoService {
     return this.http.patch<AlunoResponse>(`${this.api}/${id}/turma`, { idTurma });
   }
 
+  atualizar(id: number, dados: { nomeAluno: string; matriculaAluno: string; dataNascimentoAluno?: string }): Observable<AlunoResponse> {
+    return this.http.put<AlunoResponse>(`${this.api}/${id}`, dados);
+  }
+
+  reativar(id: number): Observable<AlunoResponse> {
+    return this.http.patch<AlunoResponse>(`${this.api}/${id}/reativar`, {});
+  }
+
   listarPorTurma(idTurma: number): Observable<AlunoResponse[]> {
     return this.http.get<AlunoResponse[]>(`${this.api}?idTurma=${idTurma}`);
   }

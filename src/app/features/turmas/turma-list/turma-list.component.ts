@@ -13,6 +13,7 @@ interface TurmaCard extends TurmaResponse {
   totalAtivos: number;
   totalTransferidos: number;
   totalInativos: number;
+  capacidadeMaxima?: number;
 }
 
 @Component({
@@ -68,6 +69,11 @@ export class TurmaListComponent implements OnInit {
 
   labelTurno(turno: string): string {
     return this.turnoLabel[turno] ?? turno;
+  }
+
+  ocupacaoPct(t: TurmaCard): number {
+    if (!t.capacidadeMaxima) return 0;
+    return Math.min(100, Math.round((t.totalAtivos / t.capacidadeMaxima) * 100));
   }
 
   iniciais(nome: string): string {

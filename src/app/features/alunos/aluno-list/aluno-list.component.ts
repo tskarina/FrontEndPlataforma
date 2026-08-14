@@ -10,6 +10,7 @@ import { AlunoResponse } from '../../../core/models/aluno.model';
 import { TurmaResponse } from '../../../core/models/turma.model';
 import { AlunoDialogComponent } from '../aluno-dialog/aluno-dialog.component';
 import { AlunoDetalheComponent } from '../aluno-detalhe/aluno-detalhe.component';
+import { AlunoImportarDialogComponent } from '../aluno-importar-dialog/aluno-importar-dialog.component';
 
 @Component({
   selector: 'app-aluno-list',
@@ -24,6 +25,7 @@ export class AlunoListComponent implements OnInit {
   carregando = true;
   busca = '';
   filtroStatus: 'TODOS' | 'ATIVO' | 'TRANSFERIDO' | 'INATIVO' | 'SEMTURMA' = 'TODOS';
+  filtroTurma: number | null = null;
   ordenacao: 'NOME_ASC' | 'NOME_DESC' | 'DATA_DESC' | 'DATA_ASC' = 'NOME_ASC';
 
   private idInstituicao!: number;
@@ -76,7 +78,8 @@ export class AlunoListComponent implements OnInit {
         this.filtroStatus === 'TODOS' ? true :
         this.filtroStatus === 'SEMTURMA' ? !a.idTurma :
         a.statusAluno === this.filtroStatus;
-      return baterTexto && baterStatus;
+      const baterTurma = this.filtroTurma == null || a.idTurma === this.filtroTurma;
+      return baterTexto && baterStatus && baterTurma;
     });
 
     lista = lista.sort((a, b) => {
@@ -104,6 +107,21 @@ export class AlunoListComponent implements OnInit {
   onOrdenacao(valor: string): void {
     this.ordenacao = valor as any;
     this.aplicarFiltro();
+  }
+
+  onFiltroTurma(idTurma: number | null): void {
+    this.filtroTurma = idTurma;
+    this.aplicarFiltro();
+  }
+
+  abrirImportar(): void {
+    const ref = this.dialog.open(AlunoImportarDialogComponent, {
+      width: '600px',
+      data: { idInstituicao: this.idInstituicao, turmas: this.turmas }
+    });
+    ref.afterClosed().subscribe(ok => {
+      if (ok) this.carregar();
+    });
   }
 
   get semTurmaCount(): number {

@@ -52,6 +52,21 @@
             <span class="stat-label">Inativos</span>
           </div>
         </div>
+
+        <div class="capacidade-bloco" *ngIf="t.capacidadeMaxima">
+          <div class="capacidade-row">
+            <span class="capacidade-label">Ocupação</span>
+            <span class="capacidade-num" [class.lotada]="t.totalAtivos >= t.capacidadeMaxima!">
+              {{ t.totalAtivos }}/{{ t.capacidadeMaxima }}
+            </span>
+          </div>
+          <div class="capacidade-barra">
+            <div class="capacidade-preenchimento"
+              [style.width.%]="ocupacaoPct(t)"
+              [class.lotada]="t.totalAtivos >= t.capacidadeMaxima!">
+            </div>
+          </div>
+        </div>
       </mat-card-content>
     </mat-card>
 

@@ -1,0 +1,70 @@
+<h2 mat-dialog-title>Importar Alunos via CSV</h2>
+
+<mat-dialog-content class="importar-corpo">
+
+  <!-- Instruções -->
+  <div class="instrucoes" *ngIf="!linhas.length">
+    <p>O arquivo CSV deve ter as colunas: <strong>Nome; Matrícula; DataNascimento; Turma</strong></p>
+    <p>A primeira linha é o cabeçalho e será ignorada. DataNascimento é opcional (formato AAAA-MM-DD).</p>
+    <button mat-stroked-button (click)="baixarModelo()" class="btn-modelo">
+      <mat-icon>download</mat-icon> Baixar modelo
+    </button>
+  </div>
+
+  <!-- Upload -->
+  <div class="upload-area" *ngIf="!linhas.length">
+    <label class="upload-label" for="csv-input">
+      <mat-icon>upload_file</mat-icon>
+      <span>Selecionar arquivo .csv</span>
+    </label>
+    <input id="csv-input" type="file" accept=".csv" (change)="onArquivo($event)" class="input-hidden" />
+  </div>
+
+  <!-- Preview -->
+  <div *ngIf="linhas.length">
+    <div class="preview-header">
+      <span>{{ linhas.length }} linha(s) lidas · <strong>{{ linhasValidas.length }} válida(s)</strong></span>
+      <button mat-button (click)="linhas = []" class="btn-limpar">Trocar arquivo</button>
+    </div>
+
+    <div class="tabela-scroll">
+      <table class="tabela-preview">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Matrícula</th>
+            <th>Nasc.</th>
+            <th>Turma</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let l of linhas" [class.linha-erro]="l.erro">
+            <td>{{ l.nomeAluno }}</td>
+            <td>{{ l.matriculaAluno }}</td>
+            <td>{{ l.dataNascimentoAluno || '—' }}</td>
+            <td>{{ nomeTurma(l.idTurma) }}</td>
+            <td>
+              <span class="badge-ok" *ngIf="!l.erro">OK</span>
+              <span class="badge-erro" *ngIf="l.erro" [matTooltip]="l.erro">Erro</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Progresso -->
+    <mat-progress-bar *ngIf="importando" mode="determinate"
+      [value]="(progresso / linhasValidas.length) * 100" class="barra-progresso">
+    </mat-progress-bar>
+  </div>
+
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancelar()" [disabled]="importando">Cancelar</button>
+  <button mat-flat-button color="primary" [disabled]="!linhasValidas.length || importando" (click)="importar()">
+    <mat-icon>upload</mat-icon>
+    {{ importando ? 'Importando ' + progresso + '/' + linhasValidas.length + '…' : 'Importar ' + linhasValidas.length + ' aluno(s)' }}
+  </button>
+</mat-dialog-actions>

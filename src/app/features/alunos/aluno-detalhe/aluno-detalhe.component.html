@@ -76,9 +76,21 @@
   </div>
 
   <!-- Ações SECRETARIA -->
-  <div class="detalhe-acoes" *ngIf="isSecretaria && aluno.statusAluno === 'ATIVO'">
+  <div class="detalhe-acoes" *ngIf="isSecretaria">
     <mat-divider></mat-divider>
+
+    <!-- Ações sempre disponíveis -->
     <div class="acoes-row">
+      <button mat-stroked-button class="btn-acao" (click)="editar()" [disabled]="atualizando">
+        <mat-icon>edit</mat-icon> Editar
+      </button>
+      <button mat-stroked-button class="btn-acao" (click)="imprimirFicha()" [disabled]="atualizando">
+        <mat-icon>print</mat-icon> Imprimir ficha
+      </button>
+    </div>
+
+    <!-- Ações para alunos ATIVOS -->
+    <div class="acoes-row" *ngIf="aluno.statusAluno === 'ATIVO'">
       <button mat-stroked-button class="btn-acao" (click)="trocarTurma()" [disabled]="atualizando">
         <mat-icon>swap_horiz</mat-icon> Trocar turma
       </button>
@@ -87,6 +99,13 @@
       </button>
       <button mat-stroked-button class="btn-acao btn-desativar" (click)="desativar()" [disabled]="atualizando">
         <mat-icon>block</mat-icon> Desativar
+      </button>
+    </div>
+
+    <!-- Reativar para inativos/transferidos -->
+    <div class="acoes-row" *ngIf="aluno.statusAluno !== 'ATIVO'">
+      <button mat-stroked-button class="btn-acao btn-reativar" (click)="reativar()" [disabled]="atualizando">
+        <mat-icon>restart_alt</mat-icon> Reativar
       </button>
     </div>
   </div>

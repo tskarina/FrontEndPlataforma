@@ -6,6 +6,7 @@ import { AlunoService } from '../../../core/services/aluno.service';
 import { AlunoResponse, HistoricoAluno } from '../../../core/models/aluno.model';
 import { TurmaResponse } from '../../../core/models/turma.model';
 import { AlunoTrocarTurmaDialogComponent } from '../aluno-trocar-turma-dialog/aluno-trocar-turma-dialog.component';
+import { AlunoDialogComponent } from '../aluno-dialog/aluno-dialog.component';
 
 export interface AlunoDetalheData {
   aluno: AlunoResponse;
@@ -107,6 +108,72 @@ export class AlunoDetalheComponent implements OnInit {
     ref.afterClosed().subscribe(trocou => {
       if (trocou) this.sheetRef.dismiss({ atualizado: true });
     });
+  }
+
+  editar(): void {
+    const ref = this.dialog.open(AlunoDialogComponent, {
+      width: '480px',
+      data: { idInstituicao: this.idInstituicao, aluno: this.aluno }
+    });
+    ref.afterClosed().subscribe(ok => {
+      if (ok) this.sheetRef.dismiss({ atualizado: true });
+    });
+  }
+
+  reativar(): void {
+    if (!confirm(`Reativar "${this.aluno.nomeAluno}"?`)) return;
+    this.atualizando = true;
+    this.alunoService.reativar(this.aluno.id).subscribe({
+      next: (atualizado) => {
+        this.aluno = atualizado;
+        this.snack.open('Aluno reativado.', '', { duration: 3000 });
+        this.atualizando = false;
+        this.sheetRef.dismiss({ atualizado: true });
+      },
+      error: () => {
+        this.snack.open('Erro ao reativar.', 'Fechar', { duration: 4000 });
+        this.atualizando = false;
+      }
+    });
+  }
+
+  imprimirFicha(): void {
+    const turma = this.nomeTurmaAtual;
+    const dataNasc = this.aluno.dataNascimentoAluno
+      ? this.formatarData(this.aluno.dataNascimentoAluno) + ' · ' + this.calcularIdade(this.aluno.dataNascimentoAluno)
+      : '—';
+    const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
+<title>Ficha do Aluno — ${this.aluno.nomeAluno}</title>
+<style>
+  body{font-family:Arial,sans-serif;margin:40px;color:#111;font-size:14px}
+  h1{font-size:20px;margin-bottom:4px}
+  .sub{color:#555;font-size:12px;margin-bottom:24px}
+  table{width:100%;border-collapse:collapse;margin-top:16px}
+  td{padding:8px 12px;border-bottom:1px solid #ddd;vertical-align:top}
+  td:first-child{font-weight:600;width:160px;color:#444}
+  .badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;
+    background:${this.aluno.statusAluno==='ATIVO'?'#dcfce7':'#fee2e2'};
+    color:${this.aluno.statusAluno==='ATIVO'?'#166534':'#991b1b'}}
+  .footer{margin-top:32px;font-size:11px;color:#999;border-top:1px solid #eee;padding-top:8px}
+  @media print{body{margin:20px}}
+</style></head><body>
+<h1>Ficha do Aluno</h1>
+<div class="sub">Gerado em ${new Date().toLocaleDateString('pt-BR', {day:'2-digit',month:'long',year:'numeric'})}</div>
+<table>
+  <tr><td>Nome</td><td>${this.aluno.nomeAluno}</td></tr>
+  <tr><td>Matrícula</td><td>${this.aluno.matriculaAluno}</td></tr>
+  <tr><td>Status</td><td><span class="badge">${this.aluno.statusAluno}</span></td></tr>
+  <tr><td>Turma</td><td>${turma}</td></tr>
+  <tr><td>Data de nascimento</td><td>${dataNasc}</td></tr>
+  <tr><td>Cadastrado em</td><td>${this.formatarData(this.aluno.criadoEm)}</td></tr>
+  ${this.historico ? `<tr><td>Observações</td><td>${this.historico.totalObservacoes}</td></tr>
+  <tr><td>Intervenções</td><td>${this.historico.totalIntervencoes}</td></tr>` : ''}
+</table>
+<div class="footer">Plataforma Pedagógica — documento gerado automaticamente</div>
+<script>window.onload=()=>{window.print();}</script>
+</body></html>`;
+    const w = window.open('', '_blank', 'width=700,height=900');
+    if (w) { w.document.write(html); w.document.close(); }
   }
 
   fechar(): void {
