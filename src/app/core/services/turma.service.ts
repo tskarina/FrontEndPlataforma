@@ -10,6 +10,10 @@ export class TurmaService {
 
   constructor(private http: HttpClient) {}
 
+  baixarRelatorioPdf(id: number): Observable<Blob> {
+    return this.http.get(`${this.api}/${id}/relatorio/pdf`, { responseType: 'blob' });
+  }
+
   listar(idInstituicao: number): Observable<TurmaResponse[]> {
     return this.http.get<TurmaResponse[]>(`${this.api}?idInstituicao=${idInstituicao}`);
   }

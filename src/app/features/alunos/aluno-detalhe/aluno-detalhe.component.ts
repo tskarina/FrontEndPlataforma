@@ -14,6 +14,7 @@ import { IntervencaoResponse } from '../../../core/models/intervencao.model';
 import { TurmaResponse } from '../../../core/models/turma.model';
 import { AlunoTrocarTurmaDialogComponent } from '../aluno-trocar-turma-dialog/aluno-trocar-turma-dialog.component';
 import { AlunoDialogComponent } from '../aluno-dialog/aluno-dialog.component';
+import { salvarArquivo, slugArquivo } from '../../../shared/utils/download';
 
 interface TimelineItem {
   tipo: 'obs' | 'int';
@@ -42,6 +43,7 @@ export class AlunoDetalheComponent implements OnInit {
   isSecretaria: boolean;
   idInstituicao: number;
   atualizando = false;
+  baixandoPdf = false;
   historico: HistoricoAluno | null = null;
   historicoTurmas: MatriculaAlunoResponse[] = [];
   carregandoTurmas = false;
@@ -265,6 +267,20 @@ export class AlunoDetalheComponent implements OnInit {
       TERCEIRO_ANO_MEDIO: '3º Ano (EM)',
     };
     return map[serie] ?? serie;
+  }
+
+  baixarHistoricoPdf(): void {
+    this.baixandoPdf = true;
+    this.alunoService.baixarHistoricoPdf(this.aluno.id).subscribe({
+      next: (blob) => {
+        salvarArquivo(blob, `historico-${slugArquivo(this.aluno.nomeAluno)}.pdf`);
+        this.baixandoPdf = false;
+      },
+      error: () => {
+        this.baixandoPdf = false;
+        this.snack.open('Não foi possível gerar o PDF do histórico.', 'Fechar', { duration: 4000 });
+      }
+    });
   }
 
   fechar(): void {

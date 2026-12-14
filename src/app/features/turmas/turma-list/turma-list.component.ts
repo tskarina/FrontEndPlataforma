@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { TurmaService } from '../../../core/services/turma.service';
 import { AlunoService } from '../../../core/services/aluno.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -10,6 +11,7 @@ import { TurmaResponse } from '../../../core/models/turma.model';
 import { TurmaRematriculaDialogComponent } from '../turma-rematricula-dialog/turma-rematricula-dialog.component';
 import { TurmaAlunosDialogComponent } from '../turma-alunos-dialog/turma-alunos-dialog.component';
 import { TurmaDialogComponent } from '../turma-dialog/turma-dialog.component';
+import { salvarArquivo, slugArquivo } from '../../../shared/utils/download';
 
 interface TurmaCard extends TurmaResponse {
   totalAtivos: number;
@@ -29,6 +31,7 @@ export class TurmaListComponent implements OnInit {
 
   turmas: TurmaCard[] = [];
   carregando = true;
+  baixandoRelatorio: Record<number, boolean> = {};
 
   private readonly turnoLabel: Record<string, string> = {
     MATUTINO:   'Matutino',
@@ -47,6 +50,7 @@ export class TurmaListComponent implements OnInit {
     private observacaoService: ObservacaoService,
     private intervencaoService: IntervencaoService,
     private dialog: MatDialog,
+    private snack: MatSnackBar,
   ) {}
 
   get isSecretaria(): boolean {
@@ -112,6 +116,21 @@ export class TurmaListComponent implements OnInit {
 
   get isCoordenador(): boolean {
     return this.authService.getUsuarioLogado()?.role === 'COORDENADOR';
+  }
+
+  baixarRelatorioPdf(turma: TurmaCard, evento: Event): void {
+    evento.stopPropagation();
+    this.baixandoRelatorio[turma.id] = true;
+    this.turmaService.baixarRelatorioPdf(turma.id).subscribe({
+      next: (blob) => {
+        salvarArquivo(blob, `relatorio-${slugArquivo(turma.nomeTurma)}.pdf`);
+        this.baixandoRelatorio[turma.id] = false;
+      },
+      error: () => {
+        this.baixandoRelatorio[turma.id] = false;
+        this.snack.open('Não foi possível gerar o relatório da turma.', 'Fechar', { duration: 4000 });
+      }
+    });
   }
 
   verAlunos(turma: TurmaCard): void {

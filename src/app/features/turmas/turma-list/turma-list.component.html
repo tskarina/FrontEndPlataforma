@@ -39,6 +39,11 @@
               <span class="badge-interv-num">{{ t.intervAbertas }}</span>
             </span>
             <span class="badge-turno">{{ labelTurno(t.turno) }}</span>
+            <button mat-icon-button class="btn-relatorio" *ngIf="!isSecretaria"
+              (click)="baixarRelatorioPdf(t, $event)" [disabled]="baixandoRelatorio[t.id]"
+              matTooltip="Baixar relatório da turma (PDF)" aria-label="Baixar relatório da turma em PDF">
+              <mat-icon>{{ baixandoRelatorio[t.id] ? 'hourglass_top' : 'picture_as_pdf' }}</mat-icon>
+            </button>
           </div>
         </div>
 

@@ -34,6 +34,10 @@ export class AlunoService {
     return this.http.put<AlunoResponse>(`${this.api}/${id}`, dados);
   }
 
+  baixarHistoricoPdf(id: number): Observable<Blob> {
+    return this.http.get(`${this.api}/${id}/historico/pdf`, { responseType: 'blob' });
+  }
+
   reativar(id: number): Observable<AlunoResponse> {
     return this.http.patch<AlunoResponse>(`${this.api}/${id}/reativar`, {});
   }
