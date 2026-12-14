@@ -5,7 +5,7 @@ html {
   @include mat.theme((
     color: (
       theme-type: light,
-      primary: mat.$blue-palette,
+      primary: mat.$spring-green-palette,
       tertiary: mat.$orange-palette,
     ),
     density: (scale: -1),
@@ -16,7 +16,7 @@ html.dark {
   @include mat.theme((
     color: (
       theme-type: dark,
-      primary: mat.$blue-palette,
+      primary: mat.$spring-green-palette,
       tertiary: mat.$orange-palette,
     ),
   ));
@@ -24,37 +24,51 @@ html.dark {
 
 // ── CSS Design Tokens ──────────────────────────────────────────────────────
 :root {
-  --c-bg:        #F5F7FF;
-  --c-surface:   #FFFFFF;
-  --c-sidebar:   #1E3A8A;
-  --c-sidebar-dk:#162d70;
-  --c-border:    #DDE3F0;
-  --c-text:      #0D1525;
-  --c-text-2:    #5E6E8A;
-  --c-primary:   #1D4ED8;
-  --c-accent:    #EA580C;
-  --c-accent-lt: #FFF1EC;
-  --c-success:   #059669;
-  --c-error:     #DC2626;
-  --c-shadow:    rgba(13, 21, 37, .08);
-  --c-shadow-md: rgba(13, 21, 37, .14);
+  // Paleta "verde sálvia": calma para o uso diário; âmbar só para o que pede atenção.
+  --c-bg:         #F6F7F4;
+  --c-surface:    #FFFFFF;
+  --c-sidebar:    #FFFFFF;
+  --c-sidebar-dk: #F6F7F4;
+  --c-border:     #E3E6DF;
+  --c-text:       #1F2A24;
+  --c-text-2:     #5F6B63;
+  --c-primary:    #0F6E56;
+  --c-primary-lt: #E1F5EE;
+  --c-accent:     #B45309;
+  --c-accent-lt:  #FAEEDA;
+  --c-success:    #15803D;
+  --c-error:      #C2413A;
+  --c-shadow:     rgba(31, 42, 36, .06);
+  --c-shadow-md:  rgba(31, 42, 36, .12);
+
+  // Componentes Material seguem a mesma cor principal
+  --mat-sys-primary: var(--c-primary);
+  --mat-sys-on-primary: #FFFFFF;
+  --mat-sys-primary-container: var(--c-primary-lt);
+  --mat-sys-on-primary-container: #085041;
 }
 
 html.dark {
-  --c-bg:        #0B1120;
-  --c-surface:   #162032;
-  --c-sidebar:   #0D1F52;
-  --c-sidebar-dk:#081540;
-  --c-border:    #253347;
-  --c-text:      #EDF2FA;
-  --c-text-2:    #7A8EA8;
-  --c-primary:   #6B9FFF;
-  --c-accent:    #FB8C50;
-  --c-accent-lt: #3A1800;
-  --c-success:   #10B981;
-  --c-error:     #F87171;
-  --c-shadow:    rgba(0, 0, 0, .35);
-  --c-shadow-md: rgba(0, 0, 0, .5);
+  --c-bg:         #0F1412;
+  --c-surface:    #18201C;
+  --c-sidebar:    #141B18;
+  --c-sidebar-dk: #0F1412;
+  --c-border:     #27322C;
+  --c-text:       #E8EFEA;
+  --c-text-2:     #94A39A;
+  --c-primary:    #5DCAA5;
+  --c-primary-lt: rgba(93, 202, 165, .14);
+  --c-accent:     #EF9F27;
+  --c-accent-lt:  #3A2A0E;
+  --c-success:    #4ADE80;
+  --c-error:      #F87171;
+  --c-shadow:     rgba(0, 0, 0, .35);
+  --c-shadow-md:  rgba(0, 0, 0, .5);
+
+  --mat-sys-primary: var(--c-primary);
+  --mat-sys-on-primary: #04342C;
+  --mat-sys-primary-container: var(--c-primary-lt);
+  --mat-sys-on-primary-container: #9FE1CB;
 }
 
 // ── Global Reset ───────────────────────────────────────────────────────────
@@ -66,7 +80,7 @@ html, body {
   background: var(--c-bg);
   color: var(--c-text);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
   transition: background .25s, color .25s;
 }
@@ -93,33 +107,13 @@ h1, h2, h3, h4 {
 
 .mat-drawer {
   background: var(--c-sidebar) !important;
-  border-right: none !important;
+  border-right: 1px solid var(--c-border) !important;
 }
 
 .mat-toolbar {
   background: var(--c-surface) !important;
   border-bottom: 1px solid var(--c-border) !important;
   color: var(--c-text) !important;
-}
-
-.mat-mdc-nav-list .mat-mdc-list-item {
-  color: rgba(255, 255, 255, .65) !important;
-  border-radius: 8px !important;
-  margin: 2px 8px !important;
-}
-
-.mat-mdc-nav-list .mat-mdc-list-item:hover {
-  background: rgba(255, 255, 255, .08) !important;
-  color: #fff !important;
-}
-
-.mat-mdc-nav-list .mat-mdc-list-item.active-link {
-  background: rgba(255, 255, 255, .14) !important;
-  color: #fff !important;
-}
-
-.mat-mdc-nav-list .mat-icon {
-  color: inherit !important;
 }
 
 .mat-mdc-progress-bar {

@@ -316,10 +316,10 @@ export class DashboardComponent implements OnInit {
   }
 
   readonly cards: { campo: string; label: string; icone: string; destaque: boolean; rota?: string; qp?: any; acao?: string }[] = [
-    { campo: 'totalAlunos',            label: 'Alunos Ativos',        icone: 'people',        destaque: false, rota: '/alunos' },
+    { campo: 'totalAlunos',            label: 'Alunos ativos',        icone: 'people',        destaque: false, rota: '/alunos' },
     { campo: 'totalTurmas',            label: 'Turmas',               icone: 'class',         destaque: false, rota: '/turmas' },
     { campo: 'totalObservacoes',       label: 'Observações',          icone: 'edit_note',     destaque: false, rota: '/observacoes' },
-    { campo: 'intervencoesPlanejadas', label: 'Intervenções Abertas', icone: 'healing',       destaque: true,  rota: '/intervencoes', qp: { status: 'ABERTA' } },
+    { campo: 'intervencoesPlanejadas', label: 'Intervenções abertas', icone: 'healing',       destaque: true,  rota: '/intervencoes', qp: { status: 'ABERTA' } },
     { campo: 'notificacoesNaoLidas',   label: 'Notificações',         icone: 'notifications', destaque: true,  acao: 'notif' },
   ];
 

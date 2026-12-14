@@ -4,9 +4,9 @@
   min-height: 100vh;
 }
 
-// ── Painel esquerdo (navy) ─────────────────────────────────────────────────
+// ── Painel esquerdo (verde sálvia) ─────────────────────────────────────────────────
 .login-esquerda {
-  background: linear-gradient(148deg, #0D1F52 0%, #1E3A8A 50%, #1D4ED8 100%);
+  background: #0F6E56;
   display: flex;
   align-items: flex-end;
   padding: 48px;
@@ -17,7 +17,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse at 30% 20%, rgba(29, 78, 216, .4) 0%, transparent 60%);
+    background: radial-gradient(circle at 85% 15%, rgba(250, 199, 117, .18) 0%, transparent 45%);
   }
 }
 

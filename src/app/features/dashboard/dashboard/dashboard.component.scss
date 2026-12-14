@@ -127,8 +127,8 @@
   font-size: 12px;
   font-weight: 500;
   color: var(--c-text-2);
-  text-transform: uppercase;
-  letter-spacing: .06em;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 // ── Secretaria card variants ───────────────────────────────────────────────
@@ -136,8 +136,8 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--c-text-2);
-  text-transform: uppercase;
-  letter-spacing: .08em;
+  text-transform: none;
+  letter-spacing: 0;
   margin: 0 0 16px;
 }
 
@@ -225,8 +225,8 @@
   padding: 8px 16px;
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .06em;
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--c-text-2);
   border-bottom: 1px solid var(--c-border);
 }
@@ -446,3 +446,40 @@
 
 .aviso-titulo { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: var(--c-text); }
 .aviso-texto { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--c-text-2); }
+
+// ── Visual calmo: cor só onde tem significado ────────────────────────────
+.metric-card {
+  border-top: 1px solid var(--c-border) !important;
+  box-shadow: none !important;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px var(--c-shadow) !important;
+  }
+
+  // "Pede atenção" (intervenções abertas, notificações): fundo âmbar suave
+  &.destaque {
+    background: color-mix(in srgb, var(--c-accent-lt) 70%, var(--c-surface)) !important;
+    border-color: color-mix(in srgb, var(--c-accent) 30%, var(--c-border)) !important;
+  }
+}
+
+.card-ativos, .card-transferidos, .card-inativos,
+.card-interv-abertas, .card-concluidas, .card-andamento {
+  border-top-color: var(--c-border) !important;
+}
+
+.metric-num { font-weight: 700; }
+
+.metric-label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.dash-secao {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c-text);
+}
+
+.dash-sub { font-size: 14px; }
