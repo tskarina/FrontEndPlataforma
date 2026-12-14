@@ -1,0 +1,32 @@
+<h2 mat-dialog-title>Link de nova senha</h2>
+
+<mat-dialog-content class="conteudo">
+  <div class="pronto">
+    <div class="pronto-icone"><mat-icon>key</mat-icon></div>
+    <p>
+      Envie este link para <strong>{{ data.nome }}</strong>. Ao abrir, a pessoa cria uma senha nova e já entra.
+      A senha antiga para de funcionar quando a pessoa salvar a nova.
+    </p>
+  </div>
+
+  <div class="link-box">
+    <input class="link-texto" [value]="link" readonly (focus)="$any($event.target).select()" aria-label="Link de nova senha">
+    <button mat-flat-button class="btn-copiar" (click)="copiar()">
+      <mat-icon>{{ copiado ? 'check' : 'content_copy' }}</mat-icon>
+      {{ copiado ? 'Copiado!' : 'Copiar' }}
+    </button>
+  </div>
+
+  <a mat-stroked-button class="btn-whats" [href]="linkWhatsApp" target="_blank" rel="noopener">
+    <mat-icon>chat</mat-icon> Enviar pelo WhatsApp
+  </a>
+
+  <p class="aviso">
+    <mat-icon>schedule</mat-icon>
+    O link vale até {{ validade }} e funciona uma vez só. Mande só para a própria pessoa.
+  </p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-flat-button color="primary" mat-dialog-close>Concluir</button>
+</mat-dialog-actions>

@@ -12,9 +12,11 @@ import { LoginComponent } from './login/login.component';
 import { CadastroEscolaComponent } from './cadastro/cadastro-escola.component';
 import { RouterModule } from '@angular/router';
 import { AceitarConviteComponent } from './convite/aceitar-convite.component';
+import { EsqueciSenhaComponent } from './esqueci-senha/esqueci-senha.component';
+import { NovaSenhaComponent } from './nova-senha/nova-senha.component';
 
 @NgModule({
-  declarations: [LoginComponent, CadastroEscolaComponent, AceitarConviteComponent],
+  declarations: [LoginComponent, CadastroEscolaComponent, AceitarConviteComponent, EsqueciSenhaComponent, NovaSenhaComponent],
   imports: [
     CommonModule,
     ReactiveFormsModule,

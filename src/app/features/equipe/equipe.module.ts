@@ -11,16 +11,22 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { FormsModule } from '@angular/forms';
 import { SharedModule } from '../../shared/shared.module';
 import { EquipeRoutingModule } from './equipe-routing.module';
 import { EquipeListComponent } from './equipe-list/equipe-list.component';
 import { ConviteDialogComponent } from './convite-dialog/convite-dialog.component';
+import { TurmasProfessorDialogComponent } from './turmas-professor-dialog/turmas-professor-dialog.component';
+import { LinkSenhaDialogComponent } from './link-senha-dialog/link-senha-dialog.component';
 
 @NgModule({
-  declarations: [EquipeListComponent, ConviteDialogComponent],
+  declarations: [EquipeListComponent, ConviteDialogComponent, TurmasProfessorDialogComponent, LinkSenhaDialogComponent],
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    FormsModule,
+    MatAutocompleteModule,
     SharedModule,
     EquipeRoutingModule,
     MatCardModule,

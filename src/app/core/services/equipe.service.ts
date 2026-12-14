@@ -17,6 +17,21 @@ export interface MembroEquipe {
   desde: string;
   expiraEm: string | null;
   podeGerenciar: boolean;
+  /** Quando a pessoa pediu nova senha pela tela de login. */
+  pediuNovaSenhaEm?: string | null;
+}
+
+export interface LinkNovaSenha {
+  nome: string;
+  email: string;
+  expiraEm: string;
+  token: string;
+}
+
+export interface NovaSenhaPublico {
+  nome: string;
+  email: string;
+  nomeInstituicao: string;
 }
 
 export interface ConviteCriado {
@@ -26,6 +41,19 @@ export interface ConviteCriado {
   cargoEscolar: string;
   expiraEm: string;
   token: string;
+}
+
+export interface Atribuicao {
+  id: number;
+  idUsuario: number;
+  idTurma: number;
+  idDisciplina: number;
+  status: string;
+}
+
+export interface Disciplina {
+  id: number;
+  nomeDisciplina: string;
 }
 
 export interface ConvitePublico {
@@ -75,6 +103,28 @@ export class EquipeService {
     return this.http.patch<void>(`${this.api}/equipe/${idUsuario}/reativar`, {});
   }
 
+  // ── Turmas de cada professor (atribuições) ──────────────────
+
+  listarAtribuicoes(idInstituicao: number): Observable<Atribuicao[]> {
+    return this.http.get<Atribuicao[]>(`${this.api}/atribuicoes`, { params: { idInstituicao } });
+  }
+
+  atribuir(dados: { idInstituicao: number; idUsuario: number; idTurma: number; idDisciplina: number }): Observable<Atribuicao> {
+    return this.http.post<Atribuicao>(`${this.api}/atribuicoes`, dados);
+  }
+
+  encerrarAtribuicao(idAtribuicao: number): Observable<Atribuicao> {
+    return this.http.patch<Atribuicao>(`${this.api}/atribuicoes/${idAtribuicao}/encerrar`, {});
+  }
+
+  listarDisciplinas(idInstituicao: number): Observable<Disciplina[]> {
+    return this.http.get<Disciplina[]>(`${this.api}/disciplinas`, { params: { idInstituicao } });
+  }
+
+  criarDisciplina(idInstituicao: number, nomeDisciplina: string): Observable<Disciplina> {
+    return this.http.post<Disciplina>(`${this.api}/disciplinas`, { idInstituicao, nomeDisciplina });
+  }
+
   consultarConvite(token: string): Observable<ConvitePublico> {
     return this.http.get<ConvitePublico>(`${this.api}/convites/aceitar/${encodeURIComponent(token)}`);
   }
@@ -87,6 +137,31 @@ export class EquipeService {
         localStorage.setItem(CODIGO_ESCOLA_KEY, String(r.idInstituicao));
       })
     );
+  }
+
+  // ── Nova senha ──────────────────────────────────────────────
+
+  /** Gera o link de nova senha (secretaria para professores, direção para todos). */
+  gerarLinkSenha(idUsuario: number): Observable<LinkNovaSenha> {
+    return this.http.post<LinkNovaSenha>(`${this.api}/equipe/${idUsuario}/link-senha`, {});
+  }
+
+  /** "Esqueci minha senha": avisa a escola. */
+  pedirNovaSenha(email: string): Observable<void> {
+    return this.http.post<void>(`${this.api}/auth/esqueci-senha`, { email });
+  }
+
+  consultarNovaSenha(token: string): Observable<NovaSenhaPublico> {
+    return this.http.get<NovaSenhaPublico>(`${this.api}/auth/nova-senha/${encodeURIComponent(token)}`);
+  }
+
+  definirNovaSenha(token: string, senha: string): Observable<{ idInstituicao: number; acesso: LoginResponse }> {
+    return this.http.post<{ idInstituicao: number; acesso: LoginResponse }>(`${this.api}/auth/nova-senha`, { token, senha })
+      .pipe(tap(r => this.authService.salvarSessao(r.acesso)));
+  }
+
+  linkNovaSenha(token: string): string {
+    return `${window.location.origin}/nova-senha/${token}`;
   }
 
   /** Link que a pessoa convidada abre. */

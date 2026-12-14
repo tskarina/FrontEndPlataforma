@@ -474,7 +474,7 @@
 
     <!-- Cards de métricas -->
     <div class="cards-grid" *ngIf="!carregando">
-      <mat-card class="metric-card card-clicavel" [class.destaque]="card.destaque"
+      <mat-card class="metric-card card-clicavel" [class.destaque]="card.destaque && valorCard(card.campo) > 0"
         *ngFor="let card of cards; let i = index"
         [style.animation-delay]="(i * 60) + 'ms'"
         (click)="navegarCard(card)"

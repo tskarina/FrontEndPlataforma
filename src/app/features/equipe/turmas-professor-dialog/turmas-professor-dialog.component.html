@@ -1,0 +1,64 @@
+<h2 mat-dialog-title>Turmas de {{ primeiroNome }}</h2>
+
+<mat-dialog-content class="conteudo">
+  <p class="explica">
+    Escolha em quais turmas e disciplinas {{ primeiroNome }} dá aula. Só essas turmas, e os alunos delas,
+    aparecem para {{ primeiroNome }} na plataforma.
+  </p>
+
+  <div *ngIf="carregando" class="carregando">Carregando…</div>
+
+  <ng-container *ngIf="!carregando">
+    <!-- Turmas atuais -->
+    <div class="lista" *ngIf="minhas.length; else semTurmas">
+      <div class="linha" *ngFor="let a of minhas">
+        <mat-icon class="linha-icone">class</mat-icon>
+        <div class="linha-texto">
+          <span class="linha-turma">{{ nomeTurma(a.idTurma) }}</span>
+          <span class="linha-disc">{{ nomeDisciplinaPorId(a.idDisciplina) }}</span>
+        </div>
+        <button mat-button class="btn-retirar" (click)="retirar(a)">Retirar</button>
+      </div>
+    </div>
+    <ng-template #semTurmas>
+      <div class="vazio">
+        <mat-icon>hourglass_top</mat-icon>
+        {{ primeiroNome }} ainda não tem turmas e está vendo o painel zerado.
+      </div>
+    </ng-template>
+
+    <!-- Adicionar -->
+    <p class="secao">Liberar mais uma turma</p>
+    <div class="adicionar">
+      <mat-form-field appearance="outline" class="campo-turma">
+        <mat-label>Turma</mat-label>
+        <mat-select [(ngModel)]="idTurma">
+          <mat-option *ngFor="let t of turmas" [value]="t.id">{{ t.nomeTurma }} · {{ labelSerie(t.serie) }}</mat-option>
+        </mat-select>
+        <mat-hint *ngIf="!turmas.length">A escola ainda não tem turmas.</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="campo-disc">
+        <mat-label>Disciplina</mat-label>
+        <input matInput [(ngModel)]="nomeDisciplina" [matAutocomplete]="auto" placeholder="Língua Portuguesa"
+          (keydown.enter)="adicionar()">
+        <mat-autocomplete #auto="matAutocomplete">
+          <mat-option *ngFor="let d of disciplinasFiltradas" [value]="d.nomeDisciplina">{{ d.nomeDisciplina }}</mat-option>
+        </mat-autocomplete>
+        <mat-hint *ngIf="disciplinaNova">“{{ nomeDisciplina.trim() }}” será criada como nova disciplina.</mat-hint>
+      </mat-form-field>
+    </div>
+
+    <button mat-flat-button class="btn-liberar" [disabled]="salvando" (click)="adicionar()">
+      <mat-icon>add</mat-icon> {{ salvando ? 'Liberando…' : 'Liberar turma' }}
+    </button>
+
+    <div class="erro" *ngIf="erro" role="alert">
+      <mat-icon>error_outline</mat-icon> {{ erro }}
+    </div>
+  </ng-container>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-flat-button color="primary" (click)="fechar()">Concluir</button>
+</mat-dialog-actions>

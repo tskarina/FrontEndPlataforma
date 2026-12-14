@@ -1,0 +1,59 @@
+<div class="login-wrap">
+  <div class="login-esquerda">
+    <div class="login-branding">
+      <div class="login-eyebrow">Plataforma Pedagógica</div>
+      <h1 class="login-titulo">Senha nova, tudo igual</h1>
+      <p class="login-lead">Suas turmas, alunos e registros continuam do jeito que estavam.</p>
+    </div>
+  </div>
+
+  <div class="login-direita">
+    <div class="login-form-area">
+      <mat-progress-bar *ngIf="carregando || enviando" mode="indeterminate" class="login-progress"></mat-progress-bar>
+
+      <div class="link-problema" *ngIf="erroLink">
+        <div class="problema-icone"><mat-icon>link_off</mat-icon></div>
+        <h2 class="login-form-titulo">Não deu para abrir o link</h2>
+        <p class="login-form-sub">{{ erroLink }}</p>
+        <a mat-stroked-button routerLink="/login" class="btn-voltar">Ir para o login</a>
+      </div>
+
+      <ng-container *ngIf="dados">
+        <h2 class="login-form-titulo">Olá, {{ primeiroNome }}!</h2>
+        <p class="login-form-sub">Crie uma senha nova para entrar na <strong>{{ dados.nomeInstituicao }}</strong>.</p>
+
+        <div class="dados-convite">
+          <div><span class="rotulo">E-mail para entrar</span><span class="valor">{{ dados.email }}</span></div>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="salvar()" novalidate class="login-form">
+          <mat-form-field appearance="outline">
+            <mat-label>Senha nova</mat-label>
+            <input matInput [type]="mostrarSenha ? 'text' : 'password'" formControlName="senha" autocomplete="new-password">
+            <button mat-icon-button matSuffix type="button" (click)="mostrarSenha = !mostrarSenha"
+              [attr.aria-label]="mostrarSenha ? 'Esconder senha' : 'Mostrar senha'">
+              <mat-icon>{{ mostrarSenha ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-hint>Pelo menos 8 caracteres.</mat-hint>
+            <mat-error>A senha precisa ter pelo menos 8 caracteres</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Repita a senha nova</mat-label>
+            <input matInput [type]="mostrarSenha ? 'text' : 'password'" formControlName="confirmar" autocomplete="new-password">
+            <mat-error>Repita a senha</mat-error>
+          </mat-form-field>
+          <p class="erro-campo" *ngIf="senhasDiferentes">As duas senhas não são iguais.</p>
+
+          <div class="erro-geral" *ngIf="erro" role="alert">
+            <mat-icon>error_outline</mat-icon> {{ erro }}
+          </div>
+
+          <button mat-flat-button type="submit" class="btn-entrar" [disabled]="enviando">
+            {{ enviando ? 'Salvando…' : 'Salvar senha e entrar' }}
+          </button>
+        </form>
+      </ng-container>
+    </div>
+  </div>
+</div>

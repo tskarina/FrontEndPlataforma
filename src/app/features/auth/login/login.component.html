@@ -60,6 +60,7 @@
           <mat-error *ngIf="campo('senha')?.hasError('required')">Senha obrigatória</mat-error>
           <mat-error *ngIf="campo('senha')?.hasError('minlength')">Mínimo de 8 caracteres</mat-error>
         </mat-form-field>
+        <a class="link-esqueci" routerLink="/login/esqueci-senha">Esqueci minha senha</a>
 
         <div class="erro-geral" *ngIf="erro">
           <mat-icon>error_outline</mat-icon>

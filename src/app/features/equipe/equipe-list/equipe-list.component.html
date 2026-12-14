@@ -19,6 +19,18 @@
 
   <ng-container *ngIf="!carregando">
 
+    <!-- Pedidos de nova senha -->
+    <div class="pedidos-senha" *ngIf="pedidosSenha.length" role="status">
+      <div class="pedidos-topo">
+        <mat-icon>key</mat-icon>
+        <span>{{ pedidosSenha.length === 1 ? 'Uma pessoa esqueceu a senha' : pedidosSenha.length + ' pessoas esqueceram a senha' }}</span>
+      </div>
+      <div class="pedido" *ngFor="let p of pedidosSenha">
+        <span class="pedido-nome">{{ p.nome }} <span class="pedido-cargo">· {{ labelCargo(p.cargoEscolar) }}</span></span>
+        <button mat-flat-button class="btn-pedido" (click)="gerarLinkSenha(p)">Gerar link de nova senha</button>
+      </div>
+    </div>
+
     <!-- Convites aguardando -->
     <ng-container *ngIf="convites.length">
       <p class="secao">Aguardando a pessoa criar a senha</p>
@@ -53,7 +65,19 @@
           <div class="info">
             <span class="nome">{{ p.nome }}</span>
             <span class="detalhe">{{ labelCargo(p.cargoEscolar) }} · {{ p.email }}</span>
+            <ng-container *ngIf="podeLiberarTurmas && ehProfessor(p) && p.situacao === 'ATIVO'">
+              <span class="turmas-prof" *ngIf="turmasDoProfessor.get(p.id)?.length; else semTurma">
+                <mat-icon>class</mat-icon> {{ turmasDoProfessor.get(p.id)!.join(', ') }}
+              </span>
+              <ng-template #semTurma>
+                <span class="turmas-prof sem"><mat-icon>hourglass_top</mat-icon> Sem turmas — ainda não consegue trabalhar</span>
+              </ng-template>
+            </ng-container>
           </div>
+          <button mat-stroked-button class="btn-link" *ngIf="podeLiberarTurmas && ehProfessor(p) && p.situacao === 'ATIVO'"
+            (click)="abrirTurmas(p)">
+            <mat-icon>class</mat-icon> Turmas
+          </button>
           <span class="badge" [class.badge-off]="p.situacao === 'DESATIVADO'">{{ textoSituacao(p) }}</span>
           <ng-container *ngIf="p.podeGerenciar">
             <button mat-icon-button [matMenuTriggerFor]="menuPessoa" matTooltip="Opções"
@@ -61,6 +85,9 @@
               <mat-icon>more_vert</mat-icon>
             </button>
             <mat-menu #menuPessoa="matMenu" xPosition="before">
+              <button mat-menu-item *ngIf="p.situacao === 'ATIVO'" (click)="gerarLinkSenha(p)">
+                <mat-icon>key</mat-icon> Gerar link de nova senha
+              </button>
               <button mat-menu-item *ngIf="p.situacao === 'ATIVO'" (click)="desativar(p)">
                 <mat-icon>person_off</mat-icon> Desativar acesso
               </button>

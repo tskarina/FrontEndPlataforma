@@ -211,3 +211,13 @@
 .btn-voltar { align-self: flex-start; margin-top: 4px; }
 
 .login-form[hidden] { display: none !important; }
+
+.link-esqueci {
+  align-self: flex-end;
+  margin: -6px 0 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--c-primary);
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+}

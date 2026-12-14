@@ -139,3 +139,53 @@
   .acoes { width: 100%; justify-content: flex-end; }
   .badge { margin-left: 54px; }
 }
+
+.turmas-prof {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--c-primary);
+
+  mat-icon { font-size: 15px; width: 15px; height: 15px; }
+
+  &.sem { color: var(--c-accent); font-weight: 600; }
+}
+
+.pedidos-senha {
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--c-accent) 35%, var(--c-border));
+  background: color-mix(in srgb, var(--c-accent-lt) 75%, var(--c-surface));
+}
+
+.pedidos-topo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c-text);
+  mat-icon { color: var(--c-accent); }
+}
+
+.pedido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 6px 0;
+}
+
+.pedido-nome { font-size: 14.5px; font-weight: 600; color: var(--c-text); }
+.pedido-cargo { font-weight: 400; color: var(--c-text-2); }
+
+.btn-pedido {
+  border-radius: 10px !important;
+  background: var(--c-primary) !important;
+  color: #fff !important;
+}

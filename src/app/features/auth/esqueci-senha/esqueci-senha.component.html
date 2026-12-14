@@ -1,0 +1,50 @@
+<div class="login-wrap">
+  <div class="login-esquerda">
+    <div class="login-branding">
+      <div class="login-eyebrow">Plataforma Pedagógica</div>
+      <h1 class="login-titulo">Acontece com todo mundo</h1>
+      <p class="login-lead">A escola manda para você um link para criar uma senha nova.</p>
+    </div>
+  </div>
+
+  <div class="login-direita">
+    <div class="login-form-area">
+      <mat-progress-bar *ngIf="enviando" mode="indeterminate" class="login-progress"></mat-progress-bar>
+
+      <ng-container *ngIf="!enviado">
+        <h2 class="login-form-titulo">Esqueci minha senha</h2>
+        <p class="login-form-sub">Informe o e-mail que você usa para entrar.</p>
+
+        <form [formGroup]="form" (ngSubmit)="pedir()" novalidate class="login-form">
+          <mat-form-field appearance="outline">
+            <mat-label>E-mail</mat-label>
+            <input matInput type="email" formControlName="email" autocomplete="username">
+            <mat-icon matSuffix>mail</mat-icon>
+            <mat-error>Informe um e-mail válido</mat-error>
+          </mat-form-field>
+
+          <div class="erro-geral" *ngIf="erro" role="alert">
+            <mat-icon>error_outline</mat-icon> {{ erro }}
+          </div>
+
+          <button mat-flat-button type="submit" class="btn-entrar" [disabled]="enviando">
+            {{ enviando ? 'Enviando…' : 'Pedir nova senha' }}
+          </button>
+
+          <p class="troca-tela"><a routerLink="/login">Voltar para o login</a></p>
+        </form>
+      </ng-container>
+
+      <div class="link-problema" *ngIf="enviado" role="status">
+        <div class="problema-icone pedido-ok"><mat-icon>mark_email_read</mat-icon></div>
+        <h2 class="login-form-titulo">Pedido enviado</h2>
+        <p class="login-form-sub">
+          Avisamos a secretaria e a direção da sua escola. Em breve alguém vai te mandar um link,
+          geralmente pelo WhatsApp, para você criar uma senha nova.
+        </p>
+        <p class="login-form-sub">Se for urgente, fale direto com a secretaria.</p>
+        <a mat-stroked-button routerLink="/login" class="btn-voltar">Voltar para o login</a>
+      </div>
+    </div>
+  </div>
+</div>

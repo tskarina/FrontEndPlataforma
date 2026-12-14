@@ -12,6 +12,8 @@ const routes: Routes = [
   },
   { path: 'cadastro', redirectTo: 'login/cadastro', pathMatch: 'full' },
   { path: 'convite/:token', redirectTo: 'login/convite/:token' },
+  { path: 'nova-senha/:token', redirectTo: 'login/nova-senha/:token' },
+  { path: 'esqueci-senha', redirectTo: 'login/esqueci-senha', pathMatch: 'full' },
   {
     path: '',
     component: ShellComponent,

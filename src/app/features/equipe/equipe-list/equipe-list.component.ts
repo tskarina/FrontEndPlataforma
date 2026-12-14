@@ -6,8 +6,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../../core/services/auth.service';
 import { EquipeService, MembroEquipe } from '../../../core/services/equipe.service';
 import { ConviteDialogComponent, ConviteDialogData } from '../convite-dialog/convite-dialog.component';
+import { TurmasProfessorDialogComponent } from '../turmas-professor-dialog/turmas-professor-dialog.component';
+import { LinkSenhaDialogComponent } from '../link-senha-dialog/link-senha-dialog.component';
+import { TurmaService } from '../../../core/services/turma.service';
+import { forkJoin } from 'rxjs';
 import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
-import { labelCargo } from '../../../shared/utils/rotulos';
+import { CARGOS, labelCargo } from '../../../shared/utils/rotulos';
 import { formatarDataBr } from '../../../shared/utils/datas';
 
 /** Tela "Equipe": quem já usa a plataforma e quem foi convidado. */
@@ -21,13 +25,19 @@ export class EquipeListComponent implements OnInit {
 
   carregando = true;
   convites: MembroEquipe[] = [];
+  /** Quem pediu nova senha pela tela de login e eu posso atender. */
+  pedidosSenha: MembroEquipe[] = [];
   pessoas: MembroEquipe[] = [];
   role = '';
+  idInstituicao = 0;
+  /** idUsuario → nomes das turmas em que dá aula (só para quem libera turmas). */
+  turmasDoProfessor = new Map<number, string[]>();
   readonly labelCargo = labelCargo;
 
   constructor(
     private equipeService: EquipeService,
     private authService: AuthService,
+    private turmaService: TurmaService,
     private dialog: MatDialog,
     private snack: MatSnackBar,
     private route: ActivatedRoute,
@@ -35,7 +45,9 @@ export class EquipeListComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.role = this.authService.getUsuarioLogado()?.role ?? '';
+    const usuario = this.authService.getUsuarioLogado();
+    this.role = usuario?.role ?? '';
+    this.idInstituicao = usuario?.idInstituicao ?? 0;
     this.carregar();
     // Atalho dos "Primeiros passos": ?convidar=true ou ?convidar=CARGO já abre o convite.
     const convidar = this.route.snapshot.queryParamMap.get('convidar');
@@ -50,12 +62,50 @@ export class EquipeListComponent implements OnInit {
     return this.role === 'SECRETARIA' || this.role === 'DIRETOR';
   }
 
+  /** Coordenação, orientação e direção escolhem as turmas de cada professor. */
+  get podeLiberarTurmas(): boolean {
+    return ['COORDENADOR', 'ORIENTADOR', 'DIRETOR'].includes(this.role);
+  }
+
+  ehProfessor(m: MembroEquipe): boolean {
+    return !!CARGOS.find(c => c.valor === m.cargoEscolar)?.professor;
+  }
+
+  abrirTurmas(professor: MembroEquipe): void {
+    this.dialog.open(TurmasProfessorDialogComponent, {
+      width: '560px', maxWidth: '94vw',
+      data: { professor, idInstituicao: this.idInstituicao }
+    }).afterClosed().subscribe(alterou => {
+      if (alterou) this.carregarTurmas();
+    });
+  }
+
+  private carregarTurmas(): void {
+    if (!this.podeLiberarTurmas) return;
+    forkJoin({
+      turmas: this.turmaService.listar(this.idInstituicao),
+      atribuicoes: this.equipeService.listarAtribuicoes(this.idInstituicao),
+    }).subscribe(({ turmas, atribuicoes }) => {
+      const nome = new Map(turmas.map(t => [t.id, t.nomeTurma]));
+      const mapa = new Map<number, string[]>();
+      atribuicoes.filter(a => a.status === 'ATIVA').forEach(a => {
+        const lista = mapa.get(a.idUsuario) ?? [];
+        const n = nome.get(a.idTurma) ?? `Turma ${a.idTurma}`;
+        if (!lista.includes(n)) lista.push(n);
+        mapa.set(a.idUsuario, lista.sort());
+      });
+      this.turmasDoProfessor = mapa;
+    });
+  }
+
   carregar(): void {
+    this.carregarTurmas();
     this.carregando = true;
     this.equipeService.listar().subscribe({
       next: lista => {
         this.convites = lista.filter(m => m.tipo === 'CONVITE');
         this.pessoas = lista.filter(m => m.tipo === 'USUARIO');
+        this.pedidosSenha = this.pessoas.filter(p => p.pediuNovaSenhaEm && p.podeGerenciar);
         this.carregando = false;
       },
       error: () => {
@@ -117,6 +167,17 @@ export class EquipeListComponent implements OnInit {
         error: (err: HttpErrorResponse) =>
           this.snack.open(err.error?.mensagem ?? 'Não foi possível desativar.', 'Fechar', { duration: 4000 })
       });
+    });
+  }
+
+  gerarLinkSenha(pessoa: MembroEquipe): void {
+    this.equipeService.gerarLinkSenha(pessoa.id).subscribe({
+      next: link => {
+        this.dialog.open(LinkSenhaDialogComponent, { width: '520px', maxWidth: '94vw', data: link })
+          .afterClosed().subscribe(() => this.carregar());
+      },
+      error: (err: HttpErrorResponse) =>
+        this.snack.open(err.error?.mensagem ?? 'Não foi possível gerar o link.', 'Fechar', { duration: 4000 })
     });
   }
 
