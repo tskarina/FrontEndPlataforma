@@ -1,14 +1,26 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AlunoService } from '../../../core/services/aluno.service';
+import { ObservacaoService } from '../../../core/services/observacao.service';
+import { IntervencaoService } from '../../../core/services/intervencao.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { AlunoResponse, HistoricoAluno, MatriculaAlunoResponse } from '../../../core/models/aluno.model';
+import { ObservacaoResponse } from '../../../core/models/observacao.model';
+import { IntervencaoResponse } from '../../../core/models/intervencao.model';
 import { TurmaResponse } from '../../../core/models/turma.model';
 import { AlunoTrocarTurmaDialogComponent } from '../aluno-trocar-turma-dialog/aluno-trocar-turma-dialog.component';
 import { AlunoDialogComponent } from '../aluno-dialog/aluno-dialog.component';
+
+interface TimelineItem {
+  tipo: 'obs' | 'int';
+  data: string;
+  obs?: ObservacaoResponse;
+  int?: IntervencaoResponse;
+}
 
 export interface AlunoDetalheData {
   aluno: AlunoResponse;
@@ -33,11 +45,15 @@ export class AlunoDetalheComponent implements OnInit {
   historico: HistoricoAluno | null = null;
   historicoTurmas: MatriculaAlunoResponse[] = [];
   carregandoTurmas = false;
+  timeline: TimelineItem[] = [];
+  carregandoTimeline = false;
 
   constructor(
     @Inject(MAT_BOTTOM_SHEET_DATA) data: AlunoDetalheData,
     private sheetRef: MatBottomSheetRef<AlunoDetalheComponent>,
     private alunoService: AlunoService,
+    private obsService: ObservacaoService,
+    private intervencaoService: IntervencaoService,
     private authService: AuthService,
     private router: Router,
     private dialog: MatDialog,
@@ -57,6 +73,33 @@ export class AlunoDetalheComponent implements OnInit {
     this.alunoService.historicoTurmas(this.aluno.id).subscribe({
       next: lista => { this.historicoTurmas = lista; this.carregandoTurmas = false; },
       error: () => { this.carregandoTurmas = false; }
+    });
+    if (this.isProfessor) {
+      this.carregarTimeline();
+    }
+  }
+
+  carregarTimeline(): void {
+    this.carregandoTimeline = true;
+    forkJoin({
+      obs: this.obsService.listar(this.idInstituicao),
+      int: this.intervencaoService.listar(this.idInstituicao),
+    }).subscribe({
+      next: ({ obs, int }) => {
+        const obsDoAluno = obs.filter(o => o.sujeitos.some(s => s.idAluno === this.aluno.id));
+        const obsIds = new Set(obsDoAluno.map(o => o.id));
+        const intDoAluno = int.filter(i => obsIds.has(i.idObservacao));
+
+        this.timeline = [
+          ...obsDoAluno.map(o => ({ tipo: 'obs' as const, data: o.dataObservacao, obs: o })),
+          ...intDoAluno.map(i => ({ tipo: 'int' as const, data: i.dataIntervencao, int: i })),
+        ]
+          .sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime())
+          .slice(0, 20);
+
+        this.carregandoTimeline = false;
+      },
+      error: () => { this.carregandoTimeline = false; }
     });
   }
 
@@ -79,8 +122,10 @@ export class AlunoDetalheComponent implements OnInit {
   }
 
   get nomeTurmaAtual(): string {
-    if (!this.aluno.idTurma) return '—';
-    return this.turmas.find(t => t.id === this.aluno.idTurma)?.nomeTurma ?? '—';
+    if (this.aluno.idTurma) {
+      return this.turmas.find(t => t.id === this.aluno.idTurma)?.nomeTurma ?? '—';
+    }
+    return this.historicoTurmas.find(m => m.statusMatricula === 'ATIVA')?.nomeTurma ?? '—';
   }
 
   calcularIdade(dataNascimento?: string): string {
@@ -171,6 +216,8 @@ export class AlunoDetalheComponent implements OnInit {
     const dataNasc = this.aluno.dataNascimentoAluno
       ? this.formatarData(this.aluno.dataNascimentoAluno) + ' · ' + this.calcularIdade(this.aluno.dataNascimentoAluno)
       : '—';
+    const responsavel = this.aluno.nomeResponsavel ?? '—';
+    const telefone = this.aluno.telefoneResponsavel ?? '—';
     const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
 <title>Ficha do Aluno — ${this.aluno.nomeAluno}</title>
 <style>
@@ -195,6 +242,8 @@ export class AlunoDetalheComponent implements OnInit {
   <tr><td>Turma</td><td>${turma}</td></tr>
   <tr><td>Data de nascimento</td><td>${dataNasc}</td></tr>
   <tr><td>Cadastrado em</td><td>${this.formatarData(this.aluno.criadoEm)}</td></tr>
+  <tr><td>Responsável</td><td>${responsavel}</td></tr>
+  <tr><td>Telefone</td><td>${telefone}</td></tr>
   ${this.historico ? `<tr><td>Observações</td><td>${this.historico.totalObservacoes}</td></tr>
   <tr><td>Intervenções</td><td>${this.historico.totalIntervencoes}</td></tr>` : ''}
 </table>

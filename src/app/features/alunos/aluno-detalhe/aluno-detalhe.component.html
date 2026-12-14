@@ -57,6 +57,24 @@
       </div>
     </div>
 
+    <div class="campo-item" *ngIf="aluno.nomeResponsavel">
+      <mat-icon class="campo-icone">person_outline</mat-icon>
+      <div class="campo-info">
+        <span class="campo-label">Responsável</span>
+        <span class="campo-valor">{{ aluno.nomeResponsavel }}</span>
+      </div>
+    </div>
+
+    <div class="campo-item" *ngIf="aluno.telefoneResponsavel">
+      <mat-icon class="campo-icone">phone</mat-icon>
+      <div class="campo-info">
+        <span class="campo-label">Telefone</span>
+        <a class="campo-valor campo-link" [href]="'tel:' + aluno.telefoneResponsavel">
+          {{ aluno.telefoneResponsavel }}
+        </a>
+      </div>
+    </div>
+
   </div>
 
   <!-- Histórico acadêmico -->
@@ -96,6 +114,52 @@
         </span>
       </div>
     </div>
+  </div>
+
+  <!-- Timeline pedagógica — visível para PROFESSOR -->
+  <div class="timeline-bloco" *ngIf="isProfessor">
+    <p class="historico-titulo">Timeline pedagógica</p>
+
+    <div *ngIf="carregandoTimeline" class="obs-aluno-loading">Carregando...</div>
+
+    <ng-container *ngIf="!carregandoTimeline">
+      <div *ngIf="timeline.length === 0" class="obs-aluno-vazio">
+        Nenhum registro encontrado para este aluno.
+      </div>
+
+      <div class="tl-lista">
+        <div class="tl-item" *ngFor="let item of timeline; let last = last">
+          <div class="tl-indicador">
+            <div class="tl-dot" [class.tl-dot-obs]="item.tipo === 'obs'" [class.tl-dot-int]="item.tipo === 'int'">
+              <mat-icon>{{ item.tipo === 'obs' ? 'edit_note' : 'healing' }}</mat-icon>
+            </div>
+            <div class="tl-linha" *ngIf="!last"></div>
+          </div>
+          <div class="tl-conteudo">
+            <div class="tl-header">
+              <span class="tl-tipo-badge" [class.tl-obs]="item.tipo === 'obs'" [class.tl-int]="item.tipo === 'int'">
+                {{ item.tipo === 'obs' ? 'Observação' : 'Intervenção' }}
+              </span>
+              <ng-container *ngIf="item.tipo === 'obs' && item.obs">
+                <span class="obs-aluno-badge obs-badge-{{item.obs.categoria | lowercase}}">
+                  {{ item.obs.categoria === 'COMPORTAMENTO' ? 'Comportamento' : item.obs.categoria === 'APRENDIZAGEM' ? 'Aprendizagem' : 'Saúde' }}
+                </span>
+              </ng-container>
+              <ng-container *ngIf="item.tipo === 'int' && item.int">
+                <span class="tl-status-badge"
+                  [class.tl-aberta]="item.int.status === 'ABERTA'"
+                  [class.tl-andamento]="item.int.status === 'EM_ANDAMENTO'"
+                  [class.tl-concluida]="item.int.status === 'CONCLUIDA'">
+                  {{ item.int.status === 'ABERTA' ? 'Aberta' : item.int.status === 'EM_ANDAMENTO' ? 'Em andamento' : 'Concluída' }}
+                </span>
+              </ng-container>
+              <span class="tl-data">{{ item.data | date:'dd/MM/yyyy' }}</span>
+            </div>
+            <p class="tl-desc">{{ item.tipo === 'obs' ? item.obs?.descricao : item.int?.descricao }}</p>
+          </div>
+        </div>
+      </div>
+    </ng-container>
   </div>
 
   <!-- Ações PROFESSOR -->

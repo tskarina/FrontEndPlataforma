@@ -35,10 +35,12 @@ export class AlunoDialogComponent implements OnInit {
     this.modoEdicao = !!data.aluno;
     const a = data.aluno;
     this.form = this.fb.group({
-      nomeAluno:          [a?.nomeAluno ?? '',    [Validators.required, Validators.minLength(3)]],
-      matriculaAluno:     [a?.matriculaAluno ?? '', Validators.required],
-      idTurma:            [a?.idTurma ?? null,    this.modoEdicao ? [] : Validators.required],
-      dataNascimentoAluno:[a?.dataNascimentoAluno ?? null],
+      nomeAluno:           [a?.nomeAluno ?? '',    [Validators.required, Validators.minLength(3)]],
+      matriculaAluno:      [a?.matriculaAluno ?? '', Validators.required],
+      idTurma:             [a?.idTurma ?? null,    this.modoEdicao ? [] : Validators.required],
+      dataNascimentoAluno: [a?.dataNascimentoAluno ?? null],
+      nomeResponsavel:     [a?.nomeResponsavel ?? null],
+      telefoneResponsavel: [a?.telefoneResponsavel ?? null],
     });
   }
 
@@ -52,13 +54,13 @@ export class AlunoDialogComponent implements OnInit {
   salvar(): void {
     if (this.form.invalid) return;
     this.salvando = true;
-    const { nomeAluno, matriculaAluno, idTurma, dataNascimentoAluno } = this.form.value;
+    const { nomeAluno, matriculaAluno, idTurma, dataNascimentoAluno, nomeResponsavel, telefoneResponsavel } = this.form.value;
     const dataNasc = dataNascimentoAluno
       ? new Date(dataNascimentoAluno).toISOString().split('T')[0]
       : undefined;
 
     if (this.modoEdicao) {
-      this.alunoService.atualizar(this.data.aluno!.id, { nomeAluno, matriculaAluno, dataNascimentoAluno: dataNasc }).subscribe({
+      this.alunoService.atualizar(this.data.aluno!.id, { nomeAluno, matriculaAluno, dataNascimentoAluno: dataNasc, nomeResponsavel, telefoneResponsavel }).subscribe({
         next: () => {
           this.snack.open('Dados atualizados!', '', { duration: 3000 });
           this.dialogRef.close(true);
@@ -69,7 +71,7 @@ export class AlunoDialogComponent implements OnInit {
         }
       });
     } else {
-      const payload = { idInstituicao: this.data.idInstituicao, nomeAluno, matriculaAluno, idTurma, dataNascimentoAluno: dataNasc };
+      const payload = { idInstituicao: this.data.idInstituicao, nomeAluno, matriculaAluno, idTurma, dataNascimentoAluno: dataNasc, nomeResponsavel, telefoneResponsavel };
       this.alunoService.criar(payload).subscribe({
         next: () => {
           this.snack.open('Aluno cadastrado com sucesso!', '', { duration: 3000 });

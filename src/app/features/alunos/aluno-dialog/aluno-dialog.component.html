@@ -29,6 +29,21 @@
     <input matInput type="date" formControlName="dataNascimentoAluno" />
   </mat-form-field>
 
+  <mat-divider style="margin: 8px 0 16px"></mat-divider>
+  <p class="responsavel-label">Responsável (opcional)</p>
+
+  <mat-form-field appearance="outline" class="w-full">
+    <mat-label>Nome do responsável</mat-label>
+    <input matInput formControlName="nomeResponsavel" />
+    <mat-icon matPrefix>person_outline</mat-icon>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="w-full">
+    <mat-label>Telefone de contato</mat-label>
+    <input matInput formControlName="telefoneResponsavel" placeholder="(00) 00000-0000" />
+    <mat-icon matPrefix>phone</mat-icon>
+  </mat-form-field>
+
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">

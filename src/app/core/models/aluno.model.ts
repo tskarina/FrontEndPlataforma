@@ -6,6 +6,8 @@ export interface AlunoResponse {
   dataNascimentoAluno?: string;
   statusAluno: string;
   idTurma?: number;
+  nomeResponsavel?: string;
+  telefoneResponsavel?: string;
   criadoEm: string;
 }
 
@@ -30,4 +32,6 @@ export interface CriarAlunoRequest {
   matriculaAluno: string;
   idTurma: number;
   dataNascimentoAluno?: string;
+  nomeResponsavel?: string;
+  telefoneResponsavel?: string;
 }
