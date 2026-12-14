@@ -1,0 +1,115 @@
+<div class="login-wrap">
+
+  <!-- Painel esquerdo -->
+  <div class="login-esquerda">
+    <div class="login-branding">
+      <div class="login-eyebrow">Plataforma Pedagógica</div>
+      <h1 class="login-titulo">Comece a registrar o acompanhamento da sua escola</h1>
+      <p class="login-lead">
+        Cadastre a escola e a sua conta de direção. Depois é só convidar a equipe.
+      </p>
+    </div>
+  </div>
+
+  <!-- Painel direito -->
+  <div class="login-direita">
+    <div class="login-form-area">
+
+      <mat-progress-bar *ngIf="carregando" mode="indeterminate" class="login-progress"></mat-progress-bar>
+
+      <!-- ── Formulário ───────────────────────────────── -->
+      <ng-container *ngIf="!concluido">
+        <h2 class="login-form-titulo">Cadastrar minha escola</h2>
+        <p class="login-form-sub">Leva menos de um minuto.</p>
+
+        <form [formGroup]="form" (ngSubmit)="cadastrar()" novalidate class="login-form">
+
+          <p class="grupo-titulo">Sobre a escola</p>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Nome da escola</mat-label>
+            <input matInput formControlName="nomeInstituicao" autocomplete="organization">
+            <mat-icon matSuffix>school</mat-icon>
+            <mat-error *ngIf="campo('nomeInstituicao')?.hasError('required')">Informe o nome da escola</mat-error>
+          </mat-form-field>
+          <p class="erro-campo" *ngIf="errosCampos['nomeInstituicao']">{{ errosCampos['nomeInstituicao'] }}</p>
+
+          <mat-form-field appearance="outline">
+            <mat-label>CNPJ</mat-label>
+            <input matInput formControlName="cnpj" inputmode="numeric" placeholder="00.000.000/0000-00"
+              (input)="formatarCnpj($event)">
+            <mat-icon matSuffix>badge</mat-icon>
+            <mat-error *ngIf="campo('cnpj')?.hasError('required')">Informe o CNPJ da escola</mat-error>
+            <mat-error *ngIf="campo('cnpj')?.hasError('pattern')">Digite os 14 números do CNPJ</mat-error>
+          </mat-form-field>
+          <p class="erro-campo" *ngIf="errosCampos['cnpj']">{{ errosCampos['cnpj'] }}</p>
+
+          <p class="grupo-titulo">Sobre você</p>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Seu nome</mat-label>
+            <input matInput formControlName="nomeResponsavel" autocomplete="name">
+            <mat-icon matSuffix>person</mat-icon>
+            <mat-error *ngIf="campo('nomeResponsavel')?.hasError('required')">Informe o seu nome</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Seu e-mail</mat-label>
+            <input matInput type="email" formControlName="emailResponsavel" autocomplete="email">
+            <mat-icon matSuffix>mail</mat-icon>
+            <mat-hint>Você vai usar este e-mail para entrar.</mat-hint>
+            <mat-error *ngIf="campo('emailResponsavel')?.hasError('required')">Informe o seu e-mail</mat-error>
+            <mat-error *ngIf="campo('emailResponsavel')?.hasError('email')">Informe um e-mail válido</mat-error>
+          </mat-form-field>
+          <p class="erro-campo" *ngIf="errosCampos['emailResponsavel']">{{ errosCampos['emailResponsavel'] }}</p>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Crie uma senha</mat-label>
+            <input matInput [type]="mostrarSenha ? 'text' : 'password'" formControlName="senha"
+              autocomplete="new-password">
+            <button mat-icon-button matSuffix type="button" (click)="mostrarSenha = !mostrarSenha"
+              [attr.aria-label]="mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'">
+              <mat-icon>{{ mostrarSenha ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-hint>Pelo menos 8 caracteres.</mat-hint>
+            <mat-error *ngIf="campo('senha')?.hasError('required')">Crie uma senha</mat-error>
+            <mat-error *ngIf="campo('senha')?.hasError('minlength')">Use pelo menos 8 caracteres</mat-error>
+          </mat-form-field>
+          <p class="erro-campo" *ngIf="errosCampos['senha']">{{ errosCampos['senha'] }}</p>
+
+          <div class="erro-geral" *ngIf="erro" role="alert">
+            <mat-icon>error_outline</mat-icon>
+            {{ erro }}
+          </div>
+
+          <button mat-flat-button type="submit" class="btn-entrar" [disabled]="carregando">
+            {{ carregando ? 'Cadastrando...' : 'Cadastrar escola' }}
+          </button>
+
+          <p class="troca-tela">
+            Sua escola já usa a plataforma? <a routerLink="/login">Entrar</a>
+          </p>
+        </form>
+      </ng-container>
+
+      <!-- ── Sucesso ──────────────────────────────────── -->
+      <div class="sucesso" *ngIf="concluido" role="status">
+        <div class="sucesso-icone"><mat-icon>check</mat-icon></div>
+        <h2 class="login-form-titulo">Escola cadastrada!</h2>
+        <p class="login-form-sub">{{ concluido.nomeInstituicao }} já está na plataforma, e você entrou como direção.</p>
+
+        <div class="codigo-box">
+          <span class="codigo-label">Código da sua escola</span>
+          <span class="codigo-valor">{{ concluido.idInstituicao }}</span>
+          <span class="codigo-dica">Anote este número: ele é pedido na hora de entrar, junto com e-mail e senha.</span>
+        </div>
+
+        <button mat-flat-button class="btn-entrar" (click)="entrar()">
+          Ir para a plataforma
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>

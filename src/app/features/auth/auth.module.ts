@@ -9,12 +9,15 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 
 import { AuthRoutingModule } from './auth-routing.module';
 import { LoginComponent } from './login/login.component';
+import { CadastroEscolaComponent } from './cadastro/cadastro-escola.component';
+import { RouterModule } from '@angular/router';
 
 @NgModule({
-  declarations: [LoginComponent],
+  declarations: [LoginComponent, CadastroEscolaComponent],
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    RouterModule,
     AuthRoutingModule,
     MatFormFieldModule,
     MatInputModule,

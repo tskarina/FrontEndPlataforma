@@ -5,6 +5,22 @@ import { environment } from '../../../environments/environment';
 import { LoginRequest, LoginResponse, UsuarioLogado } from '../models/auth.model';
 
 const ACCESS_TOKEN_KEY  = 'access_token';
+/** Último código de escola usado — o login já vem com ele preenchido. */
+export const CODIGO_ESCOLA_KEY = 'codigo_escola';
+
+export interface CadastroEscolaRequest {
+  nomeInstituicao: string;
+  cnpj: string;
+  nomeResponsavel: string;
+  emailResponsavel: string;
+  senha: string;
+}
+
+export interface CadastroEscolaResponse {
+  idInstituicao: number;
+  nomeInstituicao: string;
+  acesso: LoginResponse;
+}
 const REFRESH_TOKEN_KEY = 'refresh_token';
 
 @Injectable({ providedIn: 'root' })
@@ -17,6 +33,16 @@ export class AuthService {
   login(request: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.api}/login`, request).pipe(
       tap(response => this.salvarSessao(response))
+    );
+  }
+
+  /** Cadastra escola + conta de direção e já deixa a pessoa logada. */
+  cadastrarEscola(request: CadastroEscolaRequest): Observable<CadastroEscolaResponse> {
+    return this.http.post<CadastroEscolaResponse>(`${environment.apiUrl}/instituicoes/cadastro`, request).pipe(
+      tap(response => {
+        this.salvarSessao(response.acesso);
+        localStorage.setItem(CODIGO_ESCOLA_KEY, String(response.idInstituicao));
+      })
     );
   }
 
