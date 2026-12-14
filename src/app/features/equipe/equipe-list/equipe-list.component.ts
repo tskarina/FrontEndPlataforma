@@ -98,6 +98,39 @@ export class EquipeListComponent implements OnInit {
     });
   }
 
+  desativar(pessoa: MembroEquipe): void {
+    this.dialog.open(ConfirmDialogComponent, {
+      width: '400px',
+      data: {
+        titulo: `Desativar o acesso de ${pessoa.nome}?`,
+        mensagem: 'A pessoa não consegue mais entrar na plataforma. Tudo o que ela registrou continua '
+          + 'guardado, e você pode reativar o acesso quando quiser.',
+        labelConfirmar: 'Desativar acesso'
+      }
+    }).afterClosed().subscribe(ok => {
+      if (!ok) return;
+      this.equipeService.desativar(pessoa.id).subscribe({
+        next: () => {
+          this.snack.open(`Acesso de ${pessoa.nome} desativado.`, '', { duration: 3000 });
+          this.carregar();
+        },
+        error: (err: HttpErrorResponse) =>
+          this.snack.open(err.error?.mensagem ?? 'Não foi possível desativar.', 'Fechar', { duration: 4000 })
+      });
+    });
+  }
+
+  reativar(pessoa: MembroEquipe): void {
+    this.equipeService.reativar(pessoa.id).subscribe({
+      next: () => {
+        this.snack.open(`Acesso de ${pessoa.nome} reativado.`, '', { duration: 3000 });
+        this.carregar();
+      },
+      error: (err: HttpErrorResponse) =>
+        this.snack.open(err.error?.mensagem ?? 'Não foi possível reativar.', 'Fechar', { duration: 4000 })
+    });
+  }
+
   iniciais(nome: string): string {
     const partes = nome.trim().split(/\s+/);
     return ((partes[0]?.[0] ?? '') + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase();

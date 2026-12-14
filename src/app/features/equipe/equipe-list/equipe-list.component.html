@@ -55,6 +55,20 @@
             <span class="detalhe">{{ labelCargo(p.cargoEscolar) }} · {{ p.email }}</span>
           </div>
           <span class="badge" [class.badge-off]="p.situacao === 'DESATIVADO'">{{ textoSituacao(p) }}</span>
+          <ng-container *ngIf="p.podeGerenciar">
+            <button mat-icon-button [matMenuTriggerFor]="menuPessoa" matTooltip="Opções"
+              [attr.aria-label]="'Opções de ' + p.nome">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #menuPessoa="matMenu" xPosition="before">
+              <button mat-menu-item *ngIf="p.situacao === 'ATIVO'" (click)="desativar(p)">
+                <mat-icon>person_off</mat-icon> Desativar acesso
+              </button>
+              <button mat-menu-item *ngIf="p.situacao === 'DESATIVADO'" (click)="reativar(p)">
+                <mat-icon>person_check</mat-icon> Reativar acesso
+              </button>
+            </mat-menu>
+          </ng-container>
         </mat-card-content>
       </mat-card>
     </div>

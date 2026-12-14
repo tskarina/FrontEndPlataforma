@@ -66,6 +66,15 @@ export class EquipeService {
     return this.http.delete<void>(`${this.api}/convites/${idConvite}`);
   }
 
+  /** A pessoa deixa de entrar; o que ela registrou continua. */
+  desativar(idUsuario: number): Observable<void> {
+    return this.http.patch<void>(`${this.api}/equipe/${idUsuario}/desativar`, {});
+  }
+
+  reativar(idUsuario: number): Observable<void> {
+    return this.http.patch<void>(`${this.api}/equipe/${idUsuario}/reativar`, {});
+  }
+
   consultarConvite(token: string): Observable<ConvitePublico> {
     return this.http.get<ConvitePublico>(`${this.api}/convites/aceitar/${encodeURIComponent(token)}`);
   }
