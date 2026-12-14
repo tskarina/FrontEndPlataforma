@@ -34,6 +34,10 @@
         <mat-icon matListItemIcon>class</mat-icon>
         <span matListItemTitle>Turmas</span>
       </a>
+      <a mat-list-item routerLink="/agenda" routerLinkActive="active-link" *ngIf="!isSecretaria">
+        <mat-icon matListItemIcon>calendar_month</mat-icon>
+        <span matListItemTitle>Agenda</span>
+      </a>
     </mat-nav-list>
 
     <div class="sidenav-footer">

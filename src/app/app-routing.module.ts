@@ -40,6 +40,11 @@ const routes: Routes = [
       {
         path: 'perfil',
         loadChildren: () => import('./features/perfil/perfil.module').then(m => m.PerfilModule)
+      },
+      {
+        path: 'agenda',
+        canActivate: [blockSecretariaGuard],
+        loadChildren: () => import('./features/agenda/agenda.module').then(m => m.AgendaModule)
       }
     ]
   },

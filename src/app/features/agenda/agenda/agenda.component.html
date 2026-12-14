@@ -1,0 +1,100 @@
+<div class="agenda-page">
+
+  <div class="agenda-header">
+    <div>
+      <h1 class="page-title">Agenda Pedagógica</h1>
+      <p class="page-sub">Observações e intervenções organizadas por data</p>
+    </div>
+  </div>
+
+  <!-- Skeleton -->
+  <div class="agenda-skeleton" *ngIf="carregando">
+    <div class="sk-calendario"></div>
+    <div class="sk-eventos"></div>
+  </div>
+
+  <div class="agenda-body" *ngIf="!carregando">
+
+    <!-- Calendário -->
+    <mat-card class="card-calendario">
+      <mat-card-content>
+
+        <div class="cal-nav">
+          <button mat-icon-button (click)="mesAnterior()">
+            <mat-icon>chevron_left</mat-icon>
+          </button>
+          <span class="cal-mes">{{ tituloMes | titlecase }}</span>
+          <button mat-icon-button (click)="proximoMes()">
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+        </div>
+
+        <div class="cal-grid">
+          <div class="cal-dia-semana" *ngFor="let d of diasSemana">{{ d }}</div>
+
+          <div class="cal-dia"
+            *ngFor="let dia of diasCalendario"
+            [class.fora-mes]="dia.foraDoMes"
+            [class.hoje]="isHoje(dia.date)"
+            [class.selecionado]="isSelecionado(dia.date)"
+            (click)="selecionarDia(dia.date)">
+            <span class="cal-num">{{ dia.date.getDate() }}</span>
+            <div class="cal-dots" *ngIf="temEventos(dia.date) && !dia.foraDoMes">
+              <span class="dot dot-obs" *ngIf="temObservacao(dia.date)"></span>
+              <span class="dot dot-int" *ngIf="temIntervencao(dia.date)"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legenda -->
+        <div class="cal-legenda">
+          <span class="legenda-item"><span class="dot dot-obs"></span> Observação</span>
+          <span class="legenda-item"><span class="dot dot-int"></span> Intervenção</span>
+        </div>
+
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Painel de eventos do dia -->
+    <div class="painel-eventos">
+
+      <div class="eventos-header" *ngIf="diaSelecionado">
+        <mat-icon class="eventos-icon">event</mat-icon>
+        <span class="eventos-titulo">{{ formatarData(diaSelecionado.toISOString()) | titlecase }}</span>
+        <span class="eventos-count" *ngIf="eventosDiaSelecionado.length > 0">{{ eventosDiaSelecionado.length }}</span>
+      </div>
+
+      <!-- Vazio -->
+      <div class="eventos-vazio" *ngIf="!diaSelecionado">
+        <mat-icon>touch_app</mat-icon>
+        <p>Selecione um dia no calendário</p>
+      </div>
+
+      <div class="eventos-vazio" *ngIf="diaSelecionado && eventosDiaSelecionado.length === 0">
+        <mat-icon>event_available</mat-icon>
+        <p>Nenhum evento neste dia</p>
+      </div>
+
+      <!-- Lista de eventos -->
+      <div class="eventos-lista" *ngIf="eventosDiaSelecionado.length > 0">
+        <div class="evento-item" *ngFor="let ev of eventosDiaSelecionado"
+          [class.evento-obs]="ev.tipo === 'observacao'"
+          [class.evento-int]="ev.tipo === 'intervencao'">
+          <div class="evento-stripe"></div>
+          <div class="evento-corpo">
+            <div class="evento-top">
+              <mat-icon class="evento-icon">{{ ev.tipo === 'observacao' ? 'edit_note' : 'healing' }}</mat-icon>
+              <span class="evento-titulo">{{ ev.titulo }}</span>
+              <mat-chip class="chip-status" *ngIf="ev.status">{{ labelStatus(ev.status) }}</mat-chip>
+              <mat-chip class="chip-cat" *ngIf="ev.categoria">{{ labelCategoria(ev.categoria) }}</mat-chip>
+            </div>
+            <p class="evento-desc">{{ ev.descricao }}</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

@@ -30,6 +30,7 @@ export class ShellComponent implements OnInit {
     '/turmas':        'Turmas',
     '/intervencoes':  'Intervenções',
     '/perfil':        'Meu Perfil',
+    '/agenda':        'Agenda Pedagógica',
   };
 
   constructor(
