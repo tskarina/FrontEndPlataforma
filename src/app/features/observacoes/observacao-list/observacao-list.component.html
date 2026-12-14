@@ -69,13 +69,63 @@
             </button>
           </mat-menu>
         </div>
+
         <p class="obs-desc">{{ obs.descricao }}</p>
+
         <div class="obs-sujeitos" *ngIf="obs.sujeitos.length > 0">
           <mat-chip *ngFor="let s of obs.sujeitos" class="chip-sujeito">
             {{ s.nomeAluno }}
             <span class="chip-papel">{{ s.papel === 'PROTAGONISTA' ? '★' : '○' }}</span>
           </mat-chip>
         </div>
+
+        <!-- Comentários toggle -->
+        <div class="obs-comentarios-barra">
+          <button mat-button class="btn-comentarios" (click)="toggleComentarios(obs)">
+            <mat-icon>{{ comentariosAbertos[obs.id] ? 'expand_less' : 'chat_bubble_outline' }}</mat-icon>
+            <span *ngIf="!comentariosAbertos[obs.id]">
+              Comentários<ng-container *ngIf="comentariosMap[obs.id]"> ({{ contarComentarios(obs.id) }})</ng-container>
+            </span>
+            <span *ngIf="comentariosAbertos[obs.id]">Fechar comentários</span>
+          </button>
+        </div>
+
+        <!-- Seção de comentários -->
+        <div class="comentarios-bloco" *ngIf="comentariosAbertos[obs.id]">
+
+          <div *ngIf="comentariosCarregando[obs.id]" class="comentarios-loading">
+            <span>Carregando...</span>
+          </div>
+
+          <div *ngIf="!comentariosCarregando[obs.id]">
+            <div *ngIf="(comentariosMap[obs.id] ?? []).length === 0" class="comentarios-vazio">
+              Nenhum comentário ainda.
+            </div>
+
+            <div class="comentario-item" *ngFor="let c of comentariosMap[obs.id]">
+              <div class="comentario-avatar">{{ c.idUsuario }}</div>
+              <div class="comentario-corpo">
+                <p class="comentario-texto">{{ c.texto }}</p>
+                <span class="comentario-data">{{ formatarDataHora(c.criadoEm) }}</span>
+              </div>
+            </div>
+
+            <!-- Nova mensagem -->
+            <div class="comentario-novo">
+              <textarea #comentarioInput class="comentario-input"
+                placeholder="Adicionar comentário..." rows="2"
+                (keydown.enter)="$event.preventDefault(); adicionarComentario(obs, comentarioInput)">
+              </textarea>
+              <button mat-flat-button class="btn-enviar"
+                [disabled]="enviandoComentario[obs.id]"
+                (click)="adicionarComentario(obs, comentarioInput)">
+                <mat-icon>send</mat-icon>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
       </mat-card-content>
     </mat-card>
 

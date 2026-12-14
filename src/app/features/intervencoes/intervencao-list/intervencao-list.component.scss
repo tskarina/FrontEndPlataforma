@@ -151,6 +151,105 @@
   .footer-icon { font-size: 16px; width: 16px; height: 16px; color: #15803d; }
 }
 
+// ── Comentários ──────────────────────────────────────────
+.int-comentarios-barra {
+  margin-top: 12px;
+  border-top: 1px solid var(--c-border);
+  padding-top: 8px;
+}
+
+.btn-comentarios {
+  font-size: 12px !important;
+  color: var(--c-text-2) !important;
+  gap: 4px;
+  padding: 0 6px !important;
+  mat-icon { font-size: 16px; width: 16px; height: 16px; }
+}
+
+.comentarios-bloco {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.comentarios-loading, .comentarios-vazio {
+  font-size: 13px;
+  color: var(--c-text-2);
+  padding: 8px 0;
+  font-style: italic;
+}
+
+.comentario-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.comentario-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c-primary) 15%, transparent);
+  color: var(--c-primary);
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.comentario-corpo {
+  flex: 1;
+  background: var(--c-bg);
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.comentario-texto {
+  font-size: 13px;
+  color: var(--c-text);
+  margin: 0 0 4px;
+  line-height: 1.4;
+}
+
+.comentario-data {
+  font-size: 11px;
+  color: var(--c-text-2);
+}
+
+.comentario-novo {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  margin-top: 8px;
+}
+
+.comentario-input {
+  flex: 1;
+  background: var(--c-bg);
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--c-text);
+  resize: none;
+  font-family: inherit;
+  line-height: 1.4;
+  &:focus { outline: none; border-color: var(--c-primary); }
+}
+
+.btn-enviar {
+  background: var(--c-primary) !important;
+  color: #fff !important;
+  border-radius: 8px !important;
+  min-width: 40px !important;
+  padding: 0 10px !important;
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+}
+
 .estado-vazio {
   text-align: center;
   padding: 60px 0;

@@ -1,12 +1,16 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { IntervencaoService } from '../../../core/services/intervencao.service';
 import { ObservacaoService } from '../../../core/services/observacao.service';
+import { ComentarioService } from '../../../core/services/comentario.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { IntervencaoResponse, StatusIntervencao } from '../../../core/models/intervencao.model';
 import { ObservacaoResponse } from '../../../core/models/observacao.model';
+import { ComentarioResponse } from '../../../core/models/comentario.model';
 import { IntervencaoDialogComponent } from '../intervencao-dialog/intervencao-dialog.component';
+import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
 
 interface IntervencaoCard extends IntervencaoResponse {
   observacao?: ObservacaoResponse;
@@ -24,6 +28,11 @@ export class IntervencaoListComponent implements OnInit {
   carregando = true;
   filtroStatus = '';
 
+  comentariosMap: Record<number, ComentarioResponse[]> = {};
+  comentariosAbertos: Record<number, boolean> = {};
+  comentariosCarregando: Record<number, boolean> = {};
+  enviandoComentario: Record<number, boolean> = {};
+
   private idInstituicao!: number;
   idUsuario!: number;
 
@@ -37,7 +46,9 @@ export class IntervencaoListComponent implements OnInit {
   constructor(
     private intervencaoService: IntervencaoService,
     private obsService: ObservacaoService,
+    private comentarioService: ComentarioService,
     private authService: AuthService,
+    private route: ActivatedRoute,
     private dialog: MatDialog,
     private snack: MatSnackBar,
   ) {}
@@ -48,6 +59,8 @@ export class IntervencaoListComponent implements OnInit {
       this.idInstituicao = usuario.idInstituicao;
       this.idUsuario = usuario.idUsuario;
     }
+    const status = this.route.snapshot.queryParamMap.get('status');
+    if (status) { this.filtroStatus = status; }
     this.carregar();
   }
 
@@ -100,6 +113,27 @@ export class IntervencaoListComponent implements OnInit {
     });
   }
 
+  excluirIntervencao(item: IntervencaoCard): void {
+    const ref = this.dialog.open(ConfirmDialogComponent, {
+      width: '360px',
+      data: {
+        titulo: 'Excluir intervenção',
+        mensagem: 'Essa ação não pode ser desfeita. Deseja continuar?',
+        labelConfirmar: 'Excluir'
+      }
+    });
+    ref.afterClosed().subscribe(confirmado => {
+      if (!confirmado) return;
+      this.intervencaoService.excluir(item.id).subscribe({
+        next: () => {
+          this.snack.open('Intervenção excluída.', '', { duration: 3000 });
+          this.carregar();
+        },
+        error: () => this.snack.open('Erro ao excluir.', 'Fechar', { duration: 4000 })
+      });
+    });
+  }
+
   labelTipo(tipo: string): string {
     return tipo === 'IMEDIATA' ? 'Imediata' : 'Planejada';
   }
@@ -119,5 +153,49 @@ export class IntervencaoListComponent implements OnInit {
 
   formatarData(iso: string): string {
     return new Date(iso).toLocaleDateString('pt-BR');
+  }
+
+  formatarDataHora(iso: string): string {
+    return new Date(iso).toLocaleString('pt-BR', {
+      day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  toggleComentarios(item: IntervencaoCard): void {
+    this.comentariosAbertos[item.id] = !this.comentariosAbertos[item.id];
+    if (this.comentariosAbertos[item.id] && !this.comentariosMap[item.id]) {
+      this.carregarComentarios(item.id);
+    }
+  }
+
+  carregarComentarios(id: number): void {
+    this.comentariosCarregando[id] = true;
+    this.comentarioService.listarPorIntervencao(id).subscribe({
+      next: lista => { this.comentariosMap[id] = lista; this.comentariosCarregando[id] = false; },
+      error: () => { this.comentariosCarregando[id] = false; }
+    });
+  }
+
+  contarComentarios(id: number): number {
+    return (this.comentariosMap[id] ?? []).length;
+  }
+
+  adicionarComentario(item: IntervencaoCard, input: HTMLTextAreaElement): void {
+    const texto = input.value.trim();
+    if (!texto) return;
+    this.enviandoComentario[item.id] = true;
+    this.comentarioService.criar({
+      idInstituicao: this.idInstituicao,
+      idUsuario: this.idUsuario,
+      idIntervencao: item.id,
+      texto
+    }).subscribe({
+      next: novo => {
+        this.comentariosMap[item.id] = [...(this.comentariosMap[item.id] ?? []), novo];
+        input.value = '';
+        this.enviandoComentario[item.id] = false;
+      },
+      error: () => { this.enviandoComentario[item.id] = false; }
+    });
   }
 }

@@ -40,7 +40,7 @@
           <span class="int-data">{{ formatarData(item.dataIntervencao) }}</span>
 
           <button mat-icon-button class="btn-menu" [matMenuTriggerFor]="menuInt"
-            *ngIf="item.status !== 'CONCLUIDA'" (click)="$event.stopPropagation()">
+            (click)="$event.stopPropagation()">
             <mat-icon>more_vert</mat-icon>
           </button>
           <mat-menu #menuInt="matMenu">
@@ -48,8 +48,14 @@
               (click)="atualizarStatus(item, 'EM_ANDAMENTO')">
               <mat-icon>pending</mat-icon> Iniciar andamento
             </button>
-            <button mat-menu-item (click)="atualizarStatus(item, 'CONCLUIDA')">
+            <button mat-menu-item *ngIf="item.status !== 'CONCLUIDA'"
+              (click)="atualizarStatus(item, 'CONCLUIDA')">
               <mat-icon>check_circle</mat-icon> Marcar como concluída
+            </button>
+            <button mat-menu-item class="item-excluir"
+              *ngIf="item.idUsuario === idUsuario"
+              (click)="excluirIntervencao(item)">
+              <mat-icon>delete</mat-icon> Excluir
             </button>
           </mat-menu>
         </div>
@@ -60,6 +66,46 @@
           <mat-icon class="footer-icon">event_available</mat-icon>
           <span>Concluída em {{ formatarData(item.dataConclusao) }}</span>
         </div>
+
+        <!-- Comentários toggle -->
+        <div class="int-comentarios-barra">
+          <button mat-button class="btn-comentarios" (click)="toggleComentarios(item)">
+            <mat-icon>{{ comentariosAbertos[item.id] ? 'expand_less' : 'chat_bubble_outline' }}</mat-icon>
+            <span *ngIf="!comentariosAbertos[item.id]">
+              Comentários<ng-container *ngIf="comentariosMap[item.id]"> ({{ contarComentarios(item.id) }})</ng-container>
+            </span>
+            <span *ngIf="comentariosAbertos[item.id]">Fechar comentários</span>
+          </button>
+        </div>
+
+        <!-- Seção de comentários -->
+        <div class="comentarios-bloco" *ngIf="comentariosAbertos[item.id]">
+          <div *ngIf="comentariosCarregando[item.id]" class="comentarios-loading">Carregando...</div>
+          <div *ngIf="!comentariosCarregando[item.id]">
+            <div *ngIf="(comentariosMap[item.id] ?? []).length === 0" class="comentarios-vazio">
+              Nenhum comentário ainda.
+            </div>
+            <div class="comentario-item" *ngFor="let c of comentariosMap[item.id]">
+              <div class="comentario-avatar">{{ c.idUsuario }}</div>
+              <div class="comentario-corpo">
+                <p class="comentario-texto">{{ c.texto }}</p>
+                <span class="comentario-data">{{ formatarDataHora(c.criadoEm) }}</span>
+              </div>
+            </div>
+            <div class="comentario-novo">
+              <textarea #comentarioInput class="comentario-input"
+                placeholder="Adicionar comentário..." rows="2"
+                (keydown.enter)="$event.preventDefault(); adicionarComentario(item, comentarioInput)">
+              </textarea>
+              <button mat-flat-button class="btn-enviar"
+                [disabled]="enviandoComentario[item.id]"
+                (click)="adicionarComentario(item, comentarioInput)">
+                <mat-icon>send</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
       </mat-card-content>
     </mat-card>
 

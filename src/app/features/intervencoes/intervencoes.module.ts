@@ -11,6 +11,7 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatMenuModule } from '@angular/material/menu';
 
+import { SharedModule } from '../../shared/shared.module';
 import { IntervencoesRoutingModule } from './intervencoes-routing.module';
 import { IntervencaoListComponent } from './intervencao-list/intervencao-list.component';
 import { IntervencaoDialogComponent } from './intervencao-dialog/intervencao-dialog.component';
@@ -20,6 +21,7 @@ import { IntervencaoDialogComponent } from './intervencao-dialog/intervencao-dia
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    SharedModule,
     IntervencoesRoutingModule,
     MatCardModule,
     MatButtonModule,

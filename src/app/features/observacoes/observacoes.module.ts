@@ -13,6 +13,7 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatMenuModule } from '@angular/material/menu';
 
+import { SharedModule } from '../../shared/shared.module';
 import { ObservacoesRoutingModule } from './observacoes-routing.module';
 import { ObservacaoListComponent } from './observacao-list/observacao-list.component';
 import { ObservacaoDialogComponent } from './observacao-dialog/observacao-dialog.component';
@@ -23,6 +24,7 @@ import { ObservacaoDialogComponent } from './observacao-dialog/observacao-dialog
     CommonModule,
     RouterModule,
     ReactiveFormsModule,
+    SharedModule,
     ObservacoesRoutingModule,
     MatCardModule,
     MatButtonModule,
