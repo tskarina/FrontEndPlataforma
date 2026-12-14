@@ -1,7 +1,13 @@
 export interface LoginRequest {
   email: string;
   senha: string;
+  /** Só quando o mesmo e-mail tem conta em mais de uma escola. */
+  idInstituicao?: number;
+}
+
+export interface EscolaDoLogin {
   idInstituicao: number;
+  nomeInstituicao: string;
 }
 
 export interface LoginResponse {

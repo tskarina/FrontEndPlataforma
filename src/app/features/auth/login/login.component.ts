@@ -1,8 +1,14 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AuthService, CODIGO_ESCOLA_KEY } from '../../../core/services/auth.service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { AuthService } from '../../../core/services/auth.service';
+import { EscolaDoLogin } from '../../../core/models/auth.model';
 
+/**
+ * Login só com e-mail e senha: a escola é descoberta pela conta. Se a pessoa trabalha
+ * em mais de uma escola com o mesmo e-mail, a tela pergunta em qual quer entrar.
+ */
 @Component({
   selector: 'app-login',
   standalone: false,
@@ -15,6 +21,8 @@ export class LoginComponent {
   erro: string | null = null;
   carregando = false;
   mostrarSenha = false;
+  /** Preenchido quando o e-mail tem conta em mais de uma escola. */
+  escolas: EscolaDoLogin[] = [];
 
   constructor(
     private fb: FormBuilder,
@@ -22,13 +30,12 @@ export class LoginComponent {
     private router: Router
   ) {
     this.form = this.fb.group({
-      email:         ['', [Validators.required, Validators.email]],
-      senha:         ['', [Validators.required, Validators.minLength(8)]],
-      idInstituicao: [localStorage.getItem(CODIGO_ESCOLA_KEY) ?? '', [Validators.required, Validators.min(1)]]
+      email: ['', [Validators.required, Validators.email]],
+      senha: ['', [Validators.required, Validators.minLength(8)]],
     });
   }
 
-  entrar(): void {
+  entrar(idInstituicao?: number): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -38,24 +45,47 @@ export class LoginComponent {
     this.erro = null;
 
     this.authService.login({
-      email:         String(this.form.value.email).trim().toLowerCase(),
-      senha:         this.form.value.senha,
-      idInstituicao: Number(this.form.value.idInstituicao)
+      email: this.email,
+      senha: this.form.value.senha,
+      ...(idInstituicao ? { idInstituicao } : {})
     }).subscribe({
-      next: () => {
-        localStorage.setItem(CODIGO_ESCOLA_KEY, String(this.form.value.idInstituicao));
-        this.router.navigate(['/dashboard']);
-      },
-      error: err => {
+      next: () => this.router.navigate(['/dashboard']),
+      error: (err: HttpErrorResponse) => {
+        if (err.status === 409 && err.error?.mensagem === 'ESCOLHER_ESCOLA') {
+          this.carregarEscolas();
+          return;
+        }
         this.carregando = false;
         this.erro = err.status === 401
-          ? 'E-mail, senha ou código da instituição incorretos.'
+          ? 'E-mail ou senha incorretos.'
           : 'Erro ao conectar com o servidor. Tente novamente.';
       }
     });
   }
 
+  voltar(): void {
+    this.escolas = [];
+    this.erro = null;
+  }
+
   campo(nome: string) {
     return this.form.get(nome);
+  }
+
+  private get email(): string {
+    return String(this.form.value.email).trim().toLowerCase();
+  }
+
+  private carregarEscolas(): void {
+    this.authService.escolasDoLogin(this.email, this.form.value.senha).subscribe({
+      next: escolas => {
+        this.carregando = false;
+        this.escolas = escolas;
+      },
+      error: () => {
+        this.carregando = false;
+        this.erro = 'Erro ao conectar com o servidor. Tente novamente.';
+      }
+    });
   }
 }

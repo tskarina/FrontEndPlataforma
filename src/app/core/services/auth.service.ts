@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { LoginRequest, LoginResponse, UsuarioLogado } from '../models/auth.model';
+import { LoginRequest, LoginResponse, UsuarioLogado, EscolaDoLogin } from '../models/auth.model';
 
 const ACCESS_TOKEN_KEY  = 'access_token';
 /** Último código de escola usado — o login já vem com ele preenchido. */
@@ -34,6 +34,11 @@ export class AuthService {
     return this.http.post<LoginResponse>(`${this.api}/login`, request).pipe(
       tap(response => this.salvarSessao(response))
     );
+  }
+
+  /** Escolas em que este e-mail e senha entram (quando o login pede para escolher). */
+  escolasDoLogin(email: string, senha: string): Observable<EscolaDoLogin[]> {
+    return this.http.post<EscolaDoLogin[]>(`${this.api}/escolas`, { email, senha });
   }
 
   /** Cadastra escola + conta de direção e já deixa a pessoa logada. */

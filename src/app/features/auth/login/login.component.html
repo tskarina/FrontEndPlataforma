@@ -24,7 +24,21 @@
       <h2 class="login-form-titulo">Bem-vindo de volta</h2>
       <p class="login-form-sub">Acesse com suas credenciais institucionais</p>
 
-      <form [formGroup]="form" (ngSubmit)="entrar()" novalidate class="login-form">
+      <!-- Mesmo e-mail em mais de uma escola -->
+      <div class="escolher-escola" *ngIf="escolas.length">
+        <p class="escolher-titulo">Em qual escola você quer entrar?</p>
+        <button type="button" class="escola-opcao" *ngFor="let e of escolas"
+          [disabled]="carregando" (click)="entrar(e.idInstituicao)">
+          <mat-icon>school</mat-icon>
+          <span>{{ e.nomeInstituicao }}</span>
+          <mat-icon class="seta">arrow_forward</mat-icon>
+        </button>
+        <button mat-button type="button" class="btn-voltar" (click)="voltar()">
+          <mat-icon>arrow_back</mat-icon> Usar outro e-mail
+        </button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="entrar()" novalidate class="login-form" [hidden]="escolas.length">
 
         <mat-form-field appearance="outline">
           <mat-label>E-mail</mat-label>
@@ -45,13 +59,6 @@
           </button>
           <mat-error *ngIf="campo('senha')?.hasError('required')">Senha obrigatória</mat-error>
           <mat-error *ngIf="campo('senha')?.hasError('minlength')">Mínimo de 8 caracteres</mat-error>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Código da Instituição</mat-label>
-          <input matInput type="number" formControlName="idInstituicao">
-          <mat-icon matSuffix>school</mat-icon>
-          <mat-error *ngIf="campo('idInstituicao')?.invalid">Informe o código da instituição</mat-error>
         </mat-form-field>
 
         <div class="erro-geral" *ngIf="erro">
