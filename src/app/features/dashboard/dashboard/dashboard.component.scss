@@ -172,3 +172,214 @@
   background: color-mix(in srgb, #ef4444 12%, transparent) !important;
   mat-icon { color: #dc2626 !important; }
 }
+
+// ── Professor quick actions ───────────────────────────────────────────────
+.acoes-professor {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.acao-btn {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 20px 16px !important;
+  border-radius: 14px !important;
+  border-color: var(--c-border) !important;
+  color: var(--c-text) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  height: auto !important;
+  line-height: 1.4 !important;
+  text-decoration: none;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+
+  mat-icon {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+    color: var(--c-primary);
+  }
+
+  &:hover {
+    border-color: var(--c-primary) !important;
+    background: color-mix(in srgb, var(--c-primary) 6%, transparent) !important;
+    box-shadow: 0 2px 8px var(--c-shadow);
+  }
+}
+
+// ── Diretor ───────────────────────────────────────────────────────────────
+
+.card-turmas-dir {
+  border-radius: 14px !important;
+  overflow: hidden;
+}
+
+.dir-turmas-header {
+  display: grid;
+  grid-template-columns: 1fr 80px 120px 120px;
+  padding: 8px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--c-text-2);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.dir-turma-row {
+  display: grid;
+  grid-template-columns: 1fr 80px 120px 120px;
+  align-items: center;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background .12s;
+  border-bottom: 1px solid var(--c-border);
+
+  &:last-child { border-bottom: none; }
+  &:hover { background: var(--c-hover); }
+}
+
+.dir-turma-nome {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+
+  strong { font-size: 13px; color: var(--c-text); font-weight: 600; }
+  small { font-size: 11px; color: var(--c-text-2); }
+}
+
+.dir-turma-num {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.badge-critico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  background: #e67e22;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 6px;
+}
+
+.text-ok {
+  color: var(--c-text-2);
+  font-weight: 400;
+}
+
+// ── Orientador ─────────────────────────────────────────────────────────────
+
+.card-interv-abertas  { border-top-color: #e67e22 !important; }
+.card-concluidas      { border-top-color: #22c55e !important; }
+
+.icon-interv-abertas {
+  background: color-mix(in srgb, #e67e22 12%, transparent) !important;
+  mat-icon { color: #c05c0a !important; }
+}
+
+.icon-concluidas {
+  background: color-mix(in srgb, #22c55e 12%, transparent) !important;
+  mat-icon { color: #15803d !important; }
+}
+
+.badge-andamento {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  background: color-mix(in srgb, #3b82f6 18%, transparent);
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 6px;
+}
+
+.orient-grid {
+  grid-template-columns: 1fr 110px 60px 80px 90px !important;
+}
+
+// ── Coordenador ────────────────────────────────────────────────────────────
+
+.card-andamento { border-top-color: #3b82f6 !important; }
+
+.icon-andamento {
+  background: color-mix(in srgb, #3b82f6 12%, transparent) !important;
+  mat-icon { color: #1d4ed8 !important; }
+}
+
+.cat-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cat-row {
+  display: grid;
+  grid-template-columns: 130px 1fr 40px;
+  align-items: center;
+  gap: 14px;
+}
+
+.cat-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-text);
+  white-space: nowrap;
+}
+
+.cat-bar-track {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--c-border);
+  overflow: hidden;
+}
+
+.cat-bar-fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width .4s ease;
+  opacity: 0.85;
+}
+
+.cat-count {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-text-2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.grafico-legenda-dir {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 12px;
+}
+
+.leg-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--c-text-2);
+}
+
+.leg-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.leg-obs { background: var(--c-primary); }
+.leg-int { background: #e67e22; }

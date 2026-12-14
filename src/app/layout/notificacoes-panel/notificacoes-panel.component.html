@@ -1,0 +1,46 @@
+<div class="notif-panel">
+
+  <div class="notif-header">
+    <div class="notif-titulo-bloco">
+      <mat-icon class="notif-bell">notifications</mat-icon>
+      <h2 class="notif-titulo">Notificações</h2>
+      <span class="notif-badge" *ngIf="naoLidasCount > 0">{{ naoLidasCount }}</span>
+    </div>
+    <div class="notif-header-acoes">
+      <button mat-button class="btn-marcar-todas" *ngIf="temNaoLidas" (click)="marcarTodasLidas()">
+        Marcar todas como lidas
+      </button>
+      <button mat-icon-button (click)="fechar()"><mat-icon>close</mat-icon></button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="notif-loading" *ngIf="carregando">
+    <div class="notif-skeleton" *ngFor="let i of [1,2,3]"></div>
+  </div>
+
+  <!-- Vazio -->
+  <div class="notif-vazio" *ngIf="!carregando && notificacoes.length === 0">
+    <mat-icon>notifications_none</mat-icon>
+    <p>Nenhuma notificação encontrada.</p>
+  </div>
+
+  <!-- Lista -->
+  <div class="notif-lista" *ngIf="!carregando && notificacoes.length > 0">
+    <div class="notif-item" *ngFor="let n of notificacoes"
+      [class.nao-lida]="!n.lida"
+      (click)="verIntervencao(n)">
+      <div class="notif-dot" *ngIf="!n.lida"></div>
+      <div class="notif-corpo">
+        <p class="notif-mensagem">{{ n.mensagem }}</p>
+        <span class="notif-data">{{ formatarDataHora(n.criadoEm) }}</span>
+      </div>
+      <button mat-icon-button class="btn-lida" *ngIf="!n.lida"
+        matTooltip="Marcar como lida"
+        (click)="marcarLida(n, $event)">
+        <mat-icon>done</mat-icon>
+      </button>
+    </div>
+  </div>
+
+</div>

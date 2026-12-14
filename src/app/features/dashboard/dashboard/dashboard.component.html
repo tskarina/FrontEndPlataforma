@@ -115,8 +115,305 @@
     </ng-container>
   </ng-container>
 
+  <!-- ── DIRETOR dashboard ──────────────────────────── -->
+  <ng-container *ngIf="isDiretor">
+
+    <div class="cards-grid" *ngIf="carregando">
+      <div class="metric-card skeleton" *ngFor="let i of [1,2,3,4]"></div>
+    </div>
+
+    <ng-container *ngIf="!carregando">
+      <p class="dash-secao">Visão geral da escola</p>
+
+      <div class="cards-grid">
+        <mat-card class="metric-card">
+          <mat-card-content>
+            <div class="metric-top"><div class="metric-icon"><mat-icon>people</mat-icon></div></div>
+            <div class="metric-num">{{ dadosDiretor.totalAlunos | number }}</div>
+            <div class="metric-label">Alunos ativos</div>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="metric-card">
+          <mat-card-content>
+            <div class="metric-top"><div class="metric-icon"><mat-icon>class</mat-icon></div></div>
+            <div class="metric-num">{{ dadosDiretor.totalTurmas | number }}</div>
+            <div class="metric-label">Turmas</div>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="metric-card">
+          <mat-card-content>
+            <div class="metric-top"><div class="metric-icon"><mat-icon>edit_note</mat-icon></div></div>
+            <div class="metric-num">{{ dadosDiretor.totalObs | number }}</div>
+            <div class="metric-label">Observações</div>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="metric-card destaque">
+          <mat-card-content>
+            <div class="metric-top"><div class="metric-icon icon-destaque"><mat-icon>healing</mat-icon></div></div>
+            <div class="metric-num">{{ dadosDiretor.intervAbertas | number }}</div>
+            <div class="metric-label">Intervenções abertas</div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Por turma -->
+      <p class="dash-secao" style="margin-top: 32px">Situação por turma</p>
+      <mat-card class="card-turmas-dir">
+        <mat-card-content>
+          <div class="dir-turmas-header">
+            <span>Turma</span>
+            <span>Alunos</span>
+            <span>Observações</span>
+            <span>Interv. abertas</span>
+          </div>
+          <div class="dir-turma-row" *ngFor="let t of turmaSummaries"
+            [routerLink]="['/turmas']"
+            matTooltip="Ver turma">
+            <span class="dir-turma-nome">
+              <strong>{{ t.nome }}</strong>
+              <small>{{ t.serie }}</small>
+            </span>
+            <span class="dir-turma-num">{{ t.numAtivos }}</span>
+            <span class="dir-turma-num">{{ t.numObs }}</span>
+            <span class="dir-turma-num">
+              <span class="badge-critico" *ngIf="t.numIntervAbertas > 0">{{ t.numIntervAbertas }}</span>
+              <span *ngIf="t.numIntervAbertas === 0" class="text-ok">—</span>
+            </span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Gráfico de tendência -->
+      <p class="dash-secao" style="margin-top: 32px">Evolução pedagógica — últimos 6 meses</p>
+      <mat-card class="grafico-card">
+        <mat-card-content>
+          <div class="grafico-legenda-dir">
+            <span class="leg-item"><span class="leg-dot leg-obs"></span> Observações</span>
+            <span class="leg-item"><span class="leg-dot leg-int"></span> Intervenções</span>
+          </div>
+          <svg class="grafico-svg" viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg">
+            <line x1="0" y1="20" x2="360" y2="20" stroke="var(--c-border)" stroke-width="1"/>
+            <line x1="0" y1="55" x2="360" y2="55" stroke="var(--c-border)" stroke-width="1"/>
+            <line x1="0" y1="90" x2="360" y2="90" stroke="var(--c-border)" stroke-width="1"/>
+            <ng-container *ngFor="let m of trendsMeses; let i = index">
+              <!-- Barra obs -->
+              <rect
+                [attr.x]="i * 60 + 8"
+                [attr.y]="90 - (m.obs / maxTrend * 70)"
+                width="18"
+                [attr.height]="m.obs / maxTrend * 70"
+                rx="4"
+                fill="var(--c-primary)"
+                opacity="0.85"/>
+              <!-- Barra interv -->
+              <rect
+                [attr.x]="i * 60 + 30"
+                [attr.y]="90 - (m.interv / maxTrend * 70)"
+                width="18"
+                [attr.height]="m.interv / maxTrend * 70"
+                rx="4"
+                fill="#e67e22"
+                opacity="0.85"/>
+              <!-- Label do mês -->
+              <text
+                [attr.x]="i * 60 + 30"
+                y="110"
+                text-anchor="middle"
+                font-size="11"
+                fill="var(--c-text-2)">{{ m.mes }}</text>
+            </ng-container>
+          </svg>
+        </mat-card-content>
+      </mat-card>
+    </ng-container>
+
+  </ng-container>
+
+  <!-- ── COORDENADOR dashboard ──────────────────────── -->
+  <ng-container *ngIf="isCoordenador">
+
+    <div class="cards-grid" *ngIf="carregando">
+      <div class="metric-card skeleton" *ngFor="let i of [1,2,3,4]"></div>
+    </div>
+
+    <ng-container *ngIf="!carregando">
+      <p class="dash-secao">Visão pedagógica</p>
+
+      <div class="cards-grid">
+        <mat-card class="metric-card">
+          <mat-card-content>
+            <div class="metric-top"><div class="metric-icon"><mat-icon>people</mat-icon></div></div>
+            <div class="metric-num">{{ dadosCoordenador.totalAlunos | number }}</div>
+            <div class="metric-label">Alunos ativos</div>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="metric-card">
+          <mat-card-content>
+            <div class="metric-top"><div class="metric-icon"><mat-icon>edit_note</mat-icon></div></div>
+            <div class="metric-num">{{ dadosCoordenador.totalObs | number }}</div>
+            <div class="metric-label">Observações</div>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="metric-card destaque">
+          <mat-card-content>
+            <div class="metric-top"><div class="metric-icon icon-destaque"><mat-icon>healing</mat-icon></div></div>
+            <div class="metric-num">{{ dadosCoordenador.intervAbertas | number }}</div>
+            <div class="metric-label">Interv. abertas</div>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="metric-card card-andamento">
+          <mat-card-content>
+            <div class="metric-top"><div class="metric-icon icon-andamento"><mat-icon>pending</mat-icon></div></div>
+            <div class="metric-num">{{ dadosCoordenador.intervAndamento | number }}</div>
+            <div class="metric-label">Em andamento</div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Observações por categoria -->
+      <p class="dash-secao" style="margin-top: 32px">Observações por categoria</p>
+      <mat-card class="grafico-card">
+        <mat-card-content>
+          <div class="cat-rows">
+            <div class="cat-row" *ngFor="let c of obsCategoria">
+              <span class="cat-label">{{ c.label }}</span>
+              <div class="cat-bar-track">
+                <div class="cat-bar-fill" [style.width.%]="c.pct" [style.background]="c.cor"></div>
+              </div>
+              <span class="cat-count">{{ c.count }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Turmas com atenção -->
+      <p class="dash-secao" style="margin-top: 32px">Atenção por turma</p>
+      <mat-card class="card-turmas-dir">
+        <mat-card-content>
+          <div class="dir-turmas-header">
+            <span>Turma</span>
+            <span>Alunos</span>
+            <span>Observações</span>
+            <span>Interv. abertas</span>
+          </div>
+          <div class="dir-turma-row" *ngFor="let t of turmaSummariesCoord"
+            [routerLink]="['/turmas']" matTooltip="Ver turma">
+            <span class="dir-turma-nome">
+              <strong>{{ t.nome }}</strong>
+              <small>{{ t.serie }}</small>
+            </span>
+            <span class="dir-turma-num">{{ t.numAtivos }}</span>
+            <span class="dir-turma-num">{{ t.numObs }}</span>
+            <span class="dir-turma-num">
+              <span class="badge-critico" *ngIf="t.numIntervAbertas > 0">{{ t.numIntervAbertas }}</span>
+              <span *ngIf="t.numIntervAbertas === 0" class="text-ok">—</span>
+            </span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+    </ng-container>
+  </ng-container>
+
+  <!-- ── ORIENTADOR dashboard ───────────────────────── -->
+  <ng-container *ngIf="isOrientador">
+
+    <div class="cards-grid" *ngIf="carregando">
+      <div class="metric-card skeleton" *ngFor="let i of [1,2,3,4]"></div>
+    </div>
+
+    <ng-container *ngIf="!carregando">
+      <p class="dash-secao">Acompanhamento de alunos</p>
+
+      <div class="cards-grid">
+        <mat-card class="metric-card destaque">
+          <mat-card-content>
+            <div class="metric-top"><div class="metric-icon icon-destaque"><mat-icon>person_alert</mat-icon></div></div>
+            <div class="metric-num">{{ dadosOrientador.alunosComInterv | number }}</div>
+            <div class="metric-label">Alunos em atenção</div>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="metric-card card-interv-abertas">
+          <mat-card-content>
+            <div class="metric-top"><div class="metric-icon icon-interv-abertas"><mat-icon>healing</mat-icon></div></div>
+            <div class="metric-num">{{ dadosOrientador.intervAbertas | number }}</div>
+            <div class="metric-label">Interv. abertas</div>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="metric-card card-andamento">
+          <mat-card-content>
+            <div class="metric-top"><div class="metric-icon icon-andamento"><mat-icon>pending</mat-icon></div></div>
+            <div class="metric-num">{{ dadosOrientador.intervAndamento | number }}</div>
+            <div class="metric-label">Em andamento</div>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="metric-card card-concluidas">
+          <mat-card-content>
+            <div class="metric-top"><div class="metric-icon icon-concluidas"><mat-icon>check_circle</mat-icon></div></div>
+            <div class="metric-num">{{ dadosOrientador.intervConcluidas | number }}</div>
+            <div class="metric-label">Concluídas</div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Intervenções por status -->
+      <p class="dash-secao" style="margin-top: 32px">Intervenções por status</p>
+      <mat-card class="grafico-card">
+        <mat-card-content>
+          <div class="cat-rows">
+            <div class="cat-row" *ngFor="let s of intervStatus">
+              <span class="cat-label">{{ s.label }}</span>
+              <div class="cat-bar-track">
+                <div class="cat-bar-fill" [style.width.%]="s.pct" [style.background]="s.cor"></div>
+              </div>
+              <span class="cat-count">{{ s.count }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Alunos prioritários -->
+      <p class="dash-secao" style="margin-top: 32px">Alunos prioritários</p>
+      <ng-container *ngIf="alunosPrioritarios.length === 0">
+        <mat-card class="grafico-card">
+          <mat-card-content>
+            <p style="margin:0; color: var(--c-text-2); font-size: 13px; text-align: center; padding: 16px 0">
+              Nenhum aluno com registros pendentes.
+            </p>
+          </mat-card-content>
+        </mat-card>
+      </ng-container>
+      <mat-card class="card-turmas-dir" *ngIf="alunosPrioritarios.length > 0">
+        <mat-card-content>
+          <div class="dir-turmas-header orient-grid">
+            <span>Aluno</span>
+            <span>Turma</span>
+            <span>Obs</span>
+            <span>Abertas</span>
+            <span>Andamento</span>
+          </div>
+          <div class="dir-turma-row orient-grid" *ngFor="let a of alunosPrioritarios"
+            [routerLink]="['/alunos']" matTooltip="Ver aluno">
+            <span class="dir-turma-nome"><strong>{{ a.nome }}</strong></span>
+            <span class="dir-turma-num" style="font-size:12px; color: var(--c-text-2)">{{ a.turma }}</span>
+            <span class="dir-turma-num">{{ a.numObs }}</span>
+            <span class="dir-turma-num">
+              <span class="badge-critico" *ngIf="a.intervAbertas > 0">{{ a.intervAbertas }}</span>
+              <span *ngIf="a.intervAbertas === 0" class="text-ok">—</span>
+            </span>
+            <span class="dir-turma-num">
+              <span class="badge-andamento" *ngIf="a.intervAndamento > 0">{{ a.intervAndamento }}</span>
+              <span *ngIf="a.intervAndamento === 0" class="text-ok">—</span>
+            </span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+    </ng-container>
+  </ng-container>
+
   <!-- ── Demais perfis (pedagógico) ─────────────────── -->
-  <ng-container *ngIf="!isSecretaria">
+  <ng-container *ngIf="!isSecretaria && !isDiretor && !isCoordenador && !isOrientador">
 
     <!-- Skeletons -->
     <div class="cards-grid" *ngIf="carregando">
@@ -125,9 +422,11 @@
 
     <!-- Cards de métricas -->
     <div class="cards-grid" *ngIf="!carregando">
-      <mat-card class="metric-card" [class.destaque]="card.destaque"
+      <mat-card class="metric-card card-clicavel" [class.destaque]="card.destaque"
         *ngFor="let card of cards; let i = index"
-        [style.animation-delay]="(i * 60) + 'ms'">
+        [style.animation-delay]="(i * 60) + 'ms'"
+        (click)="navegarCard(card)"
+        matTooltip="Ver detalhes">
         <mat-card-content>
           <div class="metric-top">
             <div class="metric-icon" [class.icon-destaque]="card.destaque">
@@ -139,6 +438,34 @@
         </mat-card-content>
       </mat-card>
     </div>
+
+    <!-- Ações rápidas — PROFESSOR -->
+    <ng-container *ngIf="isProfessor && !carregando">
+      <p class="dash-secao" style="margin-top: 28px">Ações rápidas</p>
+      <div class="acoes-professor">
+        <a mat-stroked-button class="acao-btn" routerLink="/observacoes">
+          <mat-icon>edit_note</mat-icon>
+          <span>Minhas observações</span>
+        </a>
+        <a mat-stroked-button class="acao-btn"
+          routerLink="/observacoes" [queryParams]="{novaObservacao: 'true'}">
+          <mat-icon>add_comment</mat-icon>
+          <span>Nova observação</span>
+        </a>
+        <a mat-stroked-button class="acao-btn" routerLink="/intervencoes">
+          <mat-icon>healing</mat-icon>
+          <span>Intervenções</span>
+        </a>
+        <a mat-stroked-button class="acao-btn" routerLink="/alunos">
+          <mat-icon>people</mat-icon>
+          <span>Ver alunos</span>
+        </a>
+        <a mat-stroked-button class="acao-btn" routerLink="/turmas">
+          <mat-icon>class</mat-icon>
+          <span>Minhas turmas</span>
+        </a>
+      </div>
+    </ng-container>
 
   </ng-container>
 
