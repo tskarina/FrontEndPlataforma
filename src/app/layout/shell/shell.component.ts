@@ -5,6 +5,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { filter } from 'rxjs/operators';
 import { AuthService } from '../../core/services/auth.service';
+import { FotoPerfilService, MeuAvatar } from '../../core/services/foto-perfil.service';
 import { UsuarioLogado } from '../../core/models/auth.model';
 import { BuscaGlobalComponent } from '../busca-global/busca-global.component';
 
@@ -19,6 +20,7 @@ export class ShellComponent implements OnInit {
   @ViewChild('sidenav') sidenav!: MatSidenav;
 
   usuario: UsuarioLogado | null = null;
+  meu: MeuAvatar | null = null;
   isMobile = false;
   isDark = false;
   tituloPagina = 'Dashboard';
@@ -29,7 +31,7 @@ export class ShellComponent implements OnInit {
     '/observacoes': 'Observações',
     '/turmas':        'Turmas',
     '/intervencoes':  'Intervenções',
-    '/perfil':        'Meu Perfil',
+    '/perfil':        'Meu perfil',
     '/agenda':        'Agenda Pedagógica',
     '/equipe':        'Equipe',
   };
@@ -39,6 +41,7 @@ export class ShellComponent implements OnInit {
     private router: Router,
     private breakpoint: BreakpointObserver,
     private dialog: MatDialog,
+    private fotoPerfil: FotoPerfilService,
   ) {}
 
   @HostListener('document:keydown', ['$event'])
@@ -62,6 +65,8 @@ export class ShellComponent implements OnInit {
 
   ngOnInit(): void {
     this.usuario = this.authService.getUsuarioLogado();
+    this.fotoPerfil.meuAvatar$.subscribe(m => this.meu = m);
+    this.fotoPerfil.carregarMeu();
     this.isDark = document.documentElement.classList.contains('dark');
 
     this.breakpoint.observe([Breakpoints.Handset]).subscribe(r => {
@@ -82,11 +87,6 @@ export class ShellComponent implements OnInit {
   private atualizarTitulo(url: string): void {
     const key = Object.keys(this.rotaTitulos).find(k => url.startsWith(k));
     this.tituloPagina = key ? this.rotaTitulos[key] : 'Plataforma';
-  }
-
-  get iniciais(): string {
-    const email = this.usuario?.email ?? '';
-    return email.substring(0, 2).toUpperCase();
   }
 
   /** Secretaria e direção gerenciam a equipe; coordenação e orientação consultam. */
@@ -117,6 +117,7 @@ export class ShellComponent implements OnInit {
 
   sair(): void {
     this.authService.logout().subscribe();
+    this.fotoPerfil.limpar();
     this.router.navigate(['/login']);
   }
 }

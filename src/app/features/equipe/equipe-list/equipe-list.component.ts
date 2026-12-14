@@ -192,11 +192,6 @@ export class EquipeListComponent implements OnInit {
     });
   }
 
-  iniciais(nome: string): string {
-    const partes = nome.trim().split(/\s+/);
-    return ((partes[0]?.[0] ?? '') + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase();
-  }
-
   textoSituacao(m: MembroEquipe): string {
     switch (m.situacao) {
       case 'CONVITE_ENVIADO':  return `Convite enviado · vale até ${this.data(m.expiraEm)}`;

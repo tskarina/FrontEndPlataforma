@@ -61,7 +61,7 @@
     <div class="lista">
       <mat-card class="membro" *ngFor="let p of pessoas" [class.desativado]="p.situacao === 'DESATIVADO'">
         <mat-card-content>
-          <div class="avatar">{{ iniciais(p.nome) }}</div>
+          <app-avatar [nome]="p.nome" [avatar]="p.avatar" [idUsuario]="p.id" [tamanho]="40"></app-avatar>
           <div class="info">
             <span class="nome">{{ p.nome }}</span>
             <span class="detalhe">{{ labelCargo(p.cargoEscolar) }} · {{ p.email }}</span>

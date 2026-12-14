@@ -14,6 +14,7 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDividerModule } from '@angular/material/divider';
 
 import { AppRoutingModule } from './app-routing.module';
+import { SharedModule } from './shared/shared.module';
 import { AppComponent } from './app.component';
 import { ShellComponent } from './layout/shell/shell.component';
 import { BuscaGlobalComponent } from './layout/busca-global/busca-global.component';
@@ -37,6 +38,7 @@ import { errorInterceptor } from './core/interceptors/error.interceptor';
     MatDialogModule,
     MatSnackBarModule,
     MatDividerModule,
+    SharedModule,
   ],
   providers: [
     provideHttpClient(withInterceptors([authInterceptor, errorInterceptor]))

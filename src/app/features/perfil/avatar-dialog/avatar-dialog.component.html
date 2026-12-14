@@ -1,0 +1,85 @@
+<h2 mat-dialog-title>Foto do perfil</h2>
+
+<mat-dialog-content class="conteudo">
+
+  <!-- Recorte da foto -->
+  <ng-container *ngIf="recortando; else tplEscolha">
+    <p class="explica">Arraste a foto para ajustar e use o controle para aproximar.</p>
+    <div class="recorte-area">
+      <div class="recorte" [style.width.px]="ladoRecorte" [style.height.px]="ladoRecorte"
+           tabindex="0" role="application" aria-label="Ajuste da foto: arraste ou use as setas do teclado"
+           (pointerdown)="iniciarArraste($event)" (pointermove)="arrastar($event)"
+           (pointerup)="soltar()" (pointercancel)="soltar()" (keydown)="teclaRecorte($event)">
+        <img [src]="imgUrl" alt="" draggable="false"
+             [style.width.px]="larguraImg" [style.height.px]="alturaImg"
+             [style.transform]="'translate(' + offX + 'px,' + offY + 'px)'" />
+      </div>
+    </div>
+    <label class="zoom">
+      <mat-icon>zoom_out</mat-icon>
+      <input type="range" min="1" max="3" step="0.01" [value]="zoom"
+             (input)="mudarZoom(+$any($event.target).value)" aria-label="Aproximar a foto" />
+      <mat-icon>zoom_in</mat-icon>
+    </label>
+  </ng-container>
+
+  <!-- Escolha -->
+  <ng-template #tplEscolha>
+    <div class="previa">
+      <div class="previa-foto" *ngIf="previaFoto; else previaAvatarTpl">
+        <img [src]="previaFoto" alt="" />
+      </div>
+      <ng-template #previaAvatarTpl>
+        <app-avatar [nome]="data.nome" [avatar]="previaAvatar" [idUsuario]="data.idUsuario" [tamanho]="112"></app-avatar>
+      </ng-template>
+      <div class="previa-acoes">
+        <button mat-flat-button type="button" (click)="abrirArquivo()">
+          <mat-icon>photo_camera</mat-icon> Enviar uma foto
+        </button>
+        <span class="dica">JPG ou PNG. Só a equipe da sua escola vê.</span>
+      </div>
+      <input #arquivo type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="arquivoEscolhido($event)" />
+    </div>
+
+    <p class="sub">Iniciais com cor</p>
+    <div class="cores" role="radiogroup" aria-label="Cor das iniciais">
+      <button type="button" class="opcao cor padrao" role="radio" [attr.aria-checked]="marcado(null)"
+              aria-label="Cor padrão" title="Padrão" [class.marcado]="marcado(null)" (click)="escolher(null)">
+        {{ iniciais }}
+        <mat-icon class="check" *ngIf="marcado(null)">check_circle</mat-icon>
+      </button>
+      <button type="button" *ngFor="let c of cores" class="opcao cor" role="radio"
+              [attr.aria-checked]="marcado('cor:' + c.chave)" [attr.aria-label]="c.nome" [title]="c.nome"
+              [style.background]="c.fundo" [style.color]="c.texto"
+              [class.marcado]="marcado('cor:' + c.chave)" (click)="escolher('cor:' + c.chave)">
+        {{ iniciais }}
+        <mat-icon class="check" *ngIf="marcado('cor:' + c.chave)">check_circle</mat-icon>
+      </button>
+    </div>
+
+    <p class="sub">Ou uma forma abstrata</p>
+    <div class="formas" role="radiogroup" aria-label="Formas abstratas">
+      <button type="button" *ngFor="let f of formas; let i = index" class="opcao" role="radio"
+              [attr.aria-checked]="marcado(f)" [attr.aria-label]="'Forma ' + (i + 1)"
+              [class.marcado]="marcado(f)" (click)="escolher(f)">
+        <img [src]="urlForma(f)" alt="" />
+        <mat-icon class="check" *ngIf="marcado(f)">check_circle</mat-icon>
+      </button>
+    </div>
+  </ng-template>
+
+  <p class="erro" *ngIf="erro"><mat-icon>error_outline</mat-icon>{{ erro }}</p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <ng-container *ngIf="recortando; else acoesEscolha">
+    <button mat-button type="button" (click)="cancelarRecorte()">Voltar</button>
+    <button mat-flat-button type="button" (click)="usarRecorte()">Usar esta foto</button>
+  </ng-container>
+  <ng-template #acoesEscolha>
+    <button mat-button type="button" mat-dialog-close>Cancelar</button>
+    <button mat-flat-button type="button" [disabled]="!mudou || salvando" (click)="salvar()">
+      {{ salvando ? 'Salvando…' : 'Salvar' }}
+    </button>
+  </ng-template>
+</mat-dialog-actions>

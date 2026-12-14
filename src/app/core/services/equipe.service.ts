@@ -19,6 +19,8 @@ export interface MembroEquipe {
   podeGerenciar: boolean;
   /** Quando a pessoa pediu nova senha pela tela de login. */
   pediuNovaSenhaEm?: string | null;
+  /** null (iniciais), "cor:<nome>", "abstrato-NN" ou "foto:<versão>". */
+  avatar?: string | null;
 }
 
 export interface LinkNovaSenha {

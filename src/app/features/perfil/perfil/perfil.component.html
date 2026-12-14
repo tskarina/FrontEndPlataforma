@@ -1,69 +1,214 @@
 <div class="page-perfil">
 
+  <header class="page-header">
+    <h1>Meu perfil</h1>
+    <p>Seus dados, seu trabalho na escola e a segurança da sua conta.</p>
+  </header>
+
   <!-- Skeleton -->
-  <div *ngIf="carregando" class="skeleton-perfil">
-    <div class="sk-avatar"></div>
-    <div class="sk-lines">
-      <div class="sk-line sk-line-lg"></div>
-      <div class="sk-line sk-line-md"></div>
-    </div>
+  <div *ngIf="carregando" class="perfil-grid">
+    <div class="card sk-card"><div class="sk-avatar"></div><div class="sk-line sk-line-lg"></div><div class="sk-line sk-line-md"></div></div>
+    <div class="card sk-card"><div class="sk-line sk-line-lg"></div><div class="sk-line sk-line-md"></div><div class="sk-line sk-line-md"></div></div>
   </div>
 
-  <!-- Dados do usuário -->
-  <div *ngIf="!carregando && usuario" class="perfil-card">
-    <div class="perfil-avatar">{{ usuario.nomeUsuario.charAt(0).toUpperCase() }}</div>
-    <div class="perfil-dados">
-      <h1 class="perfil-nome">{{ usuario.nomeUsuario }}</h1>
-      <span class="perfil-cargo">{{ labelCargo(usuario.cargoEscolar) }}</span>
-      <span class="perfil-email">{{ usuario.emailUsuario }}</span>
-    </div>
-    <span class="badge-ativo" [class.inativo]="!usuario.usuarioAtivo">
-      {{ usuario.usuarioAtivo ? 'Ativo' : 'Inativo' }}
-    </span>
+  <div *ngIf="!carregando && erroCarregar" class="card erro-card">
+    <mat-icon>cloud_off</mat-icon>
+    <span>Não foi possível carregar o seu perfil.</span>
+    <button mat-stroked-button (click)="carregar()">Tentar de novo</button>
   </div>
 
-  <!-- Formulário de senha -->
-  <div class="senha-section">
-    <h2 class="section-title">Alterar senha</h2>
+  <div *ngIf="!carregando && perfil" class="perfil-grid">
 
-    <form [formGroup]="formSenha" (ngSubmit)="alterarSenha()" class="form-senha">
-
-      <mat-form-field appearance="outline">
-        <mat-label>Senha atual</mat-label>
-        <input matInput [type]="mostrarAtual ? 'text' : 'password'" formControlName="senhaAtual" />
-        <button mat-icon-button matSuffix type="button" (click)="mostrarAtual = !mostrarAtual">
-          <mat-icon>{{ mostrarAtual ? 'visibility_off' : 'visibility' }}</mat-icon>
-        </button>
-        <mat-error>Senha atual obrigatória</mat-error>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Nova senha</mat-label>
-        <input matInput [type]="mostrarNova ? 'text' : 'password'" formControlName="novaSenha" />
-        <button mat-icon-button matSuffix type="button" (click)="mostrarNova = !mostrarNova">
-          <mat-icon>{{ mostrarNova ? 'visibility_off' : 'visibility' }}</mat-icon>
-        </button>
-        <mat-error *ngIf="formSenha.get('novaSenha')?.hasError('required')">Nova senha obrigatória</mat-error>
-        <mat-error *ngIf="formSenha.get('novaSenha')?.hasError('minlength')">Mínimo 8 caracteres</mat-error>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Confirmar nova senha</mat-label>
-        <input matInput [type]="mostrarConfirmar ? 'text' : 'password'" formControlName="confirmarSenha" />
-        <button mat-icon-button matSuffix type="button" (click)="mostrarConfirmar = !mostrarConfirmar">
-          <mat-icon>{{ mostrarConfirmar ? 'visibility_off' : 'visibility' }}</mat-icon>
-        </button>
-        <mat-error *ngIf="formSenha.get('confirmarSenha')?.hasError('required')">Confirmação obrigatória</mat-error>
-        <mat-error *ngIf="formSenha.hasError('senhasDivergentes') && !formSenha.get('confirmarSenha')?.hasError('required')">
-          As senhas não coincidem
-        </mat-error>
-      </mat-form-field>
-
-      <button mat-flat-button type="submit" class="btn-salvar" [disabled]="salvando || formSenha.invalid">
-        {{ salvando ? 'Salvando…' : 'Alterar senha' }}
+    <!-- ── Identidade ─────────────────────────────────────── -->
+    <aside class="card identidade">
+      <button type="button" class="avatar-botao" (click)="trocarAvatar()"
+              aria-label="Trocar foto do perfil" title="Trocar foto do perfil">
+        <app-avatar [nome]="perfil.nome" [avatar]="perfil.avatar" [idUsuario]="perfil.id" [tamanho]="96"></app-avatar>
+        <span class="avatar-camera" aria-hidden="true"><mat-icon>photo_camera</mat-icon></span>
       </button>
 
-    </form>
-  </div>
+      <ng-container *ngIf="!editandoNome; else formNome">
+        <div class="nome-linha">
+          <h2 class="nome">{{ perfil.nome }}</h2>
+          <button mat-icon-button class="btn-editar" (click)="editarNome()"
+                  aria-label="Editar meu nome" title="Editar meu nome">
+            <mat-icon>edit</mat-icon>
+          </button>
+        </div>
+      </ng-container>
+      <ng-template #formNome>
+        <form class="form-nome" (ngSubmit)="salvarNome()">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Seu nome</mat-label>
+            <input #campoNome matInput [(ngModel)]="nomeEditado" name="nome" maxlength="255"
+                   autocomplete="name" (keydown.escape)="cancelarNome()" />
+            <mat-hint>É assim que a equipe vê você.</mat-hint>
+          </mat-form-field>
+          <div class="form-nome-acoes">
+            <button mat-button type="button" (click)="cancelarNome()">Cancelar</button>
+            <button mat-flat-button type="submit" [disabled]="!nomeValido || salvandoNome">
+              {{ salvandoNome ? 'Salvando…' : 'Salvar' }}
+            </button>
+          </div>
+        </form>
+      </ng-template>
 
+      <span class="cargo-chip">{{ labelCargo(perfil.cargoEscolar) }}</span>
+
+      <ul class="dados">
+        <li *ngIf="perfil.nomeInstituicao">
+          <mat-icon>school</mat-icon><span>{{ perfil.nomeInstituicao }}</span>
+        </li>
+        <li>
+          <mat-icon>mail</mat-icon><span class="email">{{ perfil.email }}</span>
+        </li>
+        <li *ngIf="desde">
+          <mat-icon>event</mat-icon><span>Na plataforma desde {{ desde }}</span>
+        </li>
+      </ul>
+
+      <p class="nota">Para trocar o e-mail de entrada, fale com a secretaria ou a direção.</p>
+    </aside>
+
+    <div class="coluna">
+
+      <!-- ── Meu trabalho na escola ─────────────────────────── -->
+      <section class="card">
+        <h2 class="card-titulo"><mat-icon>work_outline</mat-icon>Meu trabalho na escola</h2>
+
+        <!-- Professor(a) -->
+        <ng-container *ngIf="ehProfessor">
+          <ng-container *ngIf="perfil.turmas?.length; else semTurmas">
+            <p class="sub">Turmas em que você dá aula</p>
+            <ul class="turmas">
+              <li *ngFor="let t of perfil.turmas">
+                <div class="turma-icone"><mat-icon>class</mat-icon></div>
+                <div class="turma-texto">
+                  <strong>{{ t.nomeTurma }}</strong>
+                  <span>{{ labelSerie(t.serie) }} · {{ t.disciplina }}</span>
+                </div>
+              </li>
+            </ul>
+          </ng-container>
+          <ng-template #semTurmas>
+            <div class="aviso">
+              <mat-icon>info</mat-icon>
+              <span>Você ainda não tem turmas. Peça à <strong>coordenação</strong> para liberar as suas turmas na tela Equipe.</span>
+            </div>
+          </ng-template>
+
+          <div class="numeros">
+            <a class="numero" routerLink="/observacoes">
+              <strong>{{ perfil.observacoesRegistradas ?? 0 }}</strong>
+              <span>observações registradas por você</span>
+            </a>
+            <a class="numero" routerLink="/intervencoes">
+              <strong>{{ perfil.intervencoesAbertas ?? 0 }}</strong>
+              <span>intervenções abertas que você registrou</span>
+            </a>
+          </div>
+        </ng-container>
+
+        <!-- Coordenação, orientação e direção -->
+        <div class="numeros" *ngIf="ehGestao">
+          <a class="numero" routerLink="/turmas">
+            <strong>{{ perfil.turmasDaEscola ?? 0 }}</strong><span>turmas na escola</span>
+          </a>
+          <a class="numero" routerLink="/alunos">
+            <strong>{{ perfil.alunosAtivos ?? 0 }}</strong><span>alunos ativos</span>
+          </a>
+          <a class="numero" routerLink="/observacoes">
+            <strong>{{ perfil.observacoesRegistradas ?? 0 }}</strong><span>observações registradas por você</span>
+          </a>
+          <a class="numero" routerLink="/intervencoes">
+            <strong>{{ perfil.intervencoesAbertas ?? 0 }}</strong><span>intervenções abertas que você registrou</span>
+          </a>
+        </div>
+
+        <!-- Secretaria e direção -->
+        <ng-container *ngIf="cuidaDaEquipe">
+          <p class="sub" *ngIf="ehGestao">Equipe</p>
+          <div class="numeros">
+            <a class="numero" routerLink="/equipe">
+              <strong>{{ perfil.pessoasNaEquipe ?? 0 }}</strong><span>pessoas com acesso</span>
+            </a>
+            <a class="numero" routerLink="/equipe">
+              <strong>{{ perfil.convitesPendentes ?? 0 }}</strong><span>convites esperando resposta</span>
+            </a>
+            <a class="numero" routerLink="/equipe" [class.atencao]="(perfil.pedidosNovaSenha ?? 0) > 0">
+              <strong>{{ perfil.pedidosNovaSenha ?? 0 }}</strong><span>pedidos de nova senha</span>
+            </a>
+          </div>
+        </ng-container>
+      </section>
+
+      <!-- ── Segurança ───────────────────────────────────────── -->
+      <section class="card">
+        <h2 class="card-titulo"><mat-icon>lock_outline</mat-icon>Segurança</h2>
+
+        <div class="linha-seg">
+          <div class="linha-texto">
+            <strong>Senha</strong>
+            <span>Troque se achar que alguém pode saber a sua senha.</span>
+          </div>
+          <button mat-stroked-button *ngIf="!mostrarFormSenha" (click)="abrirFormSenha()">Alterar senha</button>
+        </div>
+
+        <form *ngIf="mostrarFormSenha" [formGroup]="formSenha" (ngSubmit)="alterarSenha()" class="form-senha">
+          <mat-form-field appearance="outline">
+            <mat-label>Senha atual</mat-label>
+            <input matInput [type]="mostrarAtual ? 'text' : 'password'" formControlName="senhaAtual" autocomplete="current-password" />
+            <button mat-icon-button matSuffix type="button" (click)="mostrarAtual = !mostrarAtual"
+                    [attr.aria-label]="mostrarAtual ? 'Esconder senha' : 'Mostrar senha'">
+              <mat-icon>{{ mostrarAtual ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-error>Digite a senha que você usa hoje</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Nova senha</mat-label>
+            <input matInput [type]="mostrarNova ? 'text' : 'password'" formControlName="novaSenha" autocomplete="new-password" />
+            <button mat-icon-button matSuffix type="button" (click)="mostrarNova = !mostrarNova"
+                    [attr.aria-label]="mostrarNova ? 'Esconder senha' : 'Mostrar senha'">
+              <mat-icon>{{ mostrarNova ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-hint>Pelo menos 8 caracteres.</mat-hint>
+            <mat-error *ngIf="formSenha.get('novaSenha')?.hasError('required')">Digite a nova senha</mat-error>
+            <mat-error *ngIf="formSenha.get('novaSenha')?.hasError('minlength')">Use pelo menos 8 caracteres</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Repita a nova senha</mat-label>
+            <input matInput [type]="mostrarConfirmar ? 'text' : 'password'" formControlName="confirmarSenha" autocomplete="new-password" />
+            <button mat-icon-button matSuffix type="button" (click)="mostrarConfirmar = !mostrarConfirmar"
+                    [attr.aria-label]="mostrarConfirmar ? 'Esconder senha' : 'Mostrar senha'">
+              <mat-icon>{{ mostrarConfirmar ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-error>Repita a nova senha</mat-error>
+          </mat-form-field>
+          <p class="erro-senha" *ngIf="formSenha.hasError('senhasDivergentes')">
+            <mat-icon>error_outline</mat-icon>As duas senhas novas não são iguais.
+          </p>
+
+          <div class="form-acoes">
+            <button mat-button type="button" (click)="fecharFormSenha()">Cancelar</button>
+            <button mat-flat-button type="submit" [disabled]="salvando || formSenha.invalid">
+              {{ salvando ? 'Salvando…' : 'Salvar nova senha' }}
+            </button>
+          </div>
+        </form>
+
+        <div class="divisor"></div>
+
+        <div class="linha-seg">
+          <div class="linha-texto">
+            <strong>Aparelhos conectados</strong>
+            <span>Esqueceu de sair num computador da escola? Saia de todos de uma vez.</span>
+          </div>
+          <button mat-stroked-button class="btn-perigo" (click)="sairDeTodos()">Sair de todos os aparelhos</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
 </div>

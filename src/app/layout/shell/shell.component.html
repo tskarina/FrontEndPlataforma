@@ -46,9 +46,10 @@
 
     <div class="sidenav-footer">
       <div class="user-chip" routerLink="/perfil" matTooltip="Meu perfil" matTooltipPosition="right">
-        <div class="user-avatar">{{ iniciais }}</div>
+        <app-avatar class="user-avatar-img" [nome]="meu?.nome ?? usuario?.email" [avatar]="meu?.avatar"
+                    [idUsuario]="meu?.id" [tamanho]="34"></app-avatar>
         <div class="user-info">
-          <div class="user-email">{{ usuario?.email }}</div>
+          <div class="user-email">{{ meu?.nome ?? usuario?.email }}</div>
           <div class="user-role">{{ roleLabel }}</div>
         </div>
         <mat-icon class="perfil-icon">chevron_right</mat-icon>
