@@ -30,7 +30,7 @@
 
   <mat-form-field appearance="outline" class="w-full">
     <mat-label>Data da observação</mat-label>
-    <input matInput type="date" formControlName="dataObservacao" />
+    <input matInput type="date" formControlName="dataObservacao" [attr.max]="hoje" />
     <mat-error>Data obrigatória</mat-error>
   </mat-form-field>
 
@@ -47,9 +47,9 @@
       <mat-form-field appearance="outline" class="w-full">
         <mat-label>Aluno</mat-label>
         <mat-select formControlName="idAluno">
-          <mat-option [value]="null">— Nenhum —</mat-option>
           <mat-option *ngFor="let a of alunos" [value]="a.id">{{ a.nomeAluno }}</mat-option>
         </mat-select>
+        <mat-error>Selecione o aluno</mat-error>
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="w-full">

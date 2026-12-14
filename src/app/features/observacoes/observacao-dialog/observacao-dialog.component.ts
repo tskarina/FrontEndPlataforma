@@ -13,6 +13,8 @@ export interface ObservacaoDialogData {
   idInstituicao: number;
   idUsuario: number;
   idAluno?: number;
+  idTurma?: number;
+  escopo?: string;
   observacaoParaEditar?: ObservacaoResponse;
 }
 
@@ -27,6 +29,7 @@ export class ObservacaoDialogComponent implements OnInit {
   alunos: AlunoResponse[] = [];
   turmas: TurmaResponse[] = [];
 
+  readonly hoje = new Date().toLocaleDateString('en-CA');
   get modoEdicao(): boolean { return !!this.data.observacaoParaEditar; }
 
   categorias = ['COMPORTAMENTO', 'APRENDIZAGEM', 'SAUDE'];
@@ -49,13 +52,14 @@ export class ObservacaoDialogComponent implements OnInit {
     @Inject(MAT_DIALOG_DATA) private data: ObservacaoDialogData
   ) {
     const obs = data.observacaoParaEditar;
+    const escopoInicial = data.escopo ?? obs?.escopo ?? 'INDIVIDUAL';
     this.form = this.fb.group({
       categoria: [obs?.categoria ?? '', Validators.required],
-      escopo: [obs?.escopo ?? 'INDIVIDUAL', Validators.required],
+      escopo: [escopoInicial, Validators.required],
       idTurma: [obs?.idTurma ?? null, Validators.required],
-      dataObservacao: [obs?.dataObservacao ?? '', Validators.required],
+      dataObservacao: [obs?.dataObservacao ?? this.hoje, Validators.required],
       descricao: [obs?.descricao ?? '', [Validators.required, Validators.minLength(10)]],
-      idAluno: [obs?.sujeitos?.[0]?.idAluno ?? null],
+      idAluno: [obs?.sujeitos?.[0]?.idAluno ?? null, Validators.required],
       papel: [obs?.sujeitos?.[0]?.papel ?? 'PROTAGONISTA']
     });
     if (obs) {
@@ -63,6 +67,29 @@ export class ObservacaoDialogComponent implements OnInit {
       this.form.get('idTurma')?.disable();
       this.form.get('dataObservacao')?.disable();
     }
+    this.form.get('escopo')?.valueChanges.subscribe(v => this.atualizarValidacaoAluno(v));
+    this.atualizarValidacaoAluno(escopoInicial);
+    this.form.get('idTurma')?.valueChanges.subscribe(id => {
+      if (id) { this.carregarAlunosDaTurma(id); }
+      this.form.get('idAluno')?.setValue(null);
+    });
+  }
+
+  private carregarAlunosDaTurma(idTurma: number): void {
+    this.alunoService.listarPorTurma(idTurma).subscribe({
+      next: (data) => { this.alunos = data.filter(a => a.statusAluno === 'ATIVO'); },
+      error: () => {}
+    });
+  }
+
+  private atualizarValidacaoAluno(escopo: string): void {
+    const ctrl = this.form.get('idAluno');
+    if (escopo === 'INDIVIDUAL') {
+      ctrl?.setValidators(Validators.required);
+    } else {
+      ctrl?.clearValidators();
+    }
+    ctrl?.updateValueAndValidity();
   }
 
   ngOnInit(): void {
@@ -71,6 +98,9 @@ export class ObservacaoDialogComponent implements OnInit {
         this.alunos = data.filter(a => a.statusAluno === 'ATIVO');
         if (this.data.idAluno && !this.modoEdicao) {
           this.form.get('idAluno')?.setValue(this.data.idAluno);
+        }
+        if (this.data.idTurma && !this.modoEdicao) {
+          this.form.get('idTurma')?.setValue(this.data.idTurma);
         }
       },
       error: () => {}
