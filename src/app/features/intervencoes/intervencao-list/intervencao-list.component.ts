@@ -84,6 +84,9 @@ export class IntervencaoListComponent implements OnInit {
       this.idInstituicao = usuario.idInstituicao;
       this.idUsuario = usuario.idUsuario;
     }
+    // Vindo do painel: "Alunos em atenção" abre já agrupado por aluno.
+    const modoParam = this.route.snapshot.queryParamMap.get('modo');
+    if (modoParam === 'aluno' || modoParam === 'recentes') { this.modo = modoParam; }
     const status = this.route.snapshot.queryParamMap.get('status');
     if (status) { this.filtroStatus = status; }
     this.carregar();

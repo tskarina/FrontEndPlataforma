@@ -21,51 +21,61 @@
 
       <div class="cards-grid">
 
-        <mat-card class="metric-card" style="animation-delay: 0ms">
+        <mat-card class="metric-card card-clicavel" style="animation-delay: 0ms"
+          role="link" tabindex="0" [attr.aria-label]="'Ver todos os alunos'" matTooltip="Ver todos os alunos"
+          (click)="ir('/alunos', { status: 'TODOS' })" (keydown.enter)="ir('/alunos', { status: 'TODOS' })">
           <mat-card-content>
             <div class="metric-top">
               <div class="metric-icon"><mat-icon>people_alt</mat-icon></div>
-            </div>
+            <mat-icon class="metric-seta" aria-hidden="true">arrow_forward</mat-icon></div>
             <div class="metric-num">{{ dadosSecretaria.total | number }}</div>
             <div class="metric-label">Total de alunos</div>
           </mat-card-content>
         </mat-card>
 
-        <mat-card class="metric-card card-ativos" style="animation-delay: 60ms">
+        <mat-card class="metric-card card-clicavel card-ativos" style="animation-delay: 60ms"
+          role="link" tabindex="0" [attr.aria-label]="'Ver alunos ativos'" matTooltip="Ver alunos ativos"
+          (click)="ir('/alunos', { status: 'ATIVO' })" (keydown.enter)="ir('/alunos', { status: 'ATIVO' })">
           <mat-card-content>
             <div class="metric-top">
               <div class="metric-icon icon-ativos"><mat-icon>check_circle</mat-icon></div>
-            </div>
+            <mat-icon class="metric-seta" aria-hidden="true">arrow_forward</mat-icon></div>
             <div class="metric-num">{{ dadosSecretaria.ativos | number }}</div>
             <div class="metric-label">Alunos ativos</div>
           </mat-card-content>
         </mat-card>
 
-        <mat-card class="metric-card card-transferidos" style="animation-delay: 120ms">
+        <mat-card class="metric-card card-clicavel card-transferidos" style="animation-delay: 120ms"
+          role="link" tabindex="0" [attr.aria-label]="'Ver alunos transferidos'" matTooltip="Ver alunos transferidos"
+          (click)="ir('/alunos', { status: 'TRANSFERIDO' })" (keydown.enter)="ir('/alunos', { status: 'TRANSFERIDO' })">
           <mat-card-content>
             <div class="metric-top">
               <div class="metric-icon icon-transferidos"><mat-icon>swap_horiz</mat-icon></div>
-            </div>
+            <mat-icon class="metric-seta" aria-hidden="true">arrow_forward</mat-icon></div>
             <div class="metric-num">{{ dadosSecretaria.transferidos | number }}</div>
             <div class="metric-label">Transferidos</div>
           </mat-card-content>
         </mat-card>
 
-        <mat-card class="metric-card card-inativos" style="animation-delay: 180ms">
+        <mat-card class="metric-card card-clicavel card-inativos" style="animation-delay: 180ms"
+          role="link" tabindex="0" [attr.aria-label]="'Ver alunos desativados'" matTooltip="Ver alunos desativados"
+          (click)="ir('/alunos', { status: 'INATIVO' })" (keydown.enter)="ir('/alunos', { status: 'INATIVO' })">
           <mat-card-content>
             <div class="metric-top">
               <div class="metric-icon icon-inativos"><mat-icon>block</mat-icon></div>
-            </div>
+            <mat-icon class="metric-seta" aria-hidden="true">arrow_forward</mat-icon></div>
             <div class="metric-num">{{ dadosSecretaria.inativos | number }}</div>
             <div class="metric-label">Desativados</div>
           </mat-card-content>
         </mat-card>
 
-        <mat-card class="metric-card" style="animation-delay: 240ms">
+        <mat-card class="metric-card card-clicavel" style="animation-delay: 240ms"
+          role="link" tabindex="0" [attr.aria-label]="'Ver turmas'" matTooltip="Ver turmas"
+          (click)="ir('/turmas', {})" (keydown.enter)="ir('/turmas', {})">
           <mat-card-content>
             <div class="metric-top">
               <div class="metric-icon"><mat-icon>class</mat-icon></div>
-            </div>
+            <mat-icon class="metric-seta" aria-hidden="true">arrow_forward</mat-icon></div>
             <div class="metric-num">{{ dadosSecretaria.turmas | number }}</div>
             <div class="metric-label">Turmas</div>
           </mat-card-content>
@@ -126,30 +136,38 @@
       <p class="dash-secao">Visão geral da escola</p>
 
       <div class="cards-grid">
-        <mat-card class="metric-card">
+        <mat-card class="metric-card card-clicavel"
+          role="link" tabindex="0" [attr.aria-label]="'Ver alunos ativos'" matTooltip="Ver alunos ativos"
+          (click)="ir('/alunos', { status: 'ATIVO' })" (keydown.enter)="ir('/alunos', { status: 'ATIVO' })">
           <mat-card-content>
-            <div class="metric-top"><div class="metric-icon"><mat-icon>people</mat-icon></div></div>
+            <div class="metric-top"><div class="metric-icon"><mat-icon>people</mat-icon></div><mat-icon class="metric-seta" aria-hidden="true">arrow_forward</mat-icon></div>
             <div class="metric-num">{{ dadosDiretor.totalAlunos | number }}</div>
             <div class="metric-label">Alunos ativos</div>
           </mat-card-content>
         </mat-card>
-        <mat-card class="metric-card">
+        <mat-card class="metric-card card-clicavel"
+          role="link" tabindex="0" [attr.aria-label]="'Ver turmas'" matTooltip="Ver turmas"
+          (click)="ir('/turmas', {})" (keydown.enter)="ir('/turmas', {})">
           <mat-card-content>
-            <div class="metric-top"><div class="metric-icon"><mat-icon>class</mat-icon></div></div>
+            <div class="metric-top"><div class="metric-icon"><mat-icon>class</mat-icon></div><mat-icon class="metric-seta" aria-hidden="true">arrow_forward</mat-icon></div>
             <div class="metric-num">{{ dadosDiretor.totalTurmas | number }}</div>
             <div class="metric-label">Turmas</div>
           </mat-card-content>
         </mat-card>
-        <mat-card class="metric-card">
+        <mat-card class="metric-card card-clicavel"
+          role="link" tabindex="0" [attr.aria-label]="'Ver observações'" matTooltip="Ver observações"
+          (click)="ir('/observacoes', {})" (keydown.enter)="ir('/observacoes', {})">
           <mat-card-content>
-            <div class="metric-top"><div class="metric-icon"><mat-icon>edit_note</mat-icon></div></div>
+            <div class="metric-top"><div class="metric-icon"><mat-icon>edit_note</mat-icon></div><mat-icon class="metric-seta" aria-hidden="true">arrow_forward</mat-icon></div>
             <div class="metric-num">{{ dadosDiretor.totalObs | number }}</div>
             <div class="metric-label">Observações</div>
           </mat-card-content>
         </mat-card>
-        <mat-card class="metric-card destaque">
+        <mat-card class="metric-card card-clicavel destaque"
+          role="link" tabindex="0" [attr.aria-label]="'Ver intervenções abertas'" matTooltip="Ver intervenções abertas"
+          (click)="ir('/intervencoes', { status: 'ABERTA' })" (keydown.enter)="ir('/intervencoes', { status: 'ABERTA' })">
           <mat-card-content>
-            <div class="metric-top"><div class="metric-icon icon-destaque"><mat-icon>healing</mat-icon></div></div>
+            <div class="metric-top"><div class="metric-icon icon-destaque"><mat-icon>healing</mat-icon></div><mat-icon class="metric-seta" aria-hidden="true">arrow_forward</mat-icon></div>
             <div class="metric-num">{{ dadosDiretor.intervAbertas | number }}</div>
             <div class="metric-label">Intervenções abertas</div>
           </mat-card-content>
@@ -167,8 +185,8 @@
             <span>Intervenções abertas</span>
           </div>
           <div class="dir-turma-row" *ngFor="let t of turmaSummaries"
-            [routerLink]="['/turmas']"
-            matTooltip="Ver turma">
+            role="link" tabindex="0" matTooltip="Ver alunos desta turma"
+            (click)="ir('/alunos', { turma: t.id })" (keydown.enter)="ir('/alunos', { turma: t.id })">
             <span class="dir-turma-nome">
               <strong>{{ t.nome }}</strong>
               <small>{{ labelSerie(t.serie) }}</small>
@@ -240,30 +258,38 @@
       <p class="dash-secao">Visão pedagógica</p>
 
       <div class="cards-grid">
-        <mat-card class="metric-card">
+        <mat-card class="metric-card card-clicavel"
+          role="link" tabindex="0" [attr.aria-label]="'Ver alunos ativos'" matTooltip="Ver alunos ativos"
+          (click)="ir('/alunos', { status: 'ATIVO' })" (keydown.enter)="ir('/alunos', { status: 'ATIVO' })">
           <mat-card-content>
-            <div class="metric-top"><div class="metric-icon"><mat-icon>people</mat-icon></div></div>
+            <div class="metric-top"><div class="metric-icon"><mat-icon>people</mat-icon></div><mat-icon class="metric-seta" aria-hidden="true">arrow_forward</mat-icon></div>
             <div class="metric-num">{{ dadosCoordenador.totalAlunos | number }}</div>
             <div class="metric-label">Alunos ativos</div>
           </mat-card-content>
         </mat-card>
-        <mat-card class="metric-card">
+        <mat-card class="metric-card card-clicavel"
+          role="link" tabindex="0" [attr.aria-label]="'Ver observações'" matTooltip="Ver observações"
+          (click)="ir('/observacoes', {})" (keydown.enter)="ir('/observacoes', {})">
           <mat-card-content>
-            <div class="metric-top"><div class="metric-icon"><mat-icon>edit_note</mat-icon></div></div>
+            <div class="metric-top"><div class="metric-icon"><mat-icon>edit_note</mat-icon></div><mat-icon class="metric-seta" aria-hidden="true">arrow_forward</mat-icon></div>
             <div class="metric-num">{{ dadosCoordenador.totalObs | number }}</div>
             <div class="metric-label">Observações</div>
           </mat-card-content>
         </mat-card>
-        <mat-card class="metric-card destaque">
+        <mat-card class="metric-card card-clicavel destaque"
+          role="link" tabindex="0" [attr.aria-label]="'Ver intervenções abertas'" matTooltip="Ver intervenções abertas"
+          (click)="ir('/intervencoes', { status: 'ABERTA' })" (keydown.enter)="ir('/intervencoes', { status: 'ABERTA' })">
           <mat-card-content>
-            <div class="metric-top"><div class="metric-icon icon-destaque"><mat-icon>healing</mat-icon></div></div>
+            <div class="metric-top"><div class="metric-icon icon-destaque"><mat-icon>healing</mat-icon></div><mat-icon class="metric-seta" aria-hidden="true">arrow_forward</mat-icon></div>
             <div class="metric-num">{{ dadosCoordenador.intervAbertas | number }}</div>
             <div class="metric-label">Intervenções abertas</div>
           </mat-card-content>
         </mat-card>
-        <mat-card class="metric-card card-andamento">
+        <mat-card class="metric-card card-clicavel card-andamento"
+          role="link" tabindex="0" [attr.aria-label]="'Ver intervenções em andamento'" matTooltip="Ver intervenções em andamento"
+          (click)="ir('/intervencoes', { status: 'EM_ANDAMENTO' })" (keydown.enter)="ir('/intervencoes', { status: 'EM_ANDAMENTO' })">
           <mat-card-content>
-            <div class="metric-top"><div class="metric-icon icon-andamento"><mat-icon>pending</mat-icon></div></div>
+            <div class="metric-top"><div class="metric-icon icon-andamento"><mat-icon>pending</mat-icon></div><mat-icon class="metric-seta" aria-hidden="true">arrow_forward</mat-icon></div>
             <div class="metric-num">{{ dadosCoordenador.intervAndamento | number }}</div>
             <div class="metric-label">Em andamento</div>
           </mat-card-content>
@@ -297,7 +323,8 @@
             <span>Intervenções abertas</span>
           </div>
           <div class="dir-turma-row" *ngFor="let t of turmaSummariesCoord"
-            [routerLink]="['/turmas']" matTooltip="Ver turma">
+            role="link" tabindex="0" matTooltip="Ver alunos desta turma"
+            (click)="ir('/alunos', { turma: t.id })" (keydown.enter)="ir('/alunos', { turma: t.id })">
             <span class="dir-turma-nome">
               <strong>{{ t.nome }}</strong>
               <small>{{ labelSerie(t.serie) }}</small>
@@ -326,30 +353,38 @@
       <p class="dash-secao">Acompanhamento de alunos</p>
 
       <div class="cards-grid">
-        <mat-card class="metric-card destaque">
+        <mat-card class="metric-card card-clicavel destaque"
+          role="link" tabindex="0" [attr.aria-label]="'Ver alunos com intervenções'" matTooltip="Ver alunos com intervenções"
+          (click)="ir('/intervencoes', { modo: 'aluno' })" (keydown.enter)="ir('/intervencoes', { modo: 'aluno' })">
           <mat-card-content>
-            <div class="metric-top"><div class="metric-icon icon-destaque"><mat-icon>person_alert</mat-icon></div></div>
+            <div class="metric-top"><div class="metric-icon icon-destaque"><mat-icon>person_alert</mat-icon></div><mat-icon class="metric-seta" aria-hidden="true">arrow_forward</mat-icon></div>
             <div class="metric-num">{{ dadosOrientador.alunosComInterv | number }}</div>
             <div class="metric-label">Alunos em atenção</div>
           </mat-card-content>
         </mat-card>
-        <mat-card class="metric-card card-interv-abertas">
+        <mat-card class="metric-card card-clicavel card-interv-abertas"
+          role="link" tabindex="0" [attr.aria-label]="'Ver intervenções abertas'" matTooltip="Ver intervenções abertas"
+          (click)="ir('/intervencoes', { status: 'ABERTA' })" (keydown.enter)="ir('/intervencoes', { status: 'ABERTA' })">
           <mat-card-content>
-            <div class="metric-top"><div class="metric-icon icon-interv-abertas"><mat-icon>healing</mat-icon></div></div>
+            <div class="metric-top"><div class="metric-icon icon-interv-abertas"><mat-icon>healing</mat-icon></div><mat-icon class="metric-seta" aria-hidden="true">arrow_forward</mat-icon></div>
             <div class="metric-num">{{ dadosOrientador.intervAbertas | number }}</div>
             <div class="metric-label">Intervenções abertas</div>
           </mat-card-content>
         </mat-card>
-        <mat-card class="metric-card card-andamento">
+        <mat-card class="metric-card card-clicavel card-andamento"
+          role="link" tabindex="0" [attr.aria-label]="'Ver intervenções em andamento'" matTooltip="Ver intervenções em andamento"
+          (click)="ir('/intervencoes', { status: 'EM_ANDAMENTO' })" (keydown.enter)="ir('/intervencoes', { status: 'EM_ANDAMENTO' })">
           <mat-card-content>
-            <div class="metric-top"><div class="metric-icon icon-andamento"><mat-icon>pending</mat-icon></div></div>
+            <div class="metric-top"><div class="metric-icon icon-andamento"><mat-icon>pending</mat-icon></div><mat-icon class="metric-seta" aria-hidden="true">arrow_forward</mat-icon></div>
             <div class="metric-num">{{ dadosOrientador.intervAndamento | number }}</div>
             <div class="metric-label">Em andamento</div>
           </mat-card-content>
         </mat-card>
-        <mat-card class="metric-card card-concluidas">
+        <mat-card class="metric-card card-clicavel card-concluidas"
+          role="link" tabindex="0" [attr.aria-label]="'Ver intervenções concluídas'" matTooltip="Ver intervenções concluídas"
+          (click)="ir('/intervencoes', { status: 'CONCLUIDA' })" (keydown.enter)="ir('/intervencoes', { status: 'CONCLUIDA' })">
           <mat-card-content>
-            <div class="metric-top"><div class="metric-icon icon-concluidas"><mat-icon>check_circle</mat-icon></div></div>
+            <div class="metric-top"><div class="metric-icon icon-concluidas"><mat-icon>check_circle</mat-icon></div><mat-icon class="metric-seta" aria-hidden="true">arrow_forward</mat-icon></div>
             <div class="metric-num">{{ dadosOrientador.intervConcluidas | number }}</div>
             <div class="metric-label">Concluídas</div>
           </mat-card-content>
@@ -393,7 +428,8 @@
             <span>Andamento</span>
           </div>
           <div class="dir-turma-row orient-grid" *ngFor="let a of alunosPrioritarios"
-            [routerLink]="['/alunos']" matTooltip="Ver aluno">
+            role="link" tabindex="0" matTooltip="Abrir ficha do aluno"
+            (click)="ir('/alunos', { aluno: a.id })" (keydown.enter)="ir('/alunos', { aluno: a.id })">
             <span class="dir-turma-nome"><strong>{{ a.nome }}</strong></span>
             <span class="dir-turma-num" style="font-size:12px; color: var(--c-text-2)">{{ a.turma }}</span>
             <span class="dir-turma-num">{{ a.numObs }}</span>
@@ -432,7 +468,7 @@
             <div class="metric-icon" [class.icon-destaque]="card.destaque">
               <mat-icon>{{ card.icone }}</mat-icon>
             </div>
-          </div>
+          <mat-icon class="metric-seta" aria-hidden="true">arrow_forward</mat-icon></div>
           <div class="metric-num">{{ valorCard(card.campo) | number }}</div>
           <div class="metric-label">{{ card.label }}</div>
         </mat-card-content>

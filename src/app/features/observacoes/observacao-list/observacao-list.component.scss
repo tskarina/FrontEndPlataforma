@@ -322,7 +322,7 @@
   padding: 60px 0;
   color: var(--c-text-2);
 
-  mat-icon {
+  > mat-icon {
     font-size: 48px;
     width: 48px;
     height: 48px;
@@ -331,6 +331,8 @@
   }
 
   p { margin: 0; font-size: 14px; }
+
+  .btn-novo { margin-top: 16px; }
 }
 
 .grupo-cats {

@@ -14,6 +14,7 @@ import { DashboardResponse } from '../../../core/models/dashboard.model';
 import { NotificacoesPanelComponent } from '../../../layout/notificacoes-panel/notificacoes-panel.component';
 
 interface TurmaSummary {
+  id: number;
   nome: string;
   serie: string;
   numAtivos: number;
@@ -187,6 +188,7 @@ export class DashboardComponent implements OnInit {
         }));
 
         this.turmaSummariesCoord = turmas.map(t => ({
+          id:               t.id,
           nome:             t.nomeTurma,
           serie:            t.serie,
           numAtivos:        alunos.filter(a => a.idTurma === t.id && a.statusAluno === 'ATIVO').length,
@@ -218,6 +220,7 @@ export class DashboardComponent implements OnInit {
         };
 
         this.turmaSummaries = turmas.map(t => ({
+          id:              t.id,
           nome:            t.nomeTurma,
           serie:           t.serie,
           numAtivos:       alunos.filter(a => a.idTurma === t.id && a.statusAluno === 'ATIVO').length,
@@ -320,6 +323,11 @@ export class DashboardComponent implements OnInit {
 
   valorCard(campo: string): number {
     return (this.dados as any)?.[campo] ?? 0;
+  }
+
+  /** Abre a lista certa já filtrada (cards e linhas clicáveis do painel). */
+  ir(rota: string, queryParams: Record<string, string | number> = {}): void {
+    this.router.navigate([rota], { queryParams });
   }
 
   navegarCard(card: { rota?: string; qp?: any; acao?: string }): void {

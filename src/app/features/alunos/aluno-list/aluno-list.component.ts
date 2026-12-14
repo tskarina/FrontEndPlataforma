@@ -27,6 +27,9 @@ export class AlunoListComponent implements OnInit {
   busca = '';
   filtroStatus: 'TODOS' | 'ATIVO' | 'TRANSFERIDO' | 'INATIVO' | 'SEMTURMA' = 'TODOS';
   filtroTurma: number | null = null;
+  /** Vindo do painel: abre a ficha deste aluno assim que a lista carregar. */
+  private abrirAlunoId: number | null = null;
+  private turmasCarregadas = false;
   ordenacao: 'NOME_ASC' | 'NOME_DESC' | 'DATA_DESC' | 'DATA_ASC' = 'NOME_ASC';
 
   private idInstituicao!: number;
@@ -49,10 +52,26 @@ export class AlunoListComponent implements OnInit {
       this.role = usuario.role;
     }
     this.turmaService.listar(this.idInstituicao).subscribe({
-      next: (t) => { this.turmas = t; }
+      next: (t) => {
+        this.turmas = t;
+        this.turmasCarregadas = true;
+        this.abrirAlunoPendente();
+      }
     });
-    const buscaParam = this.route.snapshot.queryParamMap.get('busca');
+
+    // Filtros vindos dos cards do painel (ex.: /alunos?status=TRANSFERIDO, ?turma=3, ?aluno=7)
+    const params = this.route.snapshot.queryParamMap;
+    const buscaParam = params.get('busca');
     if (buscaParam) this.busca = buscaParam;
+    const statusParam = params.get('status');
+    if (statusParam && ['TODOS', 'ATIVO', 'TRANSFERIDO', 'INATIVO', 'SEMTURMA'].includes(statusParam)) {
+      this.filtroStatus = statusParam as any;
+    }
+    const turmaParam = Number(params.get('turma'));
+    if (turmaParam) this.filtroTurma = turmaParam;
+    const alunoParam = Number(params.get('aluno'));
+    if (alunoParam) this.abrirAlunoId = alunoParam;
+
     this.carregar();
   }
 
@@ -63,6 +82,7 @@ export class AlunoListComponent implements OnInit {
         this.alunos = data;
         this.aplicarFiltro();
         this.carregando = false;
+        this.abrirAlunoPendente();
       },
       error: () => {
         this.snack.open('Erro ao carregar alunos.', 'Fechar', { duration: 4000 });
@@ -155,9 +175,16 @@ export class AlunoListComponent implements OnInit {
     });
   }
 
-  verDetalhe(aluno: AlunoResponse, event: Event): void {
-    const target = event.target as HTMLElement;
-    if (target.closest('button')) return;
+  private abrirAlunoPendente(): void {
+    if (this.abrirAlunoId === null || this.carregando || !this.turmasCarregadas) return;
+    const aluno = this.alunos.find(a => a.id === this.abrirAlunoId);
+    this.abrirAlunoId = null;
+    if (aluno) this.verDetalhe(aluno);
+  }
+
+  verDetalhe(aluno: AlunoResponse, event?: Event): void {
+    const target = event?.target as HTMLElement | undefined;
+    if (target?.closest('button')) return;
     const sheet = this.bottomSheet.open(AlunoDetalheComponent, {
       data: {
         aluno,
