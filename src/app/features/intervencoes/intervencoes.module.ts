@@ -1,3 +1,4 @@
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -32,6 +33,7 @@ import { IntervencaoDialogComponent } from './intervencao-dialog/intervencao-dia
     MatDialogModule,
     MatSnackBarModule,
     MatMenuModule,
+    MatButtonToggleModule,
   ]
 })
 export class IntervencoesModule {}

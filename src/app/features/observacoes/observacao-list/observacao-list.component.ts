@@ -7,9 +7,25 @@ import { ObservacaoService } from '../../../core/services/observacao.service';
 import { ComentarioService } from '../../../core/services/comentario.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ObservacaoResponse } from '../../../core/models/observacao.model';
+import { TurmaService } from '../../../core/services/turma.service';
 import { ComentarioResponse } from '../../../core/models/comentario.model';
 import { ObservacaoDialogComponent } from '../observacao-dialog/observacao-dialog.component';
 import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
+
+/** Um card da visão "Por aluno": todas as observações de um aluno (ou da turma toda). */
+export interface GrupoObservacoes {
+  chave: string;
+  titulo: string;
+  subtitulo: string;
+  tipo: 'aluno' | 'turma';
+  idAluno?: number;
+  idTurma: number;
+  observacoes: ObservacaoResponse[];   // mais recente primeiro
+  porCategoria: { categoria: string; total: number }[];
+}
+
+type ModoVisao = 'aluno' | 'recentes';
+const CHAVE_MODO = 'observacoes.modo';
 
 @Component({
   selector: 'app-observacao-list',
@@ -20,6 +36,10 @@ import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-d
 export class ObservacaoListComponent implements OnInit {
   observacoes: ObservacaoResponse[] = [];
   filtradas: ObservacaoResponse[] = [];
+  grupos: GrupoObservacoes[] = [];
+  gruposAbertos: Record<string, boolean> = {};
+  modo: ModoVisao = (localStorage.getItem(CHAVE_MODO) as ModoVisao) ?? 'aluno';
+  private nomesTurmas = new Map<number, string>();
   carregando = true;
   busca = '';
   categoriaFiltro = '';
@@ -46,6 +66,7 @@ export class ObservacaoListComponent implements OnInit {
   constructor(
     private obsService: ObservacaoService,
     private comentarioService: ComentarioService,
+    private turmaService: TurmaService,
     private authService: AuthService,
     private route: ActivatedRoute,
     private router: Router,
@@ -68,6 +89,13 @@ export class ObservacaoListComponent implements OnInit {
     }
 
     this.carregar();
+    this.turmaService.listar(this.idInstituicao).subscribe({
+      next: turmas => {
+        turmas.forEach(t => this.nomesTurmas.set(t.id, t.nomeTurma));
+        this.agrupar();
+      },
+      error: () => {}
+    });
 
     if (params.get('novaObservacao') === 'true') {
       const idAluno = params.get('idAluno') ? Number(params.get('idAluno')) : undefined;
@@ -106,6 +134,86 @@ export class ObservacaoListComponent implements OnInit {
       }
       return true;
     });
+    this.agrupar();
+  }
+
+  // ── Visão "Por aluno" ────────────────────────────────
+
+  /** Vindo da ficha de um aluno, a lista já é só dele: mostra os registros direto. */
+  get mostrarGrupos(): boolean {
+    return this.modo === 'aluno' && this.filtroAlunoId === null;
+  }
+
+  mudarModo(modo: ModoVisao): void {
+    this.modo = modo;
+    localStorage.setItem(CHAVE_MODO, modo);
+  }
+
+  private agrupar(): void {
+    const mapa = new Map<string, GrupoObservacoes>();
+    const novoGrupo = (chave: string, base: Omit<GrupoObservacoes, 'chave' | 'observacoes' | 'porCategoria'>) => {
+      let g = mapa.get(chave);
+      if (!g) { g = { chave, ...base, observacoes: [], porCategoria: [] }; mapa.set(chave, g); }
+      return g;
+    };
+
+    for (const obs of this.filtradas) {
+      const nomeTurma = this.nomesTurmas.get(obs.idTurma) ?? '';
+      if (obs.escopo === 'TURMA' || obs.sujeitos.length === 0) {
+        novoGrupo(`turma-${obs.idTurma}`, {
+          titulo: 'Turma toda', subtitulo: nomeTurma, tipo: 'turma', idTurma: obs.idTurma,
+        }).observacoes.push(obs);
+        continue;
+      }
+      // Uma observação com dois alunos aparece no card de cada um.
+      for (const s of obs.sujeitos) {
+        novoGrupo(`aluno-${s.idAluno}`, {
+          titulo: s.nomeAluno ?? 'Aluno', subtitulo: nomeTurma, tipo: 'aluno',
+          idAluno: s.idAluno, idTurma: obs.idTurma,
+        }).observacoes.push(obs);
+      }
+    }
+
+    const grupos = [...mapa.values()];
+    for (const g of grupos) {
+      g.observacoes.sort((a, b) => b.dataObservacao.localeCompare(a.dataObservacao) || b.id - a.id);
+      // A turma atual do aluno é a da observação mais recente.
+      g.idTurma = g.observacoes[0].idTurma;
+      g.subtitulo = this.nomesTurmas.get(g.idTurma) ?? g.subtitulo;
+      const contagem = new Map<string, number>();
+      g.observacoes.forEach(o => contagem.set(o.categoria, (contagem.get(o.categoria) ?? 0) + 1));
+      g.porCategoria = [...contagem.entries()]
+        .map(([categoria, total]) => ({ categoria, total }))
+        .sort((a, b) => b.total - a.total);
+    }
+    // Quem teve registro mais recente aparece primeiro.
+    this.grupos = grupos.sort((a, b) =>
+      b.observacoes[0].dataObservacao.localeCompare(a.observacoes[0].dataObservacao)
+      || a.titulo.localeCompare(b.titulo));
+  }
+
+  toggleGrupo(g: GrupoObservacoes): void {
+    this.gruposAbertos[g.chave] = !this.gruposAbertos[g.chave];
+  }
+
+  novaParaGrupo(g: GrupoObservacoes): void {
+    if (g.tipo === 'aluno') {
+      this.abrirDialog(g.idAluno, g.idTurma, 'INDIVIDUAL');
+    } else {
+      this.abrirDialog(undefined, g.idTurma, 'TURMA');
+    }
+  }
+
+  resumo(texto: string, limite = 90): string {
+    return texto.length > limite ? texto.slice(0, limite).trimEnd() + '…' : texto;
+  }
+
+  get totalRegistrosTexto(): string {
+    const n = this.filtradas.length;
+    const registros = `${n} registro${n !== 1 ? 's' : ''}`;
+    if (!this.mostrarGrupos) return registros;
+    const alunos = this.grupos.filter(g => g.tipo === 'aluno').length;
+    return `${registros} · ${alunos} aluno${alunos !== 1 ? 's' : ''}`;
   }
 
   onBusca(valor: string): void {

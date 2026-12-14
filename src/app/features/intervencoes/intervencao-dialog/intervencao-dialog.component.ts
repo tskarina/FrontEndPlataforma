@@ -7,6 +7,16 @@ import { IntervencaoService } from '../../../core/services/intervencao.service';
 import { ObservacaoService } from '../../../core/services/observacao.service';
 import { ObservacaoResponse } from '../../../core/models/observacao.model';
 
+export interface IntervencaoDialogData {
+  idInstituicao: number;
+  idUsuario: number;
+  idObservacao?: number;
+  /** Vindo do card de um aluno: só as observações dele. */
+  idAluno?: number;
+  /** Vindo do card "Turma toda": só as observações da turma inteira. */
+  idTurma?: number;
+}
+
 @Component({
   selector: 'app-intervencao-dialog',
   standalone: false,
@@ -28,7 +38,7 @@ export class IntervencaoDialogComponent implements OnInit {
     private obsService: ObservacaoService,
     private snack: MatSnackBar,
     private dialogRef: MatDialogRef<IntervencaoDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) private data: { idInstituicao: number; idUsuario: number; idObservacao?: number }
+    @Inject(MAT_DIALOG_DATA) public data: IntervencaoDialogData
   ) {
     this.form = this.fb.group({
       idObservacao: [data.idObservacao ?? null, Validators.required],
@@ -40,14 +50,29 @@ export class IntervencaoDialogComponent implements OnInit {
 
   ngOnInit(): void {
     this.obsService.listar(this.data.idInstituicao).subscribe({
-      next: data => { this.observacoes = data; },
+      next: data => {
+        const { idAluno, idTurma } = this.data;
+        this.observacoes = data
+          .filter(o => idAluno === undefined || o.sujeitos.some(s => s.idAluno === idAluno))
+          .filter(o => idTurma === undefined || (o.escopo === 'TURMA' && o.idTurma === idTurma))
+          .sort((a, b) => b.dataObservacao.localeCompare(a.dataObservacao) || b.id - a.id);
+        const filtrado = idAluno !== undefined || idTurma !== undefined;
+        if (filtrado && !this.form.value.idObservacao && this.observacoes.length > 0) {
+          this.form.get('idObservacao')?.setValue(this.observacoes[0].id);
+        }
+      },
       error: () => {}
     });
   }
 
   resumoObservacao(obs: ObservacaoResponse): string {
     const data = formatarDataBr(obs.dataObservacao);
-    return `${data} — ${obs.descricao.substring(0, 60)}${obs.descricao.length > 60 ? '…' : ''}`;
+    const texto = `${obs.descricao.substring(0, 60)}${obs.descricao.length > 60 ? '…' : ''}`;
+    // Na lista geral, o nome do aluno ajuda a achar a observação certa.
+    if (this.data.idAluno !== undefined) return `${data} — ${texto}`;
+    const quem = obs.escopo === 'TURMA' ? 'Turma toda'
+      : obs.sujeitos.map(s => s.nomeAluno).filter(n => !!n).join(', ');
+    return `${quem} · ${data} — ${texto}`;
   }
 
   salvar(): void {

@@ -96,11 +96,15 @@ export class ObservacaoDialogComponent implements OnInit {
     this.alunoService.listar(this.data.idInstituicao).subscribe({
       next: (data) => {
         this.alunos = data.filter(a => a.statusAluno === 'ATIVO');
-        if (this.data.idAluno && !this.modoEdicao) {
-          this.form.get('idAluno')?.setValue(this.data.idAluno);
+        if (this.modoEdicao) return;
+        // A turma vem primeiro: trocar a turma limpa o aluno escolhido.
+        const idTurma = this.data.idTurma
+          ?? this.alunos.find(a => a.id === this.data.idAluno)?.idTurma;
+        if (idTurma) {
+          this.form.get('idTurma')?.setValue(idTurma);
         }
-        if (this.data.idTurma && !this.modoEdicao) {
-          this.form.get('idTurma')?.setValue(this.data.idTurma);
+        if (this.data.idAluno) {
+          this.form.get('idAluno')?.setValue(this.data.idAluno);
         }
       },
       error: () => {}

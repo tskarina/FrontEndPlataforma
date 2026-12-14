@@ -1,3 +1,5 @@
+@use '../../../shared/styles/visao-por-aluno';
+
 .page-int { animation: fadeIn .3s ease; }
 
 @keyframes fadeIn {
@@ -270,3 +272,27 @@
   mat-icon { font-size: 48px; width: 48px; height: 48px; opacity: .4; margin-bottom: 12px; }
   p { margin: 0; font-size: 14px; }
 }
+
+.grupo-status {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+
+  .badge-status { font-size: 12px; }
+}
+
+.grupo-pendente {
+  margin-left: auto;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #d97706;
+
+  mat-icon { font-size: 16px; width: 16px; height: 16px; }
+}
+
+.grupo-registros .card-int { box-shadow: none !important; }
+

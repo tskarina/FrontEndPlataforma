@@ -1,3 +1,5 @@
+@use '../../../shared/styles/visao-por-aluno';
+
 .page-obs {
   animation: fadeIn .3s ease;
 }
@@ -330,3 +332,13 @@
 
   p { margin: 0; font-size: 14px; }
 }
+
+.grupo-cats {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+
+  .badge-cat { text-transform: none; letter-spacing: 0; font-size: 12px; }
+}
+
+.grupo-registros .card-obs { box-shadow: none !important; }

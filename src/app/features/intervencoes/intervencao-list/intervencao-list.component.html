@@ -4,7 +4,7 @@
   <div class="page-header">
     <div>
       <h1 class="page-title">Intervenções</h1>
-      <p class="page-sub">{{ filtradas.length }} intervenç{{ filtradas.length !== 1 ? 'ões' : 'ão' }}</p>
+      <p class="page-sub">{{ totalTexto }}</p>
     </div>
     <button mat-flat-button class="btn-novo" (click)="abrirDialog()">
       <mat-icon>add</mat-icon> Nova intervenção
@@ -22,6 +22,16 @@
     </button>
   </div>
 
+  <!-- Como ver a lista -->
+  <div class="modo-row">
+    <span class="modo-label">Ver:</span>
+    <mat-button-toggle-group class="modo-toggle" [value]="modo" (change)="mudarModo($event.value)"
+      hideSingleSelectionIndicator aria-label="Como ver as intervenções">
+      <mat-button-toggle value="aluno"><mat-icon>groups</mat-icon> Por aluno</mat-button-toggle>
+      <mat-button-toggle value="recentes"><mat-icon>schedule</mat-icon> Mais recentes</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+
   <!-- Skeleton -->
   <div *ngIf="carregando" class="lista-int">
     <div class="skeleton" *ngFor="let i of [1,2,3]"></div>
@@ -30,7 +40,78 @@
   <!-- Lista -->
   <div *ngIf="!carregando" class="lista-int">
 
-    <mat-card class="card-int" *ngFor="let item of filtradas">
+    <!-- Visão por aluno -->
+    <ng-container *ngIf="mostrarGrupos; else listaRecentes">
+      <mat-card class="card-grupo" *ngFor="let g of grupos" [class.aberto]="gruposAbertos[g.chave]">
+        <mat-card-content>
+          <div class="grupo-topo">
+            <div class="grupo-avatar" [class.turma]="g.tipo === 'turma'">
+              <mat-icon>{{ g.tipo === 'turma' ? 'groups' : 'person' }}</mat-icon>
+            </div>
+            <div class="grupo-nome">
+              <span class="grupo-titulo">{{ g.titulo }}</span>
+              <span class="grupo-sub">{{ g.subtitulo }}</span>
+            </div>
+            <span class="grupo-pendente" *ngIf="g.pendentes > 0">
+              <mat-icon>schedule</mat-icon>
+              {{ g.pendentes }} pendente{{ g.pendentes !== 1 ? 's' : '' }}
+            </span>
+            <span class="grupo-total" *ngIf="g.pendentes === 0">
+              {{ g.itens.length }} intervenç{{ g.itens.length !== 1 ? 'ões' : 'ão' }}
+            </span>
+          </div>
+
+          <div class="grupo-ultima">
+            <span class="grupo-ultima-label">
+              Última intervenção · {{ formatarData(g.itens[0].dataIntervencao) }} · {{ labelStatus(g.itens[0].status) }}
+            </span>
+            <p>{{ resumo(g.itens[0].descricao) }}</p>
+          </div>
+
+          <div class="grupo-rodape">
+            <div class="grupo-status">
+              <span class="badge-status" *ngFor="let s of g.porStatus" [class]="classeStatus(s.status)">
+                {{ labelStatusPlural(s.status, s.total) }} · {{ s.total }}
+              </span>
+            </div>
+            <div class="grupo-acoes">
+              <button mat-stroked-button class="btn-ver" (click)="toggleGrupo(g)">
+                <mat-icon>{{ gruposAbertos[g.chave] ? 'expand_less' : 'expand_more' }}</mat-icon>
+                {{ gruposAbertos[g.chave] ? 'Fechar' : 'Ver todas' }}
+              </button>
+              <button mat-flat-button class="btn-nova-grupo" *ngIf="g.chave !== 'sem-vinculo'" (click)="novaParaGrupo(g)">
+                <mat-icon>add</mat-icon> Nova
+              </button>
+            </div>
+          </div>
+
+          <div class="grupo-registros" *ngIf="gruposAbertos[g.chave]">
+            <ng-container *ngFor="let item of g.itens">
+              <ng-container *ngTemplateOutlet="cardInt; context: { $implicit: item }"></ng-container>
+            </ng-container>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </ng-container>
+
+    <!-- Visão mais recentes -->
+    <ng-template #listaRecentes>
+      <ng-container *ngFor="let item of filtradas">
+        <ng-container *ngTemplateOutlet="cardInt; context: { $implicit: item }"></ng-container>
+      </ng-container>
+    </ng-template>
+
+    <div class="estado-vazio" *ngIf="filtradas.length === 0">
+      <mat-icon>assignment</mat-icon>
+      <p>Nenhuma intervenção encontrada.</p>
+    </div>
+
+  </div>
+
+</div>
+
+<ng-template #cardInt let-item>
+    <mat-card class="card-int">
       <mat-card-content>
         <div class="int-top">
           <span class="badge-tipo">{{ labelTipo(item.tipo) }}</span>
@@ -112,12 +193,4 @@
 
       </mat-card-content>
     </mat-card>
-
-    <div class="estado-vazio" *ngIf="filtradas.length === 0">
-      <mat-icon>assignment</mat-icon>
-      <p>Nenhuma intervenção encontrada.</p>
-    </div>
-
-  </div>
-
-</div>
+</ng-template>

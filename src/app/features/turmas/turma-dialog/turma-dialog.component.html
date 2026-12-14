@@ -3,13 +3,13 @@
 <mat-dialog-content class="dialog-corpo" [formGroup]="form">
 
   <mat-form-field appearance="outline" class="campo-full">
-    <mat-label>Nome da turma*</mat-label>
+    <mat-label>Nome da turma</mat-label>
     <input matInput formControlName="nomeTurma" placeholder="Ex: Turma A, 6º Ano B..." />
     <mat-error *ngIf="form.get('nomeTurma')?.hasError('required')">Nome obrigatório</mat-error>
   </mat-form-field>
 
   <mat-form-field appearance="outline" class="campo-full">
-    <mat-label>Ano letivo*</mat-label>
+    <mat-label>Ano letivo</mat-label>
     <mat-select formControlName="idAnoLetivo">
       <mat-option *ngFor="let a of anosLetivos" [value]="a.id">{{ a.anoLetivo }}</mat-option>
     </mat-select>
@@ -19,7 +19,7 @@
 
   <div class="campos-row">
     <mat-form-field appearance="outline" class="campo-metade">
-      <mat-label>Série*</mat-label>
+      <mat-label>Série</mat-label>
       <mat-select formControlName="serie">
         <mat-option *ngFor="let s of series" [value]="s.valor">{{ s.label }}</mat-option>
       </mat-select>
@@ -27,7 +27,7 @@
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="campo-metade">
-      <mat-label>Turno*</mat-label>
+      <mat-label>Turno</mat-label>
       <mat-select formControlName="turno">
         <mat-option *ngFor="let t of turnos" [value]="t.valor">{{ t.label }}</mat-option>
       </mat-select>

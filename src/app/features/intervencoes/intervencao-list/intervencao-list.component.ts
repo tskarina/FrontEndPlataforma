@@ -10,6 +10,7 @@ import { ComentarioService } from '../../../core/services/comentario.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { IntervencaoResponse, StatusIntervencao } from '../../../core/models/intervencao.model';
 import { ObservacaoResponse } from '../../../core/models/observacao.model';
+import { TurmaService } from '../../../core/services/turma.service';
 import { ComentarioResponse } from '../../../core/models/comentario.model';
 import { IntervencaoDialogComponent } from '../intervencao-dialog/intervencao-dialog.component';
 import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
@@ -17,6 +18,23 @@ import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-d
 interface IntervencaoCard extends IntervencaoResponse {
   observacao?: ObservacaoResponse;
 }
+
+/** Um card da visão "Por aluno": as intervenções de um aluno (ou da turma toda). */
+interface GrupoIntervencoes {
+  chave: string;
+  titulo: string;
+  subtitulo: string;
+  tipo: 'aluno' | 'turma';
+  idAluno?: number;
+  idTurma?: number;
+  itens: IntervencaoCard[];   // mais recente primeiro
+  pendentes: number;          // abertas + em andamento
+  porStatus: { status: string; total: number }[];
+}
+
+type ModoVisao = 'aluno' | 'recentes';
+const CHAVE_MODO = 'intervencoes.modo';
+const ORDEM_STATUS = ['ABERTA', 'EM_ANDAMENTO', 'CONCLUIDA'];
 
 @Component({
   selector: 'app-intervencao-list',
@@ -27,6 +45,10 @@ interface IntervencaoCard extends IntervencaoResponse {
 export class IntervencaoListComponent implements OnInit {
   itens: IntervencaoCard[] = [];
   filtradas: IntervencaoCard[] = [];
+  grupos: GrupoIntervencoes[] = [];
+  gruposAbertos: Record<string, boolean> = {};
+  modo: ModoVisao = (localStorage.getItem(CHAVE_MODO) as ModoVisao) ?? 'aluno';
+  private nomesTurmas = new Map<number, string>();
   carregando = true;
   filtroStatus = '';
 
@@ -48,6 +70,7 @@ export class IntervencaoListComponent implements OnInit {
   constructor(
     private intervencaoService: IntervencaoService,
     private obsService: ObservacaoService,
+    private turmaService: TurmaService,
     private comentarioService: ComentarioService,
     private authService: AuthService,
     private route: ActivatedRoute,
@@ -71,8 +94,10 @@ export class IntervencaoListComponent implements OnInit {
     forkJoin({
       intervencoes: this.intervencaoService.listar(this.idInstituicao),
       observacoes: this.obsService.listar(this.idInstituicao),
+      turmas: this.turmaService.listar(this.idInstituicao),
     }).subscribe({
-      next: ({ intervencoes, observacoes }) => {
+      next: ({ intervencoes, observacoes, turmas }) => {
+        this.nomesTurmas = new Map(turmas.map(t => [t.id, t.nomeTurma]));
         const obsPorId = new Map(observacoes.map(o => [o.id, o]));
         this.itens = intervencoes.map(i => ({ ...i, observacao: obsPorId.get(i.idObservacao) }));
         this.aplicarFiltro();
@@ -89,6 +114,88 @@ export class IntervencaoListComponent implements OnInit {
     this.filtradas = this.filtroStatus
       ? this.itens.filter(i => i.status === this.filtroStatus)
       : [...this.itens];
+    this.agrupar();
+  }
+
+  // ── Visão "Por aluno" ────────────────────────────────
+
+  get mostrarGrupos(): boolean {
+    return this.modo === 'aluno';
+  }
+
+  mudarModo(modo: ModoVisao): void {
+    this.modo = modo;
+    localStorage.setItem(CHAVE_MODO, modo);
+  }
+
+  private agrupar(): void {
+    const mapa = new Map<string, GrupoIntervencoes>();
+    const grupo = (chave: string, base: Pick<GrupoIntervencoes, 'titulo' | 'tipo' | 'idAluno' | 'idTurma'>) => {
+      let g = mapa.get(chave);
+      if (!g) {
+        g = { chave, subtitulo: '', ...base, itens: [], pendentes: 0, porStatus: [] };
+        mapa.set(chave, g);
+      }
+      return g;
+    };
+
+    for (const item of this.filtradas) {
+      const obs = item.observacao;
+      if (!obs) {
+        grupo('sem-vinculo', { titulo: 'Sem aluno identificado', tipo: 'turma' }).itens.push(item);
+      } else if (obs.escopo === 'TURMA' || obs.sujeitos.length === 0) {
+        grupo(`turma-${obs.idTurma}`, { titulo: 'Turma toda', tipo: 'turma', idTurma: obs.idTurma }).itens.push(item);
+      } else {
+        // Intervenção sobre uma observação com dois alunos aparece no card de cada um.
+        for (const s of obs.sujeitos) {
+          grupo(`aluno-${s.idAluno}`, {
+            titulo: s.nomeAluno ?? 'Aluno', tipo: 'aluno', idAluno: s.idAluno, idTurma: obs.idTurma,
+          }).itens.push(item);
+        }
+      }
+    }
+
+    const grupos = [...mapa.values()];
+    for (const g of grupos) {
+      g.itens.sort((a, b) => b.dataIntervencao.localeCompare(a.dataIntervencao) || b.id - a.id);
+      g.idTurma = g.itens[0].observacao?.idTurma ?? g.idTurma;
+      g.subtitulo = g.idTurma ? this.nomesTurmas.get(g.idTurma) ?? '' : '';
+      g.pendentes = g.itens.filter(i => i.status !== 'CONCLUIDA').length;
+      g.porStatus = ORDEM_STATUS
+        .map(status => ({ status, total: g.itens.filter(i => i.status === status).length }))
+        .filter(s => s.total > 0);
+    }
+    // Primeiro quem tem algo pendente; depois o registro mais recente.
+    this.grupos = grupos.sort((a, b) =>
+      Number(b.pendentes > 0) - Number(a.pendentes > 0)
+      || b.itens[0].dataIntervencao.localeCompare(a.itens[0].dataIntervencao)
+      || a.titulo.localeCompare(b.titulo));
+  }
+
+  toggleGrupo(g: GrupoIntervencoes): void {
+    this.gruposAbertos[g.chave] = !this.gruposAbertos[g.chave];
+  }
+
+  novaParaGrupo(g: GrupoIntervencoes): void {
+    this.abrirDialog(g.tipo === 'aluno' ? g.idAluno : undefined, g.tipo === 'turma' ? g.idTurma : undefined);
+  }
+
+  resumo(texto: string, limite = 90): string {
+    return texto.length > limite ? texto.slice(0, limite).trimEnd() + '…' : texto;
+  }
+
+  labelStatusPlural(status: string, total: number): string {
+    if (status === 'EM_ANDAMENTO') return 'Em andamento';
+    const singular = status === 'ABERTA' ? 'Aberta' : 'Concluída';
+    return total === 1 ? singular : singular + 's';
+  }
+
+  get totalTexto(): string {
+    const n = this.filtradas.length;
+    const total = `${n} intervenç${n !== 1 ? 'ões' : 'ão'}`;
+    if (!this.mostrarGrupos) return total;
+    const alunos = this.grupos.filter(g => g.tipo === 'aluno').length;
+    return `${total} · ${alunos} aluno${alunos !== 1 ? 's' : ''}`;
   }
 
   onFiltroStatus(valor: string): void {
@@ -96,10 +203,10 @@ export class IntervencaoListComponent implements OnInit {
     this.aplicarFiltro();
   }
 
-  abrirDialog(): void {
+  abrirDialog(idAluno?: number, idTurma?: number): void {
     const ref = this.dialog.open(IntervencaoDialogComponent, {
       width: '560px',
-      data: { idInstituicao: this.idInstituicao, idUsuario: this.idUsuario }
+      data: { idInstituicao: this.idInstituicao, idUsuario: this.idUsuario, idAluno, idTurma }
     });
     ref.afterClosed().subscribe(criada => {
       if (criada) this.carregar();

@@ -1,0 +1,149 @@
+// Visão "Por aluno" — usada nas telas de Observações e de Intervenções.
+// ── Seletor "Por aluno / Mais recentes" ─────────────────
+
+.modo-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -8px 0 20px;
+}
+
+.modo-label { font-size: 13px; color: var(--c-text-2); }
+
+.modo-toggle {
+  border-radius: 10px !important;
+  border-color: var(--c-border) !important;
+
+  ::ng-deep .mat-button-toggle {
+    background: var(--c-surface);
+    color: var(--c-text-2);
+    font-size: 14px;
+  }
+  ::ng-deep .mat-button-toggle-checked {
+    background: color-mix(in srgb, var(--c-primary) 14%, var(--c-surface));
+    color: var(--c-primary);
+    font-weight: 600;
+  }
+  ::ng-deep .mat-button-toggle-label-content {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px;
+  }
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+}
+
+// ── Card de um aluno ────────────────────────────────────
+
+.card-grupo {
+  border-radius: 14px !important;
+  background: var(--c-surface) !important;
+  border: 1px solid var(--c-border) !important;
+  box-shadow: 0 2px 8px var(--c-shadow) !important;
+  animation: cardIn .3s ease both;
+
+  &.aberto { border-color: color-mix(in srgb, var(--c-primary) 45%, var(--c-border)) !important; }
+}
+
+.grupo-topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.grupo-avatar {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--c-primary) 14%, transparent);
+  color: var(--c-primary);
+
+  &.turma {
+    background: color-mix(in srgb, #f59e0b 16%, transparent);
+    color: #b45309;
+  }
+}
+
+.grupo-nome {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.grupo-titulo {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--c-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grupo-sub { font-size: 13px; color: var(--c-text-2); }
+
+.grupo-total {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--c-text-2);
+}
+
+.grupo-ultima {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--c-text) 4%, transparent);
+  margin-bottom: 12px;
+
+  p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--c-text); }
+}
+
+.grupo-ultima-label { font-size: 12px; color: var(--c-text-2); }
+
+.grupo-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.grupo-acoes {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.btn-ver {
+  border-radius: 10px !important;
+  color: var(--c-text) !important;
+  border-color: var(--c-border) !important;
+}
+
+.btn-nova-grupo {
+  background: var(--c-primary) !important;
+  color: #fff !important;
+  border-radius: 10px !important;
+}
+
+.grupo-registros {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--c-border);
+
+}
+
+
+@media (max-width: 600px) {
+  .grupo-acoes { width: 100%; }
+  .grupo-acoes button { flex: 1; }
+  .modo-toggle { flex: 1; }
+  .modo-toggle ::ng-deep .mat-button-toggle { flex: 1; }
+}
