@@ -164,14 +164,14 @@
             <span>Turma</span>
             <span>Alunos</span>
             <span>Observações</span>
-            <span>Interv. abertas</span>
+            <span>Intervenções abertas</span>
           </div>
           <div class="dir-turma-row" *ngFor="let t of turmaSummaries"
             [routerLink]="['/turmas']"
             matTooltip="Ver turma">
             <span class="dir-turma-nome">
               <strong>{{ t.nome }}</strong>
-              <small>{{ t.serie }}</small>
+              <small>{{ labelSerie(t.serie) }}</small>
             </span>
             <span class="dir-turma-num">{{ t.numAtivos }}</span>
             <span class="dir-turma-num">{{ t.numObs }}</span>
@@ -258,7 +258,7 @@
           <mat-card-content>
             <div class="metric-top"><div class="metric-icon icon-destaque"><mat-icon>healing</mat-icon></div></div>
             <div class="metric-num">{{ dadosCoordenador.intervAbertas | number }}</div>
-            <div class="metric-label">Interv. abertas</div>
+            <div class="metric-label">Intervenções abertas</div>
           </mat-card-content>
         </mat-card>
         <mat-card class="metric-card card-andamento">
@@ -294,13 +294,13 @@
             <span>Turma</span>
             <span>Alunos</span>
             <span>Observações</span>
-            <span>Interv. abertas</span>
+            <span>Intervenções abertas</span>
           </div>
           <div class="dir-turma-row" *ngFor="let t of turmaSummariesCoord"
             [routerLink]="['/turmas']" matTooltip="Ver turma">
             <span class="dir-turma-nome">
               <strong>{{ t.nome }}</strong>
-              <small>{{ t.serie }}</small>
+              <small>{{ labelSerie(t.serie) }}</small>
             </span>
             <span class="dir-turma-num">{{ t.numAtivos }}</span>
             <span class="dir-turma-num">{{ t.numObs }}</span>
@@ -337,7 +337,7 @@
           <mat-card-content>
             <div class="metric-top"><div class="metric-icon icon-interv-abertas"><mat-icon>healing</mat-icon></div></div>
             <div class="metric-num">{{ dadosOrientador.intervAbertas | number }}</div>
-            <div class="metric-label">Interv. abertas</div>
+            <div class="metric-label">Intervenções abertas</div>
           </mat-card-content>
         </mat-card>
         <mat-card class="metric-card card-andamento">

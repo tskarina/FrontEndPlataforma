@@ -1,3 +1,4 @@
+import { dataLocal, isoLocal } from '../../../shared/utils/datas';
 import { Component, Inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -56,7 +57,7 @@ export class AlunoDialogComponent implements OnInit {
     this.salvando = true;
     const { nomeAluno, matriculaAluno, idTurma, dataNascimentoAluno, nomeResponsavel, telefoneResponsavel } = this.form.value;
     const dataNasc = dataNascimentoAluno
-      ? new Date(dataNascimentoAluno).toISOString().split('T')[0]
+      ? isoLocal(dataNascimentoAluno instanceof Date ? dataNascimentoAluno : dataLocal(dataNascimentoAluno)!)
       : undefined;
 
     if (this.modoEdicao) {

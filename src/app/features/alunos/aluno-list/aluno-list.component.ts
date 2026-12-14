@@ -1,3 +1,4 @@
+import { hojeIso } from '../../../shared/utils/datas';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -187,7 +188,7 @@ export class AlunoListComponent implements OnInit {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `alunos_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `alunos_${hojeIso()}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   }

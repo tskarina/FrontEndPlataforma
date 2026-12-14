@@ -67,13 +67,20 @@ export class ShellComponent implements OnInit {
       this.isMobile = r.matches;
     });
 
+    // A página pode ser aberta direto por um link (o shell nasce depois da primeira
+    // navegação), então o título também é definido a partir da rota atual.
+    this.atualizarTitulo(this.router.url);
     this.router.events
       .pipe(filter(e => e instanceof NavigationEnd))
       .subscribe((e: any) => {
-        const key = Object.keys(this.rotaTitulos).find(k => e.urlAfterRedirects.startsWith(k));
-        this.tituloPagina = key ? this.rotaTitulos[key] : 'Plataforma';
+        this.atualizarTitulo(e.urlAfterRedirects);
         if (this.isMobile) this.sidenav?.close();
       });
+  }
+
+  private atualizarTitulo(url: string): void {
+    const key = Object.keys(this.rotaTitulos).find(k => url.startsWith(k));
+    this.tituloPagina = key ? this.rotaTitulos[key] : 'Plataforma';
   }
 
   get iniciais(): string {

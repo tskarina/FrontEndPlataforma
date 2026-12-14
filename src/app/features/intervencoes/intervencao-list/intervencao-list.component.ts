@@ -1,4 +1,6 @@
+import { formatarDataBr, hojeIso } from '../../../shared/utils/datas';
 import { Component, OnInit } from '@angular/core';
+import { forkJoin } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -66,9 +68,13 @@ export class IntervencaoListComponent implements OnInit {
 
   carregar(): void {
     this.carregando = true;
-    this.intervencaoService.listar(this.idInstituicao).subscribe({
-      next: (data) => {
-        this.itens = data;
+    forkJoin({
+      intervencoes: this.intervencaoService.listar(this.idInstituicao),
+      observacoes: this.obsService.listar(this.idInstituicao),
+    }).subscribe({
+      next: ({ intervencoes, observacoes }) => {
+        const obsPorId = new Map(observacoes.map(o => [o.id, o]));
+        this.itens = intervencoes.map(i => ({ ...i, observacao: obsPorId.get(i.idObservacao) }));
         this.aplicarFiltro();
         this.carregando = false;
       },
@@ -102,7 +108,7 @@ export class IntervencaoListComponent implements OnInit {
 
   atualizarStatus(item: IntervencaoCard, novoStatus: StatusIntervencao): void {
     const dataConclusao = novoStatus === 'CONCLUIDA'
-      ? new Date().toISOString().split('T')[0]
+      ? hojeIso()
       : undefined;
     this.intervencaoService.atualizarStatus(item.id, { status: novoStatus, dataConclusao }).subscribe({
       next: () => {
@@ -151,8 +157,17 @@ export class IntervencaoListComponent implements OnInit {
       : 'status-concluida';
   }
 
+  /** "Ana Beatriz", "Ana e Bruno" ou "Turma toda" — de quem é a intervenção. */
+  sobreQuem(item: IntervencaoCard): string {
+    const obs = item.observacao;
+    if (!obs) return '';
+    if (obs.escopo === 'TURMA') return 'Turma toda';
+    const nomes = obs.sujeitos.map(s => s.nomeAluno).filter(n => !!n);
+    return nomes.join(', ');
+  }
+
   formatarData(iso: string): string {
-    return new Date(iso).toLocaleDateString('pt-BR');
+    return formatarDataBr(iso);
   }
 
   formatarDataHora(iso: string): string {

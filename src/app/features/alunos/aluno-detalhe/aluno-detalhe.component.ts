@@ -1,3 +1,5 @@
+import { dataLocal, formatarDataBr } from '../../../shared/utils/datas';
+import { labelSerie } from '../../../shared/utils/rotulos';
 import { Component, Inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -96,7 +98,7 @@ export class AlunoDetalheComponent implements OnInit {
           ...obsDoAluno.map(o => ({ tipo: 'obs' as const, data: o.dataObservacao, obs: o })),
           ...intDoAluno.map(i => ({ tipo: 'int' as const, data: i.dataIntervencao, int: i })),
         ]
-          .sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime())
+          .sort((a, b) => dataLocal(b.data)!.getTime() - dataLocal(a.data)!.getTime())
           .slice(0, 20);
 
         this.carregandoTimeline = false;
@@ -139,7 +141,7 @@ export class AlunoDetalheComponent implements OnInit {
   }
 
   formatarData(dataIso: string): string {
-    return new Date(dataIso).toLocaleDateString('pt-BR');
+    return formatarDataBr(dataIso);
   }
 
   transferir(): void {
@@ -257,16 +259,7 @@ export class AlunoDetalheComponent implements OnInit {
   }
 
   labelSerie(serie: string): string {
-    const map: Record<string, string> = {
-      BERCARIO: 'Berçário', MATERNAL_I: 'Maternal I', MATERNAL_II: 'Maternal II',
-      JARDIM_I: 'Jardim I', JARDIM_II: 'Jardim II',
-      PRIMEIRO_ANO: '1º Ano (EF)', SEGUNDO_ANO: '2º Ano (EF)', TERCEIRO_ANO: '3º Ano (EF)',
-      QUARTO_ANO: '4º Ano (EF)', QUINTO_ANO: '5º Ano (EF)', SEXTO_ANO: '6º Ano (EF)',
-      SETIMO_ANO: '7º Ano (EF)', OITAVO_ANO: '8º Ano (EF)', NONO_ANO: '9º Ano (EF)',
-      PRIMEIRO_ANO_MEDIO: '1º Ano (EM)', SEGUNDO_ANO_MEDIO: '2º Ano (EM)',
-      TERCEIRO_ANO_MEDIO: '3º Ano (EM)',
-    };
-    return map[serie] ?? serie;
+    return labelSerie(serie);
   }
 
   baixarHistoricoPdf(): void {

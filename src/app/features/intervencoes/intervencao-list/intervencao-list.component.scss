@@ -96,6 +96,18 @@
 
 .int-data { margin-left: auto; font-size: 12px; color: var(--c-text-2); }
 
+.int-sobre {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-text);
+
+  mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--c-primary); }
+}
+
 .badge-tipo {
   font-size: 11px;
   font-weight: 600;

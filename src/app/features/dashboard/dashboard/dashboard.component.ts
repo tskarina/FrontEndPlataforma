@@ -1,3 +1,5 @@
+import { dataLocal } from '../../../shared/utils/datas';
+import { labelSerie } from '../../../shared/utils/rotulos';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -26,6 +28,8 @@ interface TurmaSummary {
   styleUrl: './dashboard.component.scss'
 })
 export class DashboardComponent implements OnInit {
+
+  readonly labelSerie = labelSerie;
 
   dados: DashboardResponse | null = null;
   carregando = true;
@@ -284,7 +288,7 @@ export class DashboardComponent implements OnInit {
       counts[key] = 0;
     }
     datas.forEach(iso => {
-      const d = new Date(iso);
+      const d = dataLocal(iso)!;
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       if (key in counts) counts[key]++;
     });

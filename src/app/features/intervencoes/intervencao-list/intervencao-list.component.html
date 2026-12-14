@@ -59,6 +59,10 @@
             </button>
           </mat-menu>
         </div>
+        <div class="int-sobre" *ngIf="sobreQuem(item)">
+          <mat-icon>{{ item.observacao?.escopo === 'TURMA' ? 'groups' : 'person' }}</mat-icon>
+          <span>{{ sobreQuem(item) }}</span>
+        </div>
 
         <p class="int-desc">{{ item.descricao }}</p>
 

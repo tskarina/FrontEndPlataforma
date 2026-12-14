@@ -1,3 +1,4 @@
+import { labelSerie } from '../../../shared/utils/rotulos';
 import { Component, OnInit } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
@@ -7,7 +8,7 @@ import { AlunoService } from '../../../core/services/aluno.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ObservacaoService } from '../../../core/services/observacao.service';
 import { IntervencaoService } from '../../../core/services/intervencao.service';
-import { TurmaResponse } from '../../../core/models/turma.model';
+import { TURNOS_ESCOLARES, TurmaResponse } from '../../../core/models/turma.model';
 import { TurmaRematriculaDialogComponent } from '../turma-rematricula-dialog/turma-rematricula-dialog.component';
 import { TurmaAlunosDialogComponent } from '../turma-alunos-dialog/turma-alunos-dialog.component';
 import { TurmaDialogComponent } from '../turma-dialog/turma-dialog.component';
@@ -29,16 +30,11 @@ interface TurmaCard extends TurmaResponse {
 })
 export class TurmaListComponent implements OnInit {
 
+  readonly labelSerie = labelSerie;
+
   turmas: TurmaCard[] = [];
   carregando = true;
   baixandoRelatorio: Record<number, boolean> = {};
-
-  private readonly turnoLabel: Record<string, string> = {
-    MATUTINO:   'Matutino',
-    VESPERTINO: 'Vespertino',
-    NOTURNO:    'Noturno',
-    INTEGRAL:   'Integral',
-  };
 
   private idInstituicao!: number;
   private todasTurmas: TurmaResponse[] = [];
@@ -88,7 +84,7 @@ export class TurmaListComponent implements OnInit {
   }
 
   labelTurno(turno: string): string {
-    return this.turnoLabel[turno] ?? turno;
+    return TURNOS_ESCOLARES.find(t => t.valor === turno)?.label ?? turno;
   }
 
   ocupacaoPct(t: TurmaCard): number {

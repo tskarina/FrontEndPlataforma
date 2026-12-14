@@ -1,3 +1,4 @@
+import { formatarDataBr } from '../../../shared/utils/datas';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -241,6 +242,6 @@ export class ObservacaoListComponent implements OnInit {
   }
 
   formatarData(iso: string): string {
-    return new Date(iso).toLocaleDateString('pt-BR');
+    return formatarDataBr(iso);
   }
 }

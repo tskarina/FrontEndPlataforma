@@ -1,3 +1,4 @@
+import { dataLocal } from '../../../shared/utils/datas';
 import { Component, OnInit } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { ObservacaoService } from '../../../core/services/observacao.service';
@@ -191,7 +192,7 @@ export class AgendaComponent implements OnInit {
   }
 
   formatarData(iso: string): string {
-    return new Date(iso).toLocaleDateString('pt-BR', {
+    return dataLocal(iso)!.toLocaleDateString('pt-BR', {
       weekday: 'long', day: 'numeric', month: 'long'
     });
   }

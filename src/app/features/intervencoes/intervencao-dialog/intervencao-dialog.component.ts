@@ -1,3 +1,4 @@
+import { formatarDataBr, hojeIso } from '../../../shared/utils/datas';
 import { Component, Inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -33,7 +34,7 @@ export class IntervencaoDialogComponent implements OnInit {
       idObservacao: [data.idObservacao ?? null, Validators.required],
       descricao: ['', [Validators.required, Validators.minLength(10)]],
       tipo: ['PLANEJADA', Validators.required],
-      dataIntervencao: [new Date().toISOString().split('T')[0], Validators.required],
+      dataIntervencao: [hojeIso(), Validators.required],
     });
   }
 
@@ -45,7 +46,7 @@ export class IntervencaoDialogComponent implements OnInit {
   }
 
   resumoObservacao(obs: ObservacaoResponse): string {
-    const data = new Date(obs.dataObservacao).toLocaleDateString('pt-BR');
+    const data = formatarDataBr(obs.dataObservacao);
     return `${data} — ${obs.descricao.substring(0, 60)}${obs.descricao.length > 60 ? '…' : ''}`;
   }
 

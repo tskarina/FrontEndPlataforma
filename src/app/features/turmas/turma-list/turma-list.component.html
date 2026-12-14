@@ -31,7 +31,7 @@
           <div class="turma-avatar">{{ iniciais(t.nomeTurma) }}</div>
           <div class="turma-info">
             <span class="turma-nome">{{ t.nomeTurma }}</span>
-            <span class="turma-detalhe">{{ t.serie }}</span>
+            <span class="turma-detalhe">{{ labelSerie(t.serie) }}</span>
           </div>
           <div class="turma-badges">
             <span class="badge-interv" *ngIf="t.intervAbertas > 0"
@@ -55,7 +55,7 @@
           <div class="stat-divider"></div>
           <div class="stat">
             <span class="stat-num transferidos">{{ t.totalTransferidos }}</span>
-            <span class="stat-label">Transfer.</span>
+            <span class="stat-label">Transferidos</span>
           </div>
           <div class="stat-divider"></div>
           <div class="stat">
