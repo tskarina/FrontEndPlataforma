@@ -33,7 +33,13 @@
             <span class="turma-nome">{{ t.nomeTurma }}</span>
             <span class="turma-detalhe">{{ t.serie }}</span>
           </div>
-          <span class="badge-turno">{{ labelTurno(t.turno) }}</span>
+          <div class="turma-badges">
+            <span class="badge-interv" *ngIf="t.intervAbertas > 0"
+              matTooltip="{{ t.intervAbertas }} intervenção(ões) aberta(s)">
+              <span class="badge-interv-num">{{ t.intervAbertas }}</span>
+            </span>
+            <span class="badge-turno">{{ labelTurno(t.turno) }}</span>
+          </div>
         </div>
 
         <div class="turma-stats">

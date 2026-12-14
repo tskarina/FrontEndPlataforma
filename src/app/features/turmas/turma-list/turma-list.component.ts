@@ -4,6 +4,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { TurmaService } from '../../../core/services/turma.service';
 import { AlunoService } from '../../../core/services/aluno.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { ObservacaoService } from '../../../core/services/observacao.service';
+import { IntervencaoService } from '../../../core/services/intervencao.service';
 import { TurmaResponse } from '../../../core/models/turma.model';
 import { TurmaRematriculaDialogComponent } from '../turma-rematricula-dialog/turma-rematricula-dialog.component';
 import { TurmaAlunosDialogComponent } from '../turma-alunos-dialog/turma-alunos-dialog.component';
@@ -14,6 +16,7 @@ interface TurmaCard extends TurmaResponse {
   totalTransferidos: number;
   totalInativos: number;
   capacidadeMaxima?: number;
+  intervAbertas: number;
 }
 
 @Component({
@@ -41,6 +44,8 @@ export class TurmaListComponent implements OnInit {
     private turmaService: TurmaService,
     private alunoService: AlunoService,
     private authService: AuthService,
+    private observacaoService: ObservacaoService,
+    private intervencaoService: IntervencaoService,
     private dialog: MatDialog,
   ) {}
 
@@ -54,16 +59,23 @@ export class TurmaListComponent implements OnInit {
     this.idInstituicao = usuario.idInstituicao;
 
     forkJoin({
-      turmas: this.turmaService.listar(usuario.idInstituicao),
-      alunos: this.alunoService.listar(usuario.idInstituicao),
+      turmas:       this.turmaService.listar(usuario.idInstituicao),
+      alunos:       this.alunoService.listar(usuario.idInstituicao),
+      observacoes:  this.observacaoService.listar(usuario.idInstituicao),
+      intervencoes: this.intervencaoService.listar(usuario.idInstituicao),
     }).subscribe({
-      next: ({ turmas, alunos }) => {
+      next: ({ turmas, alunos, observacoes, intervencoes }) => {
         this.todasTurmas = turmas;
+
+        // Mapa idObservacao → idTurma para cruzar intervenções
+        const obsParaTurma = new Map<number, number>(observacoes.map(o => [o.id, o.idTurma]));
+
         this.turmas = turmas.map(t => ({
           ...t,
           totalAtivos:       alunos.filter(a => a.idTurma === t.id && a.statusAluno === 'ATIVO').length,
           totalTransferidos: alunos.filter(a => a.idTurma === t.id && a.statusAluno === 'TRANSFERIDO').length,
           totalInativos:     alunos.filter(a => a.idTurma === t.id && a.statusAluno === 'INATIVO').length,
+          intervAbertas:     intervencoes.filter(i => i.status === 'ABERTA' && obsParaTurma.get(i.idObservacao) === t.id).length,
         }));
         this.carregando = false;
       },
@@ -94,9 +106,24 @@ export class TurmaListComponent implements OnInit {
     });
   }
 
+  get isProfessor(): boolean {
+    return this.authService.getUsuarioLogado()?.role === 'PROFESSOR';
+  }
+
+  get isCoordenador(): boolean {
+    return this.authService.getUsuarioLogado()?.role === 'COORDENADOR';
+  }
+
   verAlunos(turma: TurmaCard): void {
+    const usuario = this.authService.getUsuarioLogado();
     this.dialog.open(TurmaAlunosDialogComponent, {
-      data: { turma },
+      data: {
+        turma,
+        isProfessor: this.isProfessor,
+        isCoordenador: this.isCoordenador,
+        idInstituicao: usuario?.idInstituicao,
+        idUsuario: usuario?.idUsuario,
+      },
       width: '520px',
       maxHeight: '80vh',
     });

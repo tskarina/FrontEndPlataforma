@@ -5,9 +5,16 @@
       <h2 class="dialog-titulo">{{ turma.nomeTurma }}</h2>
       <p class="dialog-sub">{{ alunos.length }} aluno{{ alunos.length !== 1 ? 's' : '' }} nesta turma</p>
     </div>
-    <button mat-icon-button mat-dialog-close class="btn-fechar">
-      <mat-icon>close</mat-icon>
-    </button>
+    <div class="header-acoes">
+      <button mat-stroked-button class="btn-obs-turma" *ngIf="isProfessor"
+        (click)="observacaoDaTurma()" matTooltip="Registrar observação para toda a turma">
+        <mat-icon>groups</mat-icon>
+        Observação da turma
+      </button>
+      <button mat-icon-button mat-dialog-close class="btn-fechar">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
   </div>
 
   <!-- Busca -->
@@ -30,11 +37,46 @@
         <span class="aluno-nome">{{ a.nomeAluno }}</span>
         <span class="aluno-sub">{{ a.matriculaAluno }}{{ a.dataNascimentoAluno ? ' · ' + calcularIdade(a.dataNascimentoAluno) : '' }}</span>
       </div>
-      <span class="badge-status"
-        [class.ativo]="a.statusAluno === 'ATIVO'"
-        [class.transferido]="a.statusAluno === 'TRANSFERIDO'">
-        {{ statusLabel(a.statusAluno) }}
-      </span>
+
+      <!-- Ações do professor por aluno -->
+      <ng-container *ngIf="isProfessor">
+        <span class="obs-count-badge" *ngIf="obsCountMap[a.id]" matTooltip="Observações registradas">
+          {{ obsCountMap[a.id] }}
+        </span>
+        <div class="aluno-acoes" *ngIf="a.statusAluno === 'ATIVO'">
+          <button mat-icon-button class="btn-acao-aluno" matTooltip="Nova observação"
+            (click)="novaObservacaoAluno(a)">
+            <mat-icon>edit_note</mat-icon>
+          </button>
+          <button mat-icon-button class="btn-acao-aluno" matTooltip="Ver observações"
+            (click)="verObservacoesAluno(a)">
+            <mat-icon>notes</mat-icon>
+          </button>
+        </div>
+        <span *ngIf="a.statusAluno !== 'ATIVO'" class="badge-status"
+          [class.transferido]="a.statusAluno === 'TRANSFERIDO'">
+          {{ statusLabel(a.statusAluno) }}
+        </span>
+      </ng-container>
+
+      <!-- Visão do coordenador: badges de obs + interv -->
+      <ng-container *ngIf="isCoordenador">
+        <div class="coord-badges">
+          <span class="obs-count-badge" *ngIf="obsCountMap[a.id]"
+            matTooltip="Observações">{{ obsCountMap[a.id] }}</span>
+          <span class="interv-count-badge" *ngIf="intervCountMap[a.id]"
+            matTooltip="Intervenções abertas">{{ intervCountMap[a.id] }}</span>
+        </div>
+      </ng-container>
+
+      <!-- Status badge para demais perfis -->
+      <ng-container *ngIf="!isProfessor && !isCoordenador">
+        <span class="badge-status"
+          [class.ativo]="a.statusAluno === 'ATIVO'"
+          [class.transferido]="a.statusAluno === 'TRANSFERIDO'">
+          {{ statusLabel(a.statusAluno) }}
+        </span>
+      </ng-container>
     </div>
 
     <!-- Vazio após busca -->

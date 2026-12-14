@@ -25,8 +25,39 @@
   margin: 0;
 }
 
+.header-acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.btn-obs-turma {
+  font-size: 12px !important;
+  border-radius: 8px !important;
+  color: var(--c-primary) !important;
+  border-color: var(--c-primary) !important;
+  gap: 4px;
+  mat-icon { font-size: 16px; width: 16px; height: 16px; }
+}
+
 .btn-fechar {
   color: var(--c-text-2) !important;
+  flex-shrink: 0;
+}
+
+.obs-count-badge {
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--c-primary) 15%, transparent);
+  color: var(--c-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
   flex-shrink: 0;
 }
 
@@ -126,6 +157,45 @@
     background: color-mix(in srgb, #f59e0b 15%, transparent);
     color: #b45309;
   }
+}
+
+.aluno-acoes {
+  display: flex;
+  gap: 0;
+  flex-shrink: 0;
+}
+
+.btn-acao-aluno {
+  color: var(--c-text-2) !important;
+  width: 32px !important;
+  height: 32px !important;
+  line-height: 32px !important;
+
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+
+  &:hover { color: var(--c-primary) !important; }
+}
+
+.coord-badges {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.interv-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #e67e22 15%, transparent);
+  color: #c05c0a;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 0 6px;
+  cursor: default;
 }
 
 .estado-vazio {
