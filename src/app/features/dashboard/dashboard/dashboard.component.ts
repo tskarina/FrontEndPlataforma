@@ -37,6 +37,7 @@ export class DashboardComponent implements OnInit {
   isSecretaria = false;
   isProfessor = false;
   isDiretor = false;
+  idInstituicao: number | null = null;
 
   dadosSecretaria = { total: 0, ativos: 0, transferidos: 0, inativos: 0, turmas: 0 };
   mesesGrafico: { mes: string; count: number }[] = [];
@@ -72,6 +73,7 @@ export class DashboardComponent implements OnInit {
     const usuario = this.authService.getUsuarioLogado();
     if (!usuario) return;
 
+    this.idInstituicao = usuario.idInstituicao;
     this.isSecretaria = usuario.role === 'SECRETARIA';
     this.isProfessor = usuario.role === 'PROFESSOR';
     this.isDiretor = usuario.role === 'DIRETOR';

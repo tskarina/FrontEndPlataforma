@@ -1,6 +1,6 @@
 import { hojeIso } from '../../../shared/utils/datas';
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -40,6 +40,7 @@ export class AlunoListComponent implements OnInit {
     private turmaService: TurmaService,
     private authService: AuthService,
     private route: ActivatedRoute,
+    private router: Router,
     private dialog: MatDialog,
     private bottomSheet: MatBottomSheet,
     private snack: MatSnackBar
@@ -71,6 +72,10 @@ export class AlunoListComponent implements OnInit {
     if (turmaParam) this.filtroTurma = turmaParam;
     const alunoParam = Number(params.get('aluno'));
     if (alunoParam) this.abrirAlunoId = alunoParam;
+    if (params.get('novo') === 'true') {
+      this.router.navigate([], { queryParams: {}, replaceUrl: true });
+      setTimeout(() => this.abrirDialog(), 300);
+    }
 
     this.carregar();
   }

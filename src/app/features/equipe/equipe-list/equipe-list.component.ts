@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -29,11 +30,19 @@ export class EquipeListComponent implements OnInit {
     private authService: AuthService,
     private dialog: MatDialog,
     private snack: MatSnackBar,
+    private route: ActivatedRoute,
+    private router: Router,
   ) {}
 
   ngOnInit(): void {
     this.role = this.authService.getUsuarioLogado()?.role ?? '';
     this.carregar();
+    // Atalho dos "Primeiros passos": ?convidar=true ou ?convidar=CARGO já abre o convite.
+    const convidar = this.route.snapshot.queryParamMap.get('convidar');
+    if (this.podeConvidar && convidar) {
+      this.router.navigate([], { queryParams: {}, replaceUrl: true });
+      setTimeout(() => this.convidar(convidar === 'true' ? undefined : convidar), 300);
+    }
   }
 
   /** Secretaria (professores) e direção (todos) convidam; coordenação e orientação só veem. */
@@ -56,8 +65,8 @@ export class EquipeListComponent implements OnInit {
     });
   }
 
-  convidar(): void {
-    this.abrirDialog({ role: this.role });
+  convidar(cargoInicial?: string): void {
+    this.abrirDialog({ role: this.role, cargoInicial });
   }
 
   gerarNovoLink(convite: MembroEquipe): void {

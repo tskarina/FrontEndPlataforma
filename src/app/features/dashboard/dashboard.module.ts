@@ -8,9 +8,10 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { DashboardRoutingModule } from './dashboard-routing.module';
 import { DashboardComponent } from './dashboard/dashboard.component';
+import { PrimeirosPassosComponent } from './primeiros-passos/primeiros-passos.component';
 
 @NgModule({
-  declarations: [DashboardComponent],
+  declarations: [DashboardComponent, PrimeirosPassosComponent],
   imports: [
     CommonModule,
     RouterModule,

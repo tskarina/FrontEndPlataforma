@@ -11,6 +11,8 @@ export interface ConviteDialogData {
   role: string;
   /** Quando vem de "Gerar novo link": o convite já renovado, direto no passo do link. */
   conviteRenovado?: ConviteCriado;
+  /** Cargo já escolhido (ex.: vindo de "Convidar a secretaria"). */
+  cargoInicial?: string;
 }
 
 /**
@@ -42,9 +44,14 @@ export class ConviteDialogComponent {
     this.form = this.fb.group({
       nome:         ['', [Validators.required, Validators.maxLength(255)]],
       email:        ['', [Validators.required, Validators.email]],
-      cargoEscolar: [this.cargos.length === 1 ? this.cargos[0].valor : 'PROFESSOR_SALA', Validators.required],
+      cargoEscolar: [this.cargoPadrao(data.cargoInicial), Validators.required],
     });
     this.criado = data.conviteRenovado ?? null;
+  }
+
+  private cargoPadrao(cargoInicial?: string): string {
+    if (cargoInicial && this.cargos.some(c => c.valor === cargoInicial)) return cargoInicial;
+    return this.cargos.length === 1 ? this.cargos[0].valor : 'PROFESSOR_SALA';
   }
 
   get link(): string {

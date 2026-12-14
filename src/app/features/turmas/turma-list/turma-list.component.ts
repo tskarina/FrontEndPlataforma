@@ -1,5 +1,6 @@
 import { labelSerie } from '../../../shared/utils/rotulos';
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -47,6 +48,8 @@ export class TurmaListComponent implements OnInit {
     private intervencaoService: IntervencaoService,
     private dialog: MatDialog,
     private snack: MatSnackBar,
+    private route: ActivatedRoute,
+    private router: Router,
   ) {}
 
   get isSecretaria(): boolean {
@@ -57,6 +60,12 @@ export class TurmaListComponent implements OnInit {
     const usuario = this.authService.getUsuarioLogado();
     if (!usuario) return;
     this.idInstituicao = usuario.idInstituicao;
+
+    // Atalho dos "Primeiros passos": /turmas?novo=true abre o formulário de nova turma.
+    if (this.route.snapshot.queryParamMap.get('novo') === 'true') {
+      this.router.navigate([], { queryParams: {}, replaceUrl: true });
+      setTimeout(() => this.abrirNovaTurma(), 300);
+    }
 
     forkJoin({
       turmas:       this.turmaService.listar(usuario.idInstituicao),

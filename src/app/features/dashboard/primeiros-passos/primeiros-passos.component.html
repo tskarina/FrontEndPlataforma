@@ -1,0 +1,37 @@
+<mat-card class="passos" *ngIf="visivel">
+  <mat-card-content>
+
+    <div class="passos-topo">
+      <div>
+        <h2 class="passos-titulo">Primeiros passos</h2>
+        <p class="passos-sub">{{ feitos }} de {{ passos.length }} feitos · deixe a escola pronta para usar</p>
+      </div>
+      <button mat-icon-button class="btn-dispensar" matTooltip="Esconder esta lista" aria-label="Esconder primeiros passos"
+        (click)="dispensar()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <div class="barra" role="progressbar" [attr.aria-valuenow]="progresso" aria-valuemin="0" aria-valuemax="100">
+      <div class="barra-cheia" [style.width.%]="progresso"></div>
+    </div>
+
+    <ol class="lista">
+      <li *ngFor="let p of passos" class="passo" [class.feito]="p.feito" [class.proximo]="p === proximo">
+        <div class="marca">
+          <mat-icon>{{ p.feito ? 'check' : p.icone }}</mat-icon>
+        </div>
+        <div class="texto">
+          <span class="passo-titulo">{{ p.titulo }}</span>
+          <span class="passo-desc">{{ p.descricao }}</span>
+        </div>
+        <a *ngIf="!p.feito" mat-flat-button class="btn-passo" [class.btn-secundario]="p !== proximo"
+          [routerLink]="p.rota" [queryParams]="p.queryParams">
+          {{ p.acao }}
+        </a>
+        <span *ngIf="p.feito" class="feito-texto">Feito</span>
+      </li>
+    </ol>
+
+  </mat-card-content>
+</mat-card>

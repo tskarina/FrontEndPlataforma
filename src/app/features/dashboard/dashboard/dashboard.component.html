@@ -8,6 +8,10 @@
     </div>
   </div>
 
+  <!-- Escola começando: o que falta fazer -->
+  <app-primeiros-passos *ngIf="(isDiretor || isSecretaria) && idInstituicao"
+    [idInstituicao]="idInstituicao" [role]="isDiretor ? 'DIRETOR' : 'SECRETARIA'"></app-primeiros-passos>
+
   <!-- ── SECRETARIA dashboard ────────────────────────── -->
   <ng-container *ngIf="isSecretaria">
 
@@ -454,6 +458,18 @@
     <!-- Skeletons -->
     <div class="cards-grid" *ngIf="carregando">
       <div class="metric-card skeleton" *ngFor="let i of [1,2,3,4,5]"></div>
+    </div>
+
+    <!-- Professor ainda sem turmas: explica o painel zerado -->
+    <div class="aviso-sem-turmas" *ngIf="isProfessor && !carregando && dados?.totalTurmas === 0" role="status">
+      <div class="aviso-icone"><mat-icon>hourglass_top</mat-icon></div>
+      <div>
+        <p class="aviso-titulo">Suas turmas ainda não foram liberadas</p>
+        <p class="aviso-texto">
+          Assim que a coordenação indicar em quais turmas você dá aula, seus alunos aparecem aqui
+          e você já pode registrar observações. Se demorar, fale com a coordenação da escola.
+        </p>
+      </div>
     </div>
 
     <!-- Cards de métricas -->
