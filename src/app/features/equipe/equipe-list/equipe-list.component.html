@@ -1,0 +1,68 @@
+<div class="page-equipe">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Equipe</h1>
+      <p class="page-sub">
+        {{ pessoas.length }} pessoa{{ pessoas.length !== 1 ? 's' : '' }} na plataforma<ng-container
+          *ngIf="convites.length"> · {{ convites.length }} convite{{ convites.length !== 1 ? 's' : '' }} aguardando</ng-container>
+      </p>
+    </div>
+    <button mat-flat-button class="btn-novo" *ngIf="podeConvidar" (click)="convidar()">
+      <mat-icon>person_add</mat-icon> Convidar pessoa
+    </button>
+  </div>
+
+  <div *ngIf="carregando" class="lista">
+    <div class="skeleton" *ngFor="let i of [1,2,3]"></div>
+  </div>
+
+  <ng-container *ngIf="!carregando">
+
+    <!-- Convites aguardando -->
+    <ng-container *ngIf="convites.length">
+      <p class="secao">Aguardando a pessoa criar a senha</p>
+      <div class="lista">
+        <mat-card class="membro convite" *ngFor="let c of convites" [class.expirado]="c.situacao === 'CONVITE_EXPIRADO'">
+          <mat-card-content>
+            <div class="avatar avatar-convite"><mat-icon>schedule_send</mat-icon></div>
+            <div class="info">
+              <span class="nome">{{ c.nome }}</span>
+              <span class="detalhe">{{ labelCargo(c.cargoEscolar) }} · {{ c.email }}</span>
+              <span class="situacao" [class.alerta]="c.situacao === 'CONVITE_EXPIRADO'">{{ textoSituacao(c) }}</span>
+            </div>
+            <div class="acoes" *ngIf="c.podeGerenciar">
+              <button mat-stroked-button class="btn-link" (click)="gerarNovoLink(c)">
+                <mat-icon>link</mat-icon> Gerar novo link
+              </button>
+              <button mat-icon-button matTooltip="Cancelar convite" aria-label="Cancelar convite" (click)="cancelar(c)">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </ng-container>
+
+    <!-- Quem já usa -->
+    <p class="secao">Na plataforma</p>
+    <div class="lista">
+      <mat-card class="membro" *ngFor="let p of pessoas" [class.desativado]="p.situacao === 'DESATIVADO'">
+        <mat-card-content>
+          <div class="avatar">{{ iniciais(p.nome) }}</div>
+          <div class="info">
+            <span class="nome">{{ p.nome }}</span>
+            <span class="detalhe">{{ labelCargo(p.cargoEscolar) }} · {{ p.email }}</span>
+          </div>
+          <span class="badge" [class.badge-off]="p.situacao === 'DESATIVADO'">{{ textoSituacao(p) }}</span>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div class="vazio" *ngIf="!pessoas.length && !convites.length">
+      <mat-icon>groups</mat-icon>
+      <p>Ninguém na equipe ainda.</p>
+    </div>
+  </ng-container>
+
+</div>

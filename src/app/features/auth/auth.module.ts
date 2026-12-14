@@ -11,9 +11,10 @@ import { AuthRoutingModule } from './auth-routing.module';
 import { LoginComponent } from './login/login.component';
 import { CadastroEscolaComponent } from './cadastro/cadastro-escola.component';
 import { RouterModule } from '@angular/router';
+import { AceitarConviteComponent } from './convite/aceitar-convite.component';
 
 @NgModule({
-  declarations: [LoginComponent, CadastroEscolaComponent],
+  declarations: [LoginComponent, CadastroEscolaComponent, AceitarConviteComponent],
   imports: [
     CommonModule,
     ReactiveFormsModule,

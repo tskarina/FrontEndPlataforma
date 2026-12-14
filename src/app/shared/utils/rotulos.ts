@@ -16,3 +16,18 @@ export function labelSerie(serie: string | null | undefined): string {
   if (!serie) return '';
   return SERIES[serie] ?? serie;
 }
+
+/** Cargos da escola, na ordem em que aparecem nas telas. */
+export const CARGOS: { valor: string; label: string; professor: boolean }[] = [
+  { valor: 'PROFESSOR_SALA',         label: 'Professor(a) de sala',      professor: true },
+  { valor: 'PROFESSOR_ESPECIALISTA', label: 'Professor(a) especialista', professor: true },
+  { valor: 'PROFESSOR_AUXILIAR',     label: 'Professor(a) auxiliar',     professor: true },
+  { valor: 'COORDENADOR',            label: 'Coordenação',               professor: false },
+  { valor: 'ORIENTADOR',             label: 'Orientação',                professor: false },
+  { valor: 'SECRETARIA',             label: 'Secretaria',                professor: false },
+  { valor: 'DIRETOR',                label: 'Direção',                   professor: false },
+];
+
+export function labelCargo(cargo: string | null | undefined): string {
+  return CARGOS.find(c => c.valor === cargo)?.label ?? cargo ?? '';
+}

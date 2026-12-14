@@ -38,6 +38,10 @@
         <mat-icon matListItemIcon>calendar_month</mat-icon>
         <span matListItemTitle>Agenda</span>
       </a>
+      <a mat-list-item routerLink="/equipe" routerLinkActive="active-link" *ngIf="veEquipe">
+        <mat-icon matListItemIcon>badge</mat-icon>
+        <span matListItemTitle>Equipe</span>
+      </a>
     </mat-nav-list>
 
     <div class="sidenav-footer">

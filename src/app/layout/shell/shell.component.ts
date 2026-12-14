@@ -31,6 +31,7 @@ export class ShellComponent implements OnInit {
     '/intervencoes':  'Intervenções',
     '/perfil':        'Meu Perfil',
     '/agenda':        'Agenda Pedagógica',
+    '/equipe':        'Equipe',
   };
 
   constructor(
@@ -86,6 +87,11 @@ export class ShellComponent implements OnInit {
   get iniciais(): string {
     const email = this.usuario?.email ?? '';
     return email.substring(0, 2).toUpperCase();
+  }
+
+  /** Secretaria e direção gerenciam a equipe; coordenação e orientação consultam. */
+  get veEquipe(): boolean {
+    return ['SECRETARIA', 'DIRETOR', 'COORDENADOR', 'ORIENTADOR'].includes(this.usuario?.role ?? '');
   }
 
   get isSecretaria(): boolean {

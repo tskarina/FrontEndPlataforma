@@ -11,6 +11,7 @@ const routes: Routes = [
     loadChildren: () => import('./features/auth/auth.module').then(m => m.AuthModule)
   },
   { path: 'cadastro', redirectTo: 'login/cadastro', pathMatch: 'full' },
+  { path: 'convite/:token', redirectTo: 'login/convite/:token' },
   {
     path: '',
     component: ShellComponent,
@@ -41,6 +42,10 @@ const routes: Routes = [
       {
         path: 'perfil',
         loadChildren: () => import('./features/perfil/perfil.module').then(m => m.PerfilModule)
+      },
+      {
+        path: 'equipe',
+        loadChildren: () => import('./features/equipe/equipe.module').then(m => m.EquipeModule)
       },
       {
         path: 'agenda',
