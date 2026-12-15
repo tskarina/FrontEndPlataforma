@@ -8,6 +8,9 @@
     </div>
   </div>
 
+  <!-- Pendências do dia, conforme o cargo -->
+  <app-o-que-fazer></app-o-que-fazer>
+
   <!-- Escola começando: o que falta fazer -->
   <app-primeiros-passos *ngIf="(isDiretor || isSecretaria) && idInstituicao"
     [idInstituicao]="idInstituicao" [role]="isDiretor ? 'DIRETOR' : 'SECRETARIA'"></app-primeiros-passos>

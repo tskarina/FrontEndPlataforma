@@ -1,0 +1,64 @@
+<section class="oqf" aria-labelledby="oqf-titulo">
+
+  <div class="oqf-topo">
+    <h2 id="oqf-titulo" class="oqf-titulo">O que fazer hoje</h2>
+    <span class="oqf-resumo" *ngIf="!carregando && !erro && itens.length">
+      {{ itens.length === 1 ? '1 assunto' : itens.length + ' assuntos' }}
+    </span>
+  </div>
+
+  <!-- Carregando -->
+  <div class="oqf-esqueleto" *ngIf="carregando" aria-hidden="true">
+    <div class="linha-esq"></div>
+    <div class="linha-esq curta"></div>
+  </div>
+
+  <!-- Erro -->
+  <div class="oqf-vazio" *ngIf="erro" role="alert">
+    <mat-icon>cloud_off</mat-icon>
+    <span>Não foi possível carregar as pendências.</span>
+    <button mat-button class="btn-tentar" (click)="carregar()">Tentar de novo</button>
+  </div>
+
+  <!-- Tudo em dia -->
+  <div class="oqf-vazio ok" *ngIf="!carregando && !erro && !itens.length" role="status">
+    <mat-icon>task_alt</mat-icon>
+    <span>Tudo em dia. Nenhuma pendência para hoje.</span>
+  </div>
+
+  <!-- Pendências -->
+  <ul class="oqf-lista" *ngIf="!carregando && !erro && itens.length">
+    <li *ngFor="let p of itens" class="item" [class.alta]="p.prioridade === 'ALTA'" [class.aberto]="abertos.has(p.tipo)">
+
+      <button type="button" class="item-cabeca" (click)="alternar(p)"
+        [attr.aria-expanded]="abertos.has(p.tipo)" [attr.aria-controls]="'oqf-' + p.tipo">
+        <span class="item-icone"><mat-icon>{{ icone(p) }}</mat-icon></span>
+        <span class="item-texto">
+          <span class="item-titulo">{{ p.titulo }}</span>
+          <span class="item-desc">{{ p.descricao }}</span>
+        </span>
+        <mat-icon class="item-seta" aria-hidden="true">expand_more</mat-icon>
+      </button>
+
+      <div class="item-corpo" [id]="'oqf-' + p.tipo" *ngIf="abertos.has(p.tipo)">
+        <ul class="exemplos">
+          <li *ngFor="let e of p.exemplos | slice:0:EXEMPLOS_VISIVEIS" class="exemplo">
+            <span class="exemplo-texto">
+              <span class="exemplo-nome">{{ e.nome }}</span>
+              <span class="exemplo-detalhe">{{ e.detalhe }}</span>
+            </span>
+            <a mat-stroked-button class="btn-exemplo" [routerLink]="e.rota" [queryParams]="e.parametros"
+              [attr.aria-label]="acao(p) + ': ' + e.nome">
+              {{ acao(p) }}
+            </a>
+          </li>
+        </ul>
+        <a class="ver-todos" [routerLink]="p.rota" [queryParams]="p.parametros">
+          {{ restantes(p) > 0 ? 'Ver todos (mais ' + restantes(p) + ')' : 'Abrir a tela' }}
+          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+        </a>
+      </div>
+    </li>
+  </ul>
+
+</section>
