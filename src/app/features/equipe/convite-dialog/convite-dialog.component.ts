@@ -7,7 +7,7 @@ import { CARGOS, labelCargo } from '../../../shared/utils/rotulos';
 import { formatarDataBr } from '../../../shared/utils/datas';
 
 export interface ConviteDialogData {
-  /** Quem está convidando: a secretaria só vê os cargos de professor. */
+  /** Quem está convidando: a secretaria não vê os cargos de direção e secretaria. */
   role: string;
   /** Quando vem de "Gerar novo link": o convite já renovado, direto no passo do link. */
   conviteRenovado?: ConviteCriado;
@@ -40,7 +40,7 @@ export class ConviteDialogComponent {
     private dialogRef: MatDialogRef<ConviteDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: ConviteDialogData
   ) {
-    this.cargos = data.role === 'DIRETOR' ? CARGOS : CARGOS.filter(c => c.professor);
+    this.cargos = data.role === 'DIRETOR' ? CARGOS : CARGOS.filter(c => c.valor !== 'DIRETOR' && c.valor !== 'SECRETARIA');
     this.form = this.fb.group({
       nome:         ['', [Validators.required, Validators.maxLength(255)]],
       email:        ['', [Validators.required, Validators.email]],

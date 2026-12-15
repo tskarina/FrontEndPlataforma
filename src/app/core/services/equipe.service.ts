@@ -21,6 +21,8 @@ export interface MembroEquipe {
   pediuNovaSenhaEm?: string | null;
   /** null (iniciais), "cor:<nome>", "abstrato-NN" ou "foto:<versão>". */
   avatar?: string | null;
+  /** Se quem vê pode gerar link de nova senha (inclui a secretaria para a direção sem outra pessoa ativa). */
+  podeGerarLinkSenha?: boolean;
 }
 
 export interface LinkNovaSenha {
@@ -143,7 +145,7 @@ export class EquipeService {
 
   // ── Nova senha ──────────────────────────────────────────────
 
-  /** Gera o link de nova senha (secretaria para professores, direção para todos). */
+  /** Gera o link de nova senha (secretaria para todos menos direção e secretaria, direção para todos). */
   gerarLinkSenha(idUsuario: number): Observable<LinkNovaSenha> {
     return this.http.post<LinkNovaSenha>(`${this.api}/equipe/${idUsuario}/link-senha`, {});
   }

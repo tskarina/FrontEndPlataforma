@@ -180,8 +180,8 @@ export class PerfilComponent implements OnInit {
       width: '400px',
       data: {
         titulo: 'Sair de todos os aparelhos',
-        mensagem: 'Você sai daqui agora e também dos outros computadores e celulares onde entrou '
-          + '(neles, em até 1 hora). Depois é só entrar de novo com a sua senha.',
+        mensagem: 'Você sai daqui e de todos os outros computadores e celulares onde entrou. '
+          + 'Depois é só entrar de novo com a sua senha.',
         labelConfirmar: 'Sair de todos'
       }
     }).afterClosed().subscribe(ok => {

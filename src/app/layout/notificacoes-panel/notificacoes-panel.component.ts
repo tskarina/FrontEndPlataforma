@@ -48,6 +48,8 @@ export class NotificacoesPanelComponent implements OnInit {
 
   verIntervencao(n: NotificacaoResponse): void {
     this.marcarLida(n);
+    // avisos sem intervenção (ex.: link de nova senha) só ficam marcados como lidos
+    if (!n.idIntervencao) return;
     this.dialogRef.close();
     this.router.navigate(['/intervencoes']);
   }

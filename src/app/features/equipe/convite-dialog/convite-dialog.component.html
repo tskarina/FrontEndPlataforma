@@ -25,7 +25,7 @@
       <mat-select formControlName="cargoEscolar">
         <mat-option *ngFor="let c of cargos" [value]="c.valor">{{ c.label }}</mat-option>
       </mat-select>
-      <mat-hint *ngIf="data.role !== 'DIRETOR'">A secretaria convida professores. Os outros cargos são convidados pela direção.</mat-hint>
+      <mat-hint *ngIf="data.role !== 'DIRETOR'">Direção e secretaria são convidadas pela direção.</mat-hint>
     </mat-form-field>
 
     <div class="erro" *ngIf="erro" role="alert">

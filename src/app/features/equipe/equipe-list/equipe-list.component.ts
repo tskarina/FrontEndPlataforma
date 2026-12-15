@@ -57,7 +57,7 @@ export class EquipeListComponent implements OnInit {
     }
   }
 
-  /** Secretaria (professores) e direção (todos) convidam; coordenação e orientação só veem. */
+  /** Secretaria (todos menos direção e secretaria) e direção (todos) convidam; coordenação e orientação só veem. */
   get podeConvidar(): boolean {
     return this.role === 'SECRETARIA' || this.role === 'DIRETOR';
   }
@@ -105,7 +105,7 @@ export class EquipeListComponent implements OnInit {
       next: lista => {
         this.convites = lista.filter(m => m.tipo === 'CONVITE');
         this.pessoas = lista.filter(m => m.tipo === 'USUARIO');
-        this.pedidosSenha = this.pessoas.filter(p => p.pediuNovaSenhaEm && p.podeGerenciar);
+        this.pedidosSenha = this.pessoas.filter(p => p.pediuNovaSenhaEm && p.podeGerarLinkSenha);
         this.carregando = false;
       },
       error: () => {

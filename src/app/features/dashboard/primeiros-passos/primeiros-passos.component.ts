@@ -107,7 +107,7 @@ export class PrimeirosPassosComponent implements OnInit {
     return [
       {
         titulo: 'Convidar a secretaria', icone: 'badge', feito: tem(['SECRETARIA']),
-        descricao: 'É a secretaria que cadastra os alunos e convida os professores.',
+        descricao: 'É a secretaria que cadastra os alunos e convida a equipe.',
         rota: '/equipe', queryParams: { convidar: 'SECRETARIA' }, acao: 'Convidar',
       },
       turmas,

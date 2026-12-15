@@ -26,7 +26,9 @@
         <span>{{ pedidosSenha.length === 1 ? 'Uma pessoa esqueceu a senha' : pedidosSenha.length + ' pessoas esqueceram a senha' }}</span>
       </div>
       <div class="pedido" *ngFor="let p of pedidosSenha">
-        <span class="pedido-nome">{{ p.nome }} <span class="pedido-cargo">· {{ labelCargo(p.cargoEscolar) }}</span></span>
+        <span class="pedido-nome">{{ p.nome }} <span class="pedido-cargo">· {{ labelCargo(p.cargoEscolar) }}</span>
+          <span class="pedido-nota" *ngIf="!p.podeGerenciar">Não há outra pessoa na direção para atender. A direção recebe um aviso de que você gerou o link.</span>
+        </span>
         <button mat-flat-button class="btn-pedido" (click)="gerarLinkSenha(p)">Gerar link de nova senha</button>
       </div>
     </div>
