@@ -83,6 +83,8 @@ export class ObservacaoListComponent implements OnInit {
     }
 
     const params = this.route.snapshot.queryParamMap;
+    // link do painel para registros de colegas: não esconder atrás de "só as minhas"
+    if (params.get('todas') === 'true') { this.filtroMinhas = false; }
     if (params.get('filtroAluno')) {
       this.filtroAlunoId = Number(params.get('filtroAluno'));
       this.filtroAlunoNome = params.get('nomeAluno');

@@ -58,6 +58,11 @@ export class DashboardComponent implements OnInit {
   alunosPrioritarios: { id: number; nome: string; turma: string; numObs: number; intervAbertas: number; intervAndamento: number }[] = [];
   intervStatus: { label: string; count: number; pct: number; cor: string }[] = [];
 
+  /** Indicador da coordenação e orientação (não é tarefa do dia). */
+  readonly DIAS_SEM_OBSERVACAO = 30;
+  readonly SEM_OBSERVACAO_VISIVEIS = 8;
+  semObservacao: { id: number; nome: string; turma: string }[] = [];
+
   constructor(
     private dashboardService: DashboardService,
     private authService: AuthService,
@@ -96,6 +101,30 @@ export class DashboardComponent implements OnInit {
     }
   }
 
+  /**
+   * Alunos ativos, com turma, sem observação nos últimos 30 dias. Conta a observação
+   * individual e a da turma inteira.
+   */
+  private calcularSemObservacao(
+    alunos: { id: number; nomeAluno: string; statusAluno: string; idTurma?: number | null }[],
+    observacoes: { idTurma: number; escopo: string; dataObservacao: string; sujeitos: { idAluno: number }[] }[],
+    turmas: { id: number; nomeTurma: string }[],
+  ): void {
+    const limite = new Date();
+    limite.setHours(0, 0, 0, 0);
+    limite.setDate(limite.getDate() - this.DIAS_SEM_OBSERVACAO);
+    const recentes = observacoes.filter(o => dataLocal(o.dataObservacao)! >= limite);
+    const nomeTurma = new Map(turmas.map(t => [t.id, t.nomeTurma]));
+
+    this.semObservacao = alunos
+      .filter(a => a.statusAluno === 'ATIVO' && !!a.idTurma)
+      .filter(a => !recentes.some(o => o.escopo === 'TURMA'
+        ? o.idTurma === a.idTurma
+        : o.sujeitos.some(s => s.idAluno === a.id)))
+      .map(a => ({ id: a.id, nome: a.nomeAluno, turma: nomeTurma.get(a.idTurma!) ?? '—' }))
+      .sort((a, b) => a.turma.localeCompare(b.turma) || a.nome.localeCompare(b.nome));
+  }
+
   private carregarDadosOrientador(idInstituicao: number): void {
     forkJoin({
       turmas:       this.turmaService.listar(idInstituicao),
@@ -104,6 +133,7 @@ export class DashboardComponent implements OnInit {
       intervencoes: this.intervencaoService.listar(idInstituicao),
     }).subscribe({
       next: ({ turmas, alunos, observacoes, intervencoes }) => {
+        this.calcularSemObservacao(alunos, observacoes, turmas);
         const turmaById = new Map(turmas.map(t => [t.id, t.nomeTurma]));
         const obsById   = new Map(observacoes.map(o => [o.id, o]));
 
@@ -168,6 +198,7 @@ export class DashboardComponent implements OnInit {
       intervencoes: this.intervencaoService.listar(idInstituicao),
     }).subscribe({
       next: ({ turmas, alunos, observacoes, intervencoes }) => {
+        this.calcularSemObservacao(alunos, observacoes, turmas);
         const obsParaTurma = new Map<number, number>(observacoes.map(o => [o.id, o.idTurma]));
 
         this.dadosCoordenador = {

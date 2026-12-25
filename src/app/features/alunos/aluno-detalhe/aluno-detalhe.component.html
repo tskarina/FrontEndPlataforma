@@ -173,7 +173,7 @@
         <mat-icon>edit_note</mat-icon> Nova observação
       </button>
       <button mat-stroked-button class="btn-acao" (click)="baixarHistoricoPdf()" [disabled]="baixandoPdf">
-        <mat-icon>picture_as_pdf</mat-icon> {{ baixandoPdf ? 'Gerando PDF…' : 'Histórico em PDF' }}
+        <mat-icon>picture_as_pdf</mat-icon> {{ baixandoPdf ? 'Gerando PDF…' : 'Minhas observações em PDF' }}
       </button>
     </div>
   </div>
@@ -182,6 +182,10 @@
   <div class="detalhe-acoes" *ngIf="!isProfessor && !isSecretaria">
     <mat-divider></mat-divider>
     <div class="acoes-row">
+      <button mat-stroked-button class="btn-acao" *ngIf="isOrientador && aluno.statusAluno === 'ATIVO'"
+        (click)="trocarTurma()" [disabled]="atualizando">
+        <mat-icon>swap_horiz</mat-icon> Trocar turma
+      </button>
       <button mat-stroked-button class="btn-acao" (click)="baixarHistoricoPdf()" [disabled]="baixandoPdf">
         <mat-icon>picture_as_pdf</mat-icon> {{ baixandoPdf ? 'Gerando PDF…' : 'Histórico em PDF' }}
       </button>

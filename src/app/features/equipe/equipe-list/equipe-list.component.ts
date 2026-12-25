@@ -62,9 +62,14 @@ export class EquipeListComponent implements OnInit {
     return this.role === 'SECRETARIA' || this.role === 'DIRETOR';
   }
 
-  /** Coordenação, orientação e direção escolhem as turmas de cada professor. */
-  get podeLiberarTurmas(): boolean {
+  /** Coordenação, orientação e direção veem as turmas de cada professor. */
+  get podeVerTurmas(): boolean {
     return ['COORDENADOR', 'ORIENTADOR', 'DIRETOR'].includes(this.role);
+  }
+
+  /** Só a direção aloca aulas e turmas. */
+  get podeLiberarTurmas(): boolean {
+    return this.role === 'DIRETOR';
   }
 
   ehProfessor(m: MembroEquipe): boolean {
@@ -81,7 +86,7 @@ export class EquipeListComponent implements OnInit {
   }
 
   private carregarTurmas(): void {
-    if (!this.podeLiberarTurmas) return;
+    if (!this.podeVerTurmas) return;
     forkJoin({
       turmas: this.turmaService.listar(this.idInstituicao),
       atribuicoes: this.equipeService.listarAtribuicoes(this.idInstituicao),

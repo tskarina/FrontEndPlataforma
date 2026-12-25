@@ -3,7 +3,8 @@ import { DashboardService, Pendencia } from '../services/dashboard.service';
 
 /** Ícone de cada tipo de pendência. */
 const ICONES: Record<string, string> = {
-  ALUNOS_SEM_OBSERVACAO: 'edit_note',
+  COMENTARIOS_DE_COLEGAS: 'forum',
+  OBSERVACOES_DE_COLEGAS: 'visibility',
   INTERVENCOES_PARADAS: 'hourglass_bottom',
   TURMAS_SEM_PROFESSOR: 'person_off',
   ALUNOS_SEM_TURMA: 'group_off',
@@ -11,9 +12,8 @@ const ICONES: Record<string, string> = {
   CONVITES_VENCENDO: 'schedule_send',
 };
 
-/** Ação de cada exemplo (ex.: registrar observação para aquele aluno). */
+/** Ação de cada exemplo, quando não é o padrão "Ver". */
 const ACOES: Record<string, string> = {
-  ALUNOS_SEM_OBSERVACAO: 'Registrar',
   ALUNOS_SEM_TURMA: 'Abrir',
 };
 

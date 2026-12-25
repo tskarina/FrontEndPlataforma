@@ -67,7 +67,7 @@
           <div class="info">
             <span class="nome">{{ p.nome }}</span>
             <span class="detalhe">{{ labelCargo(p.cargoEscolar) }} · {{ p.email }}</span>
-            <ng-container *ngIf="podeLiberarTurmas && ehProfessor(p) && p.situacao === 'ATIVO'">
+            <ng-container *ngIf="podeVerTurmas && ehProfessor(p) && p.situacao === 'ATIVO'">
               <span class="turmas-prof" *ngIf="turmasDoProfessor.get(p.id)?.length; else semTurma">
                 <mat-icon>class</mat-icon> {{ turmasDoProfessor.get(p.id)!.join(', ') }}
               </span>

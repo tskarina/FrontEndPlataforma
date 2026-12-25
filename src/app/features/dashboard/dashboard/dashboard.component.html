@@ -455,6 +455,28 @@
     </ng-container>
   </ng-container>
 
+  <!-- Indicador para coordenação e orientação: quem pode estar passando despercebido -->
+  <ng-container *ngIf="(isCoordenador || isOrientador) && !carregando && semObservacao.length">
+    <p class="dash-secao" style="margin-top: 32px">
+      {{ semObservacao.length }} {{ semObservacao.length === 1 ? 'aluno' : 'alunos' }} sem observação nos últimos {{ DIAS_SEM_OBSERVACAO }} dias
+    </p>
+    <mat-card class="card-turmas-dir">
+      <mat-card-content>
+        <div class="dir-turma-row" *ngFor="let a of semObservacao | slice:0:SEM_OBSERVACAO_VISIVEIS"
+          style="grid-template-columns: 2fr 1fr"
+          role="link" tabindex="0" matTooltip="Abrir ficha do aluno"
+          (click)="ir('/alunos', { aluno: a.id })" (keydown.enter)="ir('/alunos', { aluno: a.id })">
+          <span class="dir-turma-nome"><strong>{{ a.nome }}</strong></span>
+          <span class="dir-turma-num">{{ a.turma }}</span>
+        </div>
+        <p *ngIf="semObservacao.length > SEM_OBSERVACAO_VISIVEIS"
+          style="margin: 0; padding: 12px; font-size: 13px; color: var(--c-text-2)">
+          e mais {{ semObservacao.length - SEM_OBSERVACAO_VISIVEIS }}
+        </p>
+      </mat-card-content>
+    </mat-card>
+  </ng-container>
+
   <!-- ── Demais perfis (pedagógico) ─────────────────── -->
   <ng-container *ngIf="!isSecretaria && !isDiretor && !isCoordenador && !isOrientador">
 
@@ -469,8 +491,8 @@
       <div>
         <p class="aviso-titulo">Suas turmas ainda não foram liberadas</p>
         <p class="aviso-texto">
-          Assim que a coordenação indicar em quais turmas você dá aula, seus alunos aparecem aqui
-          e você já pode registrar observações. Se demorar, fale com a coordenação da escola.
+          Assim que a direção indicar em quais turmas você dá aula, seus alunos aparecem aqui
+          e você já pode registrar observações. Se demorar, fale com a direção da escola.
         </p>
       </div>
     </div>

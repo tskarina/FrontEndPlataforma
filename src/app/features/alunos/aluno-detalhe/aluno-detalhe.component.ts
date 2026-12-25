@@ -107,6 +107,10 @@ export class AlunoDetalheComponent implements OnInit {
     });
   }
 
+  get isOrientador(): boolean {
+    return this.authService.getUsuarioLogado()?.role === 'ORIENTADOR';
+  }
+
   get isProfessor(): boolean {
     return this.authService.getUsuarioLogado()?.role === 'PROFESSOR';
   }

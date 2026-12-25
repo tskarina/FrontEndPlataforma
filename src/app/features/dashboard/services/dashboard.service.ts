@@ -30,7 +30,7 @@ export interface ExemploPendencia {
 }
 
 export interface Pendencia {
-  tipo: 'ALUNOS_SEM_OBSERVACAO' | 'INTERVENCOES_PARADAS' | 'TURMAS_SEM_PROFESSOR'
+  tipo: 'INTERVENCOES_PARADAS' | 'COMENTARIOS_DE_COLEGAS' | 'OBSERVACOES_DE_COLEGAS' | 'TURMAS_SEM_PROFESSOR'
       | 'ALUNOS_SEM_TURMA' | 'PEDIDOS_SENHA' | 'CONVITES_VENCENDO' | string;
   titulo: string;
   descricao: string;

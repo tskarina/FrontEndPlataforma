@@ -119,6 +119,10 @@ export class TurmaListComponent implements OnInit {
     return this.authService.getUsuarioLogado()?.role === 'PROFESSOR';
   }
 
+  get isOrientador(): boolean {
+    return this.authService.getUsuarioLogado()?.role === 'ORIENTADOR';
+  }
+
   get isCoordenador(): boolean {
     return this.authService.getUsuarioLogado()?.role === 'COORDENADOR';
   }
