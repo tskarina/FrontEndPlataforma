@@ -47,6 +47,7 @@ export interface AcompanhamentoComportamento {
   semClassificacao: number;
   dias: number;
   emAcompanhamento: boolean;
+  idObservacaoPrincipal?: number;
 }
 
 export interface DisciplinaAcompanhada {
@@ -62,6 +63,13 @@ export interface DisciplinaAcompanhada {
 export interface AcompanhamentoAprendizagem {
   seAplica: boolean;
   disciplinas: DisciplinaAcompanhada[];
+}
+
+export interface AlunoMapa {
+  idAluno: number;
+  nomeAluno: string;
+  situacao: Situacao;
+  acompanhamento: Acompanhamento;
 }
 
 export interface Acompanhamento {

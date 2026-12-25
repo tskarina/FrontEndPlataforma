@@ -81,6 +81,17 @@
   <div class="historico-bloco" *ngIf="acompanhamento">
     <p class="historico-titulo">Acompanhamento</p>
     <app-anel-acompanhamento [dados]="acompanhamento.comportamento" [aprendizagem]="acompanhamento.aprendizagem"></app-anel-acompanhamento>
+    <div class="acoes-row" *ngIf="pedeAcao">
+      <button mat-stroked-button class="btn-acao" *ngIf="acompanhamento.comportamento.idObservacaoPrincipal; else registrar"
+        (click)="abrirIntervencao()">
+        <mat-icon>handshake</mat-icon> Abrir intervenção
+      </button>
+      <ng-template #registrar>
+        <button mat-stroked-button class="btn-acao" (click)="novaObservacao()">
+          <mat-icon>add_comment</mat-icon> Registrar observação
+        </button>
+      </ng-template>
+    </div>
   </div>
 
   <!-- Histórico acadêmico -->

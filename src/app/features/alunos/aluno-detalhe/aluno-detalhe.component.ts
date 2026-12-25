@@ -114,6 +114,21 @@ export class AlunoDetalheComponent implements OnInit {
     });
   }
 
+  /** Laranja ou vermelho em algum anel e nenhuma intervenção aberta. */
+  get pedeAcao(): boolean {
+    const a = this.acompanhamento;
+    if (!a || a.comportamento.emAcompanhamento || this.aluno.statusAluno !== 'ATIVO') return false;
+    return [a.comportamento, ...a.aprendizagem.disciplinas]
+      .some(x => x.situacao === 'LARANJA' || x.situacao === 'VERMELHO');
+  }
+
+  abrirIntervencao(): void {
+    this.sheetRef.dismiss();
+    this.router.navigate(['/intervencoes'], {
+      queryParams: { observacao: this.acompanhamento!.comportamento.idObservacaoPrincipal, aluno: this.aluno.id }
+    });
+  }
+
   get isOrientador(): boolean {
     return this.authService.getUsuarioLogado()?.role === 'ORIENTADOR';
   }

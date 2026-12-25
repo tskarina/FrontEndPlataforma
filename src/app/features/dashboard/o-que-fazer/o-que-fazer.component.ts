@@ -5,6 +5,7 @@ import { DashboardService, Pendencia } from '../services/dashboard.service';
 const ICONES: Record<string, string> = {
   COMENTARIOS_DE_COLEGAS: 'forum',
   OBSERVACOES_DE_COLEGAS: 'visibility',
+  ALUNOS_EM_PRIORIDADE: 'priority_high',
   INTERVENCOES_PARADAS: 'hourglass_bottom',
   TURMAS_SEM_PROFESSOR: 'person_off',
   ALUNOS_SEM_TURMA: 'group_off',

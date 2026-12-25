@@ -39,6 +39,10 @@
               <span class="badge-interv-num">{{ t.intervAbertas }}</span>
             </span>
             <span class="badge-turno">{{ labelTurno(t.turno) }}</span>
+            <button mat-icon-button class="btn-relatorio" *ngIf="!isSecretaria"
+              (click)="abrirMapa(t, $event)" matTooltip="Acompanhamento da turma" aria-label="Abrir acompanhamento da turma">
+              <mat-icon>donut_large</mat-icon>
+            </button>
             <button mat-icon-button class="btn-relatorio" *ngIf="!isSecretaria && usaNotas(t)"
               (click)="abrirNotas(t, $event)" matTooltip="Notas da turma" aria-label="Abrir notas da turma">
               <mat-icon>grading</mat-icon>

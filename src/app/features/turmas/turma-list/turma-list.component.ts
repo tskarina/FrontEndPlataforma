@@ -25,6 +25,8 @@ interface TurmaCard extends TurmaResponse {
 
 import { TurmaNotasDialogComponent } from '../turma-notas-dialog/turma-notas-dialog.component';
 
+import { TurmaMapaDialogComponent } from '../turma-mapa-dialog/turma-mapa-dialog.component';
+
 @Component({
   selector: 'app-turma-list',
   standalone: false,
@@ -57,6 +59,15 @@ export class TurmaListComponent implements OnInit {
   /** Educação infantil não usa notas. */
   usaNotas(t: { serie: string }): boolean {
     return !['BERCARIO', 'MATERNAL_I', 'MATERNAL_II', 'JARDIM_I', 'JARDIM_II'].includes(t.serie);
+  }
+
+  abrirMapa(t: { id: number; nomeTurma: string }, evento: Event): void {
+    evento.stopPropagation();
+    this.dialog.open(TurmaMapaDialogComponent, {
+      data: { idTurma: t.id, nomeTurma: t.nomeTurma },
+      width: '480px',
+      maxWidth: '95vw',
+    });
   }
 
   abrirNotas(t: { id: number; nomeTurma: string }, evento: Event): void {

@@ -4,9 +4,15 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { TurmaResponse, CriarTurmaRequest } from '../models/turma.model';
 
+import { AlunoMapa } from '../models/aluno.model';
+
 @Injectable({ providedIn: 'root' })
 export class TurmaService {
   private readonly api = `${environment.apiUrl}/turmas`;
+
+  acompanhamento(idTurma: number): Observable<AlunoMapa[]> {
+    return this.http.get<AlunoMapa[]>(`${this.api}/${idTurma}/acompanhamento`);
+  }
 
   constructor(private http: HttpClient) {}
 

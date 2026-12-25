@@ -90,6 +90,10 @@ export class IntervencaoListComponent implements OnInit {
     const status = this.route.snapshot.queryParamMap.get('status');
     if (status) { this.filtroStatus = status; }
     this.carregar();
+    // Vindo da ficha do aluno: já abre a intervenção ligada à observação que pesou.
+    const idObservacao = Number(this.route.snapshot.queryParamMap.get('observacao'));
+    const idAluno = Number(this.route.snapshot.queryParamMap.get('aluno'));
+    if (idObservacao) { this.abrirDialog(idAluno || undefined, undefined, idObservacao); }
   }
 
   carregar(): void {
@@ -206,10 +210,10 @@ export class IntervencaoListComponent implements OnInit {
     this.aplicarFiltro();
   }
 
-  abrirDialog(idAluno?: number, idTurma?: number): void {
+  abrirDialog(idAluno?: number, idTurma?: number, idObservacao?: number): void {
     const ref = this.dialog.open(IntervencaoDialogComponent, {
       width: '560px',
-      data: { idInstituicao: this.idInstituicao, idUsuario: this.idUsuario, idAluno, idTurma }
+      data: { idInstituicao: this.idInstituicao, idUsuario: this.idUsuario, idAluno, idTurma, idObservacao }
     });
     ref.afterClosed().subscribe(criada => {
       if (criada) this.carregar();

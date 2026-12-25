@@ -17,7 +17,7 @@ const APARENCIA: Record<Situacao, { rotulo: string; icone: string }> = {
   standalone: true,
   imports: [CommonModule, MatIconModule],
   template: `
-    <div class="anel">
+    <div class="anel" [class.compacto]="compacto">
       <div class="circulo" role="img" [attr.aria-label]="descricao">
         <svg viewBox="0 0 88 88">
           <!-- anel de fora: aprendizagem, uma fatia por disciplina -->
@@ -28,7 +28,7 @@ const APARENCIA: Record<Situacao, { rotulo: string; icone: string }> = {
         </svg>
         <mat-icon [ngClass]="classe(dados.situacao)">{{ aparencia.icone }}</mat-icon>
       </div>
-      <div class="texto">
+      <div class="texto" *ngIf="!compacto">
         <span class="titulo">Comportamento (anel de dentro) · últimos {{ dados.dias }} dias</span>
         <strong>{{ aparencia.rotulo }}</strong>
         <span class="motivo">{{ motivo }}</span>
@@ -36,7 +36,7 @@ const APARENCIA: Record<Situacao, { rotulo: string; icone: string }> = {
       </div>
     </div>
 
-    <div class="disciplinas" *ngIf="aprendizagem?.seAplica && aprendizagem!.disciplinas.length">
+    <div class="disciplinas" *ngIf="!compacto && aprendizagem?.seAplica && aprendizagem!.disciplinas.length">
       <span class="titulo">Aprendizagem (anel de fora)</span>
       <div class="disciplina" *ngFor="let d of aprendizagem!.disciplinas">
         <mat-icon [ngClass]="classe(d.situacao)">{{ APARENCIA[d.situacao].icone }}</mat-icon>
@@ -47,6 +47,8 @@ const APARENCIA: Record<Situacao, { rotulo: string; icone: string }> = {
   `,
   styles: [`
     .anel { display: flex; gap: 16px; align-items: center; }
+    .compacto .circulo { width: 48px; height: 48px; }
+    .compacto .circulo mat-icon { font-size: 18px; width: 18px; height: 18px; line-height: 18px; }
     .nivel-sem_dados { --cor: var(--c-nivel-sem-dados); }
     .nivel-verde { --cor: var(--c-nivel-verde); }
     .nivel-amarelo { --cor: var(--c-nivel-amarelo); }
@@ -71,6 +73,8 @@ export class AnelAcompanhamentoComponent {
   @Input({ required: true }) dados!: AcompanhamentoComportamento;
 
   @Input() aprendizagem?: AcompanhamentoAprendizagem;
+  /** Só o desenho, para listas. */
+  @Input() compacto = false;
 
   readonly APARENCIA = APARENCIA;
 
