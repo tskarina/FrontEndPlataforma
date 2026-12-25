@@ -1,7 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { AcompanhamentoAprendizagem, AcompanhamentoComportamento, DisciplinaAcompanhada, Situacao } from '../../../core/models/aluno.model';
+import {
+  AcompanhamentoAprendizagem, AcompanhamentoComportamento, DisciplinaAcompanhada, Situacao,
+} from '../../../core/models/aluno.model';
 
 /** Cor sempre acompanhada de ícone e texto, para quem não distingue cores. */
 const APARENCIA: Record<Situacao, { rotulo: string; icone: string }> = {
@@ -12,118 +14,169 @@ const APARENCIA: Record<Situacao, { rotulo: string; icone: string }> = {
   VERMELHO: { rotulo: 'Prioridade', icone: 'priority_high' },
 };
 
+/** Da menos para a mais grave. */
+const ORDEM: Situacao[] = ['SEM_DADOS', 'VERDE', 'AMARELO', 'LARANJA', 'VERMELHO'];
+
+type Visao = 'barras' | 'circulo';
+const CHAVE_VISAO = 'acompanhamento.grafico';
+
+const formatar = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 1 });
+
 @Component({
   selector: 'app-anel-acompanhamento',
   standalone: true,
   imports: [CommonModule, MatIconModule],
   template: `
-    <div class="anel" [class.compacto]="compacto">
-      <div class="circulo" role="img" [attr.aria-label]="descricao">
-        <svg viewBox="0 0 88 88">
-          <!-- anel de fora: aprendizagem, uma fatia por disciplina -->
-          <circle *ngFor="let f of fatias" cx="44" cy="44" r="40" [ngClass]="classe(f.situacao)"
-            [attr.stroke-dasharray]="f.traco" [attr.stroke-dashoffset]="f.inicio" transform="rotate(-90 44 44)" />
-          <!-- anel de dentro: comportamento -->
-          <circle cx="44" cy="44" r="29" [ngClass]="classe(dados.situacao)" />
-        </svg>
-        <mat-icon [ngClass]="classe(dados.situacao)">{{ aparencia.icone }}</mat-icon>
-      </div>
-      <div class="texto" *ngIf="!compacto">
-        <span class="titulo">Comportamento (anel de dentro) · últimos {{ dados.dias }} dias</span>
-        <strong>{{ aparencia.rotulo }}</strong>
-        <span class="motivo">{{ motivo }}</span>
-        <span class="selo" *ngIf="dados.emAcompanhamento"><mat-icon>handshake</mat-icon> Em acompanhamento</span>
-      </div>
+    <!-- lista (mapa da turma): um círculo pequeno com o caso mais grave -->
+    <div *ngIf="compacto" class="circulo pequeno" [ngClass]="classe(pior)" role="img" [attr.aria-label]="rotulo(pior)">
+      <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" /></svg>
+      <mat-icon>{{ APARENCIA[pior].icone }}</mat-icon>
     </div>
 
-    <div class="disciplinas" *ngIf="!compacto && aprendizagem?.seAplica && aprendizagem!.disciplinas.length">
-      <span class="titulo">Aprendizagem (anel de fora)</span>
-      <div class="disciplina" *ngFor="let d of aprendizagem!.disciplinas">
-        <mat-icon [ngClass]="classe(d.situacao)">{{ APARENCIA[d.situacao].icone }}</mat-icon>
-        <span class="nome">{{ d.nome }}<span class="motivo">{{ nota(d) }}</span></span>
-        <strong>{{ APARENCIA[d.situacao].rotulo }}</strong>
+    <ng-container *ngIf="!compacto">
+      <div class="opcoes" role="group" aria-label="Tipo de gráfico">
+        <button type="button" [attr.aria-pressed]="visao === 'barras'" (click)="trocar('barras')">
+          <mat-icon>bar_chart</mat-icon> Barras
+        </button>
+        <button type="button" [attr.aria-pressed]="visao === 'circulo'" (click)="trocar('circulo')">
+          <mat-icon>donut_large</mat-icon> Círculo
+        </button>
       </div>
-    </div>
+
+      <div class="geral" *ngIf="visao === 'circulo'" [ngClass]="classe(pior)">
+        <div class="circulo" role="img" [attr.aria-label]="rotulo(pior)">
+          <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" /></svg>
+          <mat-icon>{{ APARENCIA[pior].icone }}</mat-icon>
+        </div>
+        <div class="coluna">
+          <strong>{{ rotulo(pior) }}</strong>
+          <span class="detalhe" *ngFor="let m of motivos">{{ m }}</span>
+          <span class="detalhe" *ngIf="!motivos.length">{{ pior === 'VERDE' ? 'Nada pedindo atenção' : 'Sem notas nem registros classificados' }}</span>
+        </div>
+      </div>
+
+      <ng-container *ngIf="visao === 'barras'">
+        <div class="cabecalho">
+          <strong>Comportamento</strong>
+          <span class="etiqueta" [ngClass]="classe(dados.situacao)">
+            <mat-icon>{{ APARENCIA[dados.situacao].icone }}</mat-icon> {{ rotulo(dados.situacao) }}
+          </span>
+        </div>
+        <span class="detalhe">{{ registros }}</span>
+
+        <div class="notas" *ngIf="disciplinas.length">
+          <strong>Notas</strong>
+          <div class="nota" *ngFor="let d of disciplinas" [ngClass]="classe(d.situacao)">
+            <div class="cabecalho">
+              <span>{{ d.nome }}</span>
+              <span class="valor"><mat-icon>{{ APARENCIA[d.situacao].icone }}</mat-icon> {{ nota(d) }}</span>
+            </div>
+            <div class="trilho" role="img" [attr.aria-label]="d.nome + ': ' + nota(d) + ', ' + rotulo(d.situacao)">
+              <div class="barra" [style.width.%]="(d.valor ?? 0) * 10"></div>
+              <div class="media"></div>
+            </div>
+          </div>
+          <span class="detalhe">O traço marca a média 7</span>
+        </div>
+      </ng-container>
+
+      <span class="selo" *ngIf="dados.emAcompanhamento"><mat-icon>handshake</mat-icon> Em acompanhamento</span>
+    </ng-container>
   `,
   styles: [`
-    .anel { display: flex; gap: 16px; align-items: center; }
-    .compacto .circulo { width: 48px; height: 48px; }
-    .compacto .circulo mat-icon { font-size: 18px; width: 18px; height: 18px; line-height: 18px; }
+    :host { display: block; }
     .nivel-sem_dados { --cor: var(--c-nivel-sem-dados); }
     .nivel-verde { --cor: var(--c-nivel-verde); }
     .nivel-amarelo { --cor: var(--c-nivel-amarelo); }
     .nivel-laranja { --cor: var(--c-nivel-laranja); }
     .nivel-vermelho { --cor: var(--c-nivel-vermelho); }
-    .circulo { position: relative; width: 88px; height: 88px; flex: none; }
+    mat-icon { font-size: 18px; width: 18px; height: 18px; line-height: 18px; flex: none; }
+    .opcoes { display: flex; gap: 8px; margin-bottom: 12px; }
+    .opcoes button { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; font: inherit; font-size: 12px;
+      color: var(--c-text-2); background: none; border: 1px solid var(--c-border); border-radius: 16px; cursor: pointer; }
+    .opcoes button[aria-pressed='true'] { color: var(--c-primary); background: var(--c-primary-lt); border-color: var(--c-primary); }
+    .geral { display: flex; align-items: center; gap: 16px; }
+    .coluna { display: flex; flex-direction: column; gap: 2px; }
+    .circulo { position: relative; width: 80px; height: 80px; flex: none; }
+    .circulo.pequeno { width: 44px; height: 44px; }
     svg { width: 100%; height: 100%; }
     circle { fill: none; stroke: var(--cor); stroke-width: 7; }
-    .circulo mat-icon { position: absolute; inset: 0; margin: auto; }
-    mat-icon[class*='nivel-'] { color: var(--cor); }
-    .disciplinas { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
-    .disciplina { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-    .disciplina mat-icon { font-size: 18px; width: 18px; height: 18px; line-height: 18px; flex: none; }
-    .disciplina .nome { flex: 1; display: flex; flex-direction: column; }
-    .texto { display: flex; flex-direction: column; gap: 2px; }
-    .titulo, .motivo { font-size: 12px; color: var(--c-text-2); }
-    .selo { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--c-primary); }
-    .selo mat-icon { font-size: 14px; width: 14px; height: 14px; }
+    .circulo mat-icon { position: absolute; inset: 0; margin: auto; color: var(--cor); }
+    .cabecalho { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .etiqueta, .valor, .selo { display: inline-flex; align-items: center; gap: 4px; }
+    .etiqueta mat-icon, .valor mat-icon { color: var(--cor); }
+    .etiqueta { border: 1px solid var(--cor); border-radius: 16px; padding: 2px 10px; font-size: 12px; }
+    .detalhe { font-size: 12px; color: var(--c-text-2); }
+    .notas { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .valor { font-size: 13px; }
+    .trilho { position: relative; height: 8px; margin-top: 4px; border-radius: 4px; background: var(--c-border); }
+    .barra { height: 100%; border-radius: 4px; background: var(--cor); }
+    .media { position: absolute; left: 70%; top: -3px; width: 2px; height: 14px; background: var(--c-text); }
+    .selo { margin-top: 10px; font-size: 12px; color: var(--c-primary); }
   `],
 })
 export class AnelAcompanhamentoComponent {
   @Input({ required: true }) dados!: AcompanhamentoComportamento;
-
   @Input() aprendizagem?: AcompanhamentoAprendizagem;
-  /** Só o desenho, para listas. */
+  /** Só o círculo pequeno, para listas. */
   @Input() compacto = false;
 
   readonly APARENCIA = APARENCIA;
+  /** A escolha vale para os próximos alunos também. */
+  visao: Visao = localStorage.getItem(CHAVE_VISAO) === 'circulo' ? 'circulo' : 'barras';
 
-  /** Fatias iguais do anel de fora, com um respiro entre elas. */
-  get fatias(): { situacao: Situacao; traco: string; inicio: number }[] {
-    const lista = this.aprendizagem?.seAplica ? this.aprendizagem.disciplinas : [];
-    const volta = 2 * Math.PI * 40;
-    const parte = volta / (lista.length || 1);
-    const respiro = lista.length > 1 ? 3 : 0;
-    return lista.map((d, i) => ({
-      situacao: d.situacao,
-      traco: `${parte - respiro} ${volta - parte + respiro}`,
-      inicio: -i * parte,
-    }));
+  trocar(visao: Visao): void {
+    this.visao = visao;
+    localStorage.setItem(CHAVE_VISAO, visao);
   }
 
-  get descricao(): string {
-    const notas = this.aprendizagem?.disciplinas.map(d => `${d.nome}: ${APARENCIA[d.situacao].rotulo}`) ?? [];
-    return [`Comportamento: ${this.aparencia.rotulo}`, ...notas].join('. ');
+  get disciplinas(): DisciplinaAcompanhada[] {
+    return this.aprendizagem?.seAplica ? this.aprendizagem.disciplinas : [];
+  }
+
+  get pior(): Situacao {
+    return [this.dados, ...this.disciplinas]
+      .map(x => x.situacao)
+      .reduce((a, b) => ORDEM.indexOf(b) > ORDEM.indexOf(a) ? b : a);
+  }
+
+  /** O que explica a cor: só o que pede atenção. */
+  get motivos(): string[] {
+    const pede = (s: Situacao) => ORDEM.indexOf(s) >= ORDEM.indexOf('AMARELO');
+    const comportamento = pede(this.dados.situacao) ? [`Comportamento: ${this.contagem}`] : [];
+    return [...comportamento, ...this.disciplinas.filter(d => pede(d.situacao)).map(d => `${d.nome}: ${this.nota(d)}`)];
+  }
+
+  get registros(): string {
+    return this.contagem
+      ? `${this.contagem} nos últimos ${this.dados.dias} dias`
+      : `Nenhum registro nos últimos ${this.dados.dias} dias`;
+  }
+
+  private get contagem(): string {
+    const d = this.dados;
+    const contar = (n: number, um: string, varios: string) => n ? `${n} ${n === 1 ? um : varios}` : '';
+    return [
+      contar(d.urgentes, 'urgente', 'urgentes'),
+      contar(d.preocupantes, 'preocupante', 'preocupantes'),
+      contar(d.atencao, 'de atenção', 'de atenção'),
+      contar(d.positivas, 'positivo', 'positivos'),
+      contar(d.semClassificacao, 'sem classificação', 'sem classificação'),
+    ].filter(Boolean).join(', ');
+  }
+
+  rotulo(situacao: Situacao): string {
+    return APARENCIA[situacao].rotulo;
   }
 
   classe(situacao: Situacao): string {
     return 'nivel-' + situacao.toLowerCase();
   }
 
+  // a API omite campos nulos: comparar com == null cobre ausente e nulo
   nota(d: DisciplinaAcompanhada): string {
     if (d.valor == null) return 'sem nota';
-    const formatar = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 1 });
-    const queda = d.emQueda && d.anterior != null ? ` ↓ era ${formatar(d.anterior)}` : '';
-    return `${formatar(d.valor)} no ${d.bimestre}º bim.${queda}`;
-  }
-
-  get aparencia() {
-    return APARENCIA[this.dados.situacao];
-  }
-
-  get motivo(): string {
-    const d = this.dados;
-    const partes = [
-      this.contar(d.urgentes, 'urgente', 'urgentes'),
-      this.contar(d.preocupantes, 'preocupante', 'preocupantes'),
-      this.contar(d.atencao, 'de atenção', 'de atenção'),
-      this.contar(d.positivas, 'positivo', 'positivos'),
-      this.contar(d.semClassificacao, 'sem classificação', 'sem classificação'),
-    ].filter(Boolean);
-    return partes.length ? `Registros: ${partes.join(', ')}` : 'Nenhum registro de comportamento no período';
-  }
-
-  private contar(n: number, um: string, varios: string): string {
-    return n ? `${n} ${n === 1 ? um : varios}` : '';
+    const queda = d.emQueda && d.anterior != null ? `, caiu de ${formatar(d.anterior)}` : '';
+    return `${formatar(d.valor)}${queda}`;
   }
 }

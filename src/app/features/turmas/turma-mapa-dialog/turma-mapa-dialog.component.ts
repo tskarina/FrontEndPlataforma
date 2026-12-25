@@ -19,15 +19,15 @@ const ROTULOS: Record<string, string> = {
   template: `
     <h2 mat-dialog-title>Acompanhamento · {{ data.nomeTurma }}</h2>
     <mat-dialog-content>
-      <p class="legenda">Anel de fora: aprendizagem. Anel de dentro: comportamento. Quem mais precisa de ação vem primeiro.</p>
+      <p class="legenda">Quem mais precisa de ação vem primeiro. A cor é a do caso mais grave.</p>
       <mat-progress-bar mode="indeterminate" *ngIf="carregando"></mat-progress-bar>
       <p *ngIf="erro">Não foi possível carregar o acompanhamento.</p>
       <p *ngIf="!carregando && !erro && !alunos.length">Nenhum aluno ativo nesta turma.</p>
       <button type="button" class="linha" *ngFor="let a of alunos" (click)="abrir(a)">
-        <app-anel-acompanhamento [compacto]="true" [dados]="a.acompanhamento.comportamento"
+        <app-anel-acompanhamento #anel [compacto]="true" [dados]="a.acompanhamento.comportamento"
           [aprendizagem]="a.acompanhamento.aprendizagem"></app-anel-acompanhamento>
         <span class="nome">{{ a.nomeAluno }}
-          <small>{{ rotulo(a) }}<ng-container *ngIf="a.acompanhamento.comportamento.emAcompanhamento"> · em acompanhamento</ng-container></small>
+          <small>{{ rotulo(a) }}<ng-container *ngIf="anel.motivos.length"> — {{ anel.motivos.join(' · ') }}</ng-container><ng-container *ngIf="a.acompanhamento.comportamento.emAcompanhamento"> · em acompanhamento</ng-container></small>
         </span>
       </button>
     </mat-dialog-content>
