@@ -15,6 +15,22 @@ export interface HistoricoAluno {
   idAluno: number;
   totalObservacoes: number;
   totalIntervencoes: number;
+  observacoes: ObservacaoHistorico[];
+}
+
+export interface ObservacaoHistorico {
+  id: number;
+  categoria: 'COMPORTAMENTO' | 'APRENDIZAGEM' | 'SAUDE';
+  dataObservacao: string;
+  descricao: string;
+  intervencoes: IntervencaoHistorico[];
+}
+
+export interface IntervencaoHistorico {
+  id: number;
+  descricao: string;
+  status: 'ABERTA' | 'EM_ANDAMENTO' | 'CONCLUIDA';
+  dataIntervencao: string;
 }
 
 export interface MatriculaAlunoResponse {

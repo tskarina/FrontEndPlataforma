@@ -63,11 +63,11 @@
 
   <!-- Lista -->
   <div *ngIf="!carregando" class="grid-alunos">
-    <mat-card class="card-aluno card-clicavel" *ngFor="let aluno of filtrados" (click)="verDetalhe(aluno, $event)">
+    <mat-card class="card-aluno card-clicavel" *ngFor="let aluno of filtrados">
       <mat-card-content>
         <div class="aluno-avatar">{{ aluno.nomeAluno.charAt(0).toUpperCase() }}</div>
         <div class="aluno-info">
-          <span class="aluno-nome">{{ aluno.nomeAluno }}</span>
+          <a class="aluno-nome" [routerLink]="['/alunos', aluno.id]">{{ aluno.nomeAluno }}</a>
           <span class="aluno-matricula">Matrícula: {{ aluno.matriculaAluno }}</span>
           <span class="aluno-idade" *ngIf="aluno.dataNascimentoAluno">{{ calcularIdade(aluno.dataNascimentoAluno) }}</span>
         </div>

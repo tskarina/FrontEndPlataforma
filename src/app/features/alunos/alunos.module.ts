@@ -12,7 +12,6 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatSelectModule } from '@angular/material/select';
-import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -21,12 +20,12 @@ import { AnelAcompanhamentoComponent } from '../../shared/components/anel-acompa
 import { AlunosRoutingModule } from './alunos-routing.module';
 import { AlunoListComponent } from './aluno-list/aluno-list.component';
 import { AlunoDialogComponent } from './aluno-dialog/aluno-dialog.component';
-import { AlunoDetalheComponent } from './aluno-detalhe/aluno-detalhe.component';
+import { AlunoPerfilComponent } from './aluno-perfil/aluno-perfil.component';
 import { AlunoTrocarTurmaDialogComponent } from './aluno-trocar-turma-dialog/aluno-trocar-turma-dialog.component';
 import { AlunoImportarDialogComponent } from './aluno-importar-dialog/aluno-importar-dialog.component';
 
 @NgModule({
-  declarations: [AlunoListComponent, AlunoDialogComponent, AlunoDetalheComponent, AlunoTrocarTurmaDialogComponent, AlunoImportarDialogComponent],
+  declarations: [AlunoListComponent, AlunoDialogComponent, AlunoPerfilComponent, AlunoTrocarTurmaDialogComponent, AlunoImportarDialogComponent],
   imports: [
     CommonModule,
     RouterModule,
@@ -43,7 +42,6 @@ import { AlunoImportarDialogComponent } from './aluno-importar-dialog/aluno-impo
     MatChipsModule,
     MatSnackBarModule,
     MatSelectModule,
-    MatBottomSheetModule,
     MatDividerModule,
     MatTooltipModule,
     MatProgressBarModule,

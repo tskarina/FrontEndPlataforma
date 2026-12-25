@@ -2,7 +2,6 @@ import { hojeIso } from '../../../shared/utils/datas';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
-import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AlunoService } from '../../../core/services/aluno.service';
 import { TurmaService } from '../../../core/services/turma.service';
@@ -10,7 +9,6 @@ import { AuthService } from '../../../core/services/auth.service';
 import { AlunoResponse } from '../../../core/models/aluno.model';
 import { TurmaResponse } from '../../../core/models/turma.model';
 import { AlunoDialogComponent } from '../aluno-dialog/aluno-dialog.component';
-import { AlunoDetalheComponent } from '../aluno-detalhe/aluno-detalhe.component';
 import { AlunoImportarDialogComponent } from '../aluno-importar-dialog/aluno-importar-dialog.component';
 
 @Component({
@@ -27,9 +25,6 @@ export class AlunoListComponent implements OnInit {
   busca = '';
   filtroStatus: 'TODOS' | 'ATIVO' | 'TRANSFERIDO' | 'INATIVO' | 'SEMTURMA' = 'TODOS';
   filtroTurma: number | null = null;
-  /** Vindo do painel: abre a ficha deste aluno assim que a lista carregar. */
-  private abrirAlunoId: number | null = null;
-  private turmasCarregadas = false;
   ordenacao: 'NOME_ASC' | 'NOME_DESC' | 'DATA_DESC' | 'DATA_ASC' = 'NOME_ASC';
 
   private idInstituicao!: number;
@@ -42,7 +37,6 @@ export class AlunoListComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private dialog: MatDialog,
-    private bottomSheet: MatBottomSheet,
     private snack: MatSnackBar
   ) {}
 
@@ -53,15 +47,17 @@ export class AlunoListComponent implements OnInit {
       this.role = usuario.role;
     }
     this.turmaService.listar(this.idInstituicao).subscribe({
-      next: (t) => {
-        this.turmas = t;
-        this.turmasCarregadas = true;
-        this.abrirAlunoPendente();
-      }
+      next: (t) => { this.turmas = t; }
     });
 
-    // Filtros vindos dos cards do painel (ex.: /alunos?status=TRANSFERIDO, ?turma=3, ?aluno=7)
+    // Filtros vindos dos cards do painel (ex.: /alunos?status=TRANSFERIDO, ?turma=3) ou de quem volta do perfil
     const params = this.route.snapshot.queryParamMap;
+    // Links antigos (?aluno=7) seguem valendo
+    const alunoParam = Number(params.get('aluno'));
+    if (alunoParam) {
+      this.router.navigate(['/alunos', alunoParam], { replaceUrl: true });
+      return;
+    }
     const buscaParam = params.get('busca');
     if (buscaParam) this.busca = buscaParam;
     const statusParam = params.get('status');
@@ -70,8 +66,10 @@ export class AlunoListComponent implements OnInit {
     }
     const turmaParam = Number(params.get('turma'));
     if (turmaParam) this.filtroTurma = turmaParam;
-    const alunoParam = Number(params.get('aluno'));
-    if (alunoParam) this.abrirAlunoId = alunoParam;
+    const ordemParam = params.get('ordem');
+    if (ordemParam && ['NOME_ASC', 'NOME_DESC', 'DATA_DESC', 'DATA_ASC'].includes(ordemParam)) {
+      this.ordenacao = ordemParam as any;
+    }
     if (params.get('novo') === 'true') {
       this.router.navigate([], { queryParams: {}, replaceUrl: true });
       setTimeout(() => this.abrirDialog(), 300);
@@ -87,7 +85,6 @@ export class AlunoListComponent implements OnInit {
         this.alunos = data;
         this.aplicarFiltro();
         this.carregando = false;
-        this.abrirAlunoPendente();
       },
       error: () => {
         this.snack.open('Erro ao carregar alunos.', 'Fechar', { duration: 4000 });
@@ -122,22 +119,22 @@ export class AlunoListComponent implements OnInit {
 
   onBusca(valor: string): void {
     this.busca = valor;
-    this.aplicarFiltro();
+    this.filtrar();
   }
 
   onFiltroStatus(valor: string): void {
     this.filtroStatus = (valor as any) || 'TODOS';
-    this.aplicarFiltro();
+    this.filtrar();
   }
 
   onOrdenacao(valor: string): void {
     this.ordenacao = valor as any;
-    this.aplicarFiltro();
+    this.filtrar();
   }
 
   onFiltroTurma(idTurma: number | null): void {
     this.filtroTurma = idTurma;
-    this.aplicarFiltro();
+    this.filtrar();
   }
 
   abrirImportar(): void {
@@ -180,27 +177,18 @@ export class AlunoListComponent implements OnInit {
     });
   }
 
-  private abrirAlunoPendente(): void {
-    if (this.abrirAlunoId === null || this.carregando || !this.turmasCarregadas) return;
-    const aluno = this.alunos.find(a => a.id === this.abrirAlunoId);
-    this.abrirAlunoId = null;
-    if (aluno) this.verDetalhe(aluno);
-  }
-
-  verDetalhe(aluno: AlunoResponse, event?: Event): void {
-    const target = event?.target as HTMLElement | undefined;
-    if (target?.closest('button')) return;
-    const sheet = this.bottomSheet.open(AlunoDetalheComponent, {
-      data: {
-        aluno,
-        turmas: this.turmas,
-        isSecretaria: this.podeAdicionar(),
-        idInstituicao: this.idInstituicao,
+  /** Guarda os filtros no endereço, para o Voltar do perfil devolver a mesma lista. */
+  private filtrar(): void {
+    this.aplicarFiltro();
+    this.router.navigate([], {
+      relativeTo: this.route,
+      replaceUrl: true,
+      queryParams: {
+        busca: this.busca || null,
+        status: this.filtroStatus === 'TODOS' ? null : this.filtroStatus,
+        turma: this.filtroTurma,
+        ordem: this.ordenacao === 'NOME_ASC' ? null : this.ordenacao,
       },
-      panelClass: 'detalhe-panel',
-    });
-    sheet.afterDismissed().subscribe(result => {
-      if (result?.atualizado) this.carregar();
     });
   }
 

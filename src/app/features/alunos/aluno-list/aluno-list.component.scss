@@ -127,6 +127,7 @@
   box-shadow: 0 2px 8px var(--c-shadow) !important;
   transition: transform .2s, box-shadow .2s;
   animation: cardIn .35s ease both;
+  position: relative;
 
   &:hover {
     transform: translateY(-2px);
@@ -176,6 +177,12 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-decoration: none;
+
+  // O link cobre o cartão inteiro: clique, Ctrl+clique e teclado funcionam como em qualquer link.
+  &::after { content: ''; position: absolute; inset: 0; border-radius: 14px; }
+  &:focus-visible { outline: none; }
+  &:focus-visible::after { outline: 2px solid var(--c-primary); }
 }
 
 .aluno-matricula,
@@ -205,6 +212,7 @@
 }
 
 .btn-acoes {
+  z-index: 1;
   color: var(--c-text-2) !important;
   flex-shrink: 0;
 }

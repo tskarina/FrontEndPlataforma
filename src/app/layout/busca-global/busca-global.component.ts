@@ -45,7 +45,7 @@ export class BuscaGlobalComponent implements OnInit {
 
   selecionar(aluno: AlunoResponse): void {
     this.dialogRef.close();
-    this.router.navigate(['/alunos'], { queryParams: { busca: aluno.nomeAluno } });
+    this.router.navigate(['/alunos', aluno.id]);
   }
 
   fechar(): void {

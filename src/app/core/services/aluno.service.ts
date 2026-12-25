@@ -14,6 +14,10 @@ export class AlunoService {
     return this.http.get<AlunoResponse[]>(`${this.api}?idInstituicao=${idInstituicao}`);
   }
 
+  buscar(id: number): Observable<AlunoResponse> {
+    return this.http.get<AlunoResponse>(`${this.api}/${id}`);
+  }
+
   criar(dados: CriarAlunoRequest): Observable<AlunoResponse> {
     return this.http.post<AlunoResponse>(this.api, dados);
   }

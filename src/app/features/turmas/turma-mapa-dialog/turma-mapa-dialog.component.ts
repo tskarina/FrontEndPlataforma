@@ -1,6 +1,5 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { Router } from '@angular/router';
 import { AlunoMapa } from '../../../core/models/aluno.model';
 import { TurmaService } from '../../../core/services/turma.service';
 
@@ -23,13 +22,13 @@ const ROTULOS: Record<string, string> = {
       <mat-progress-bar mode="indeterminate" *ngIf="carregando"></mat-progress-bar>
       <p *ngIf="erro">Não foi possível carregar o acompanhamento.</p>
       <p *ngIf="!carregando && !erro && !alunos.length">Nenhum aluno ativo nesta turma.</p>
-      <button type="button" class="linha" *ngFor="let a of alunos" (click)="abrir(a)">
+      <a class="linha" *ngFor="let a of alunos" [routerLink]="['/alunos', a.idAluno]" (click)="fechar($event)">
         <app-anel-acompanhamento #anel [compacto]="true" [dados]="a.acompanhamento.comportamento"
           [aprendizagem]="a.acompanhamento.aprendizagem"></app-anel-acompanhamento>
         <span class="nome">{{ a.nomeAluno }}
           <small>{{ rotulo(a) }}<ng-container *ngIf="anel.motivos.length"> — {{ anel.motivos.join(' · ') }}</ng-container><ng-container *ngIf="a.acompanhamento.comportamento.emAcompanhamento"> · em acompanhamento</ng-container></small>
         </span>
-      </button>
+      </a>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close>Fechar</button>
@@ -37,8 +36,8 @@ const ROTULOS: Record<string, string> = {
   `,
   styles: [`
     .legenda { font-size: 12px; color: var(--c-text-2); margin-top: 0; }
-    .linha { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 0; text-align: left;
-      font: inherit; color: var(--c-text); background: none; border: 0; border-bottom: 1px solid var(--c-border); cursor: pointer; }
+    .linha { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 0; text-decoration: none;
+      color: var(--c-text); border-bottom: 1px solid var(--c-border); }
     .linha:hover { background: var(--c-primary-lt); }
     .nome { display: flex; flex-direction: column; }
     small { color: var(--c-text-2); }
@@ -51,7 +50,6 @@ export class TurmaMapaDialogComponent implements OnInit {
 
   constructor(
     private turmaService: TurmaService,
-    private router: Router,
     private dialogRef: MatDialogRef<TurmaMapaDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: TurmaMapaDialogData,
   ) {}
@@ -67,8 +65,8 @@ export class TurmaMapaDialogComponent implements OnInit {
     return ROTULOS[a.situacao];
   }
 
-  abrir(a: AlunoMapa): void {
-    this.dialogRef.close();
-    this.router.navigate(['/alunos'], { queryParams: { aluno: a.idAluno } });
+  /** Ctrl+clique abre em outra aba e mantém o mapa aqui. */
+  fechar(evento: MouseEvent): void {
+    if (!evento.ctrlKey && !evento.metaKey && !evento.shiftKey) this.dialogRef.close();
   }
 }
