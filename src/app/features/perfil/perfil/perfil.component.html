@@ -142,6 +142,20 @@
         </ng-container>
       </section>
 
+      <!-- ── Aparência ───────────────────────────────────────── -->
+      <section class="card">
+        <h2 class="card-titulo"><mat-icon>palette</mat-icon>Cores da plataforma</h2>
+        <div class="paletas" role="group" aria-label="Cores da plataforma">
+          <button type="button" class="paleta" *ngFor="let p of PALETAS" (click)="escolherPaleta(p.chave)"
+                  [attr.aria-pressed]="paleta === p.chave">
+            <span class="amostra" [style.background]="p.fundo"><span [style.background]="p.principal"></span></span>
+            {{ p.nome }}
+            <mat-icon *ngIf="paleta === p.chave" aria-hidden="true">check</mat-icon>
+          </button>
+        </div>
+        <p class="nota-paleta">Vale neste aparelho, no tema claro e no noturno.</p>
+      </section>
+
       <!-- ── Segurança ───────────────────────────────────────── -->
       <section class="card">
         <h2 class="card-titulo"><mat-icon>lock_outline</mat-icon>Segurança</h2>

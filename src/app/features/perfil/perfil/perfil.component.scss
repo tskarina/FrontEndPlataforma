@@ -77,6 +77,41 @@
   margin: 0 0 10px;
 }
 
+// ── Aparência ──────────────────────────────────────────────────────────────
+.paletas { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+
+.paleta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  color: var(--c-text);
+  background: none;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  cursor: pointer;
+
+  &[aria-pressed='true'] { border-color: var(--c-primary); background: var(--c-primary-lt); }
+  mat-icon { margin-left: auto; color: var(--c-primary); }
+}
+
+.amostra {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 1px solid var(--c-border);
+  border-radius: 50%;
+
+  span { width: 18px; height: 18px; border-radius: 50%; }
+}
+
+.nota-paleta { margin: 12px 0 0; font-size: 12px; color: var(--c-text-2); }
+
 // ── Identidade ─────────────────────────────────────────────────────────────
 .identidade {
   display: flex;

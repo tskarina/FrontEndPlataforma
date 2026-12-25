@@ -9,6 +9,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { FotoPerfilService } from '../../../core/services/foto-perfil.service';
 import { AvatarDialogComponent, AvatarDialogData } from '../avatar-dialog/avatar-dialog.component';
+import { PALETAS, Paleta, aplicarPaleta, paletaSalva } from '../../../shared/utils/paletas';
 import { labelCargo, labelSerie } from '../../../shared/utils/rotulos';
 
 function senhasIguais(control: AbstractControl): ValidationErrors | null {
@@ -29,6 +30,8 @@ const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julh
 export class PerfilComponent implements OnInit {
   readonly labelCargo = labelCargo;
   readonly labelSerie = labelSerie;
+  readonly PALETAS = PALETAS;
+  paleta = paletaSalva();
 
   perfil: Perfil | null = null;
   carregando = true;
@@ -142,6 +145,13 @@ export class PerfilComponent implements OnInit {
         this.snack.open(msg, 'Fechar', { duration: 4000 });
       }
     });
+  }
+
+  // ── Aparência ─────────────────────────────────────────────────
+
+  escolherPaleta(paleta: Paleta): void {
+    this.paleta = paleta;
+    aplicarPaleta(paleta);
   }
 
   // ── Segurança ─────────────────────────────────────────────────

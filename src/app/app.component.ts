@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { aplicarPaleta, paletaSalva } from './shared/utils/paletas';
 
 @Component({
   selector: 'app-root',
@@ -7,6 +8,7 @@ import { Component, OnInit } from '@angular/core';
 })
 export class AppComponent implements OnInit {
   ngOnInit(): void {
+    aplicarPaleta(paletaSalva());
     const saved = localStorage.getItem('theme');
     const prefereDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     if (saved === 'dark' || (!saved && prefereDark)) {

@@ -81,6 +81,102 @@ html.dark {
   --mat-sys-on-primary-container: #9FE1CB;
 }
 
+// ── Outras paletas (escolha em Meu perfil) ─────────────────────────────────
+// Mudam só a base e a cor principal. Níveis, erro e destaque âmbar ficam iguais: têm significado.
+html[data-paleta] {
+  --mat-sys-surface: var(--c-surface);
+  --mat-sys-surface-container: var(--c-surface);
+  --mat-sys-surface-container-high: var(--c-surface);
+  --mat-sys-on-surface: var(--c-text);
+  --mat-sys-on-surface-variant: var(--c-text-2);
+  --mat-sys-secondary-container: var(--c-primary-lt);
+  --mat-sys-on-secondary-container: var(--c-text);
+}
+
+html[data-paleta='azul'] {
+  --c-bg:         #F4F7FB;
+  --c-surface:    #FFFFFF;
+  --c-sidebar:    #FFFFFF;
+  --c-sidebar-dk: #F4F7FB;
+  --c-border:     #DCE3EC;
+  --c-text:       #1B2735;
+  --c-text-2:     #5A6778;
+  --c-primary:    #1F5FA8;
+  --c-primary-lt: #E3EEFA;
+  --mat-sys-on-primary: #FFFFFF;
+  --mat-sys-on-primary-container: #123E70;
+}
+
+html.dark[data-paleta='azul'] {
+  --c-bg:         #0E131A;
+  --c-surface:    #171E28;
+  --c-sidebar:    #131922;
+  --c-sidebar-dk: #0E131A;
+  --c-border:     #263140;
+  --c-text:       #E6ECF4;
+  --c-text-2:     #93A1B3;
+  --c-primary:    #7DB3F0;
+  --c-primary-lt: rgba(125, 179, 240, .14);
+  --mat-sys-on-primary: #0A2A4D;
+  --mat-sys-on-primary-container: #B9D6F8;
+}
+
+html[data-paleta='lilas'] {
+  --c-bg:         #F8F6FB;
+  --c-surface:    #FFFFFF;
+  --c-sidebar:    #FFFFFF;
+  --c-sidebar-dk: #F8F6FB;
+  --c-border:     #E5E0EE;
+  --c-text:       #28223A;
+  --c-text-2:     #676079;
+  --c-primary:    #6D4BB0;
+  --c-primary-lt: #EFE9FA;
+  --mat-sys-on-primary: #FFFFFF;
+  --mat-sys-on-primary-container: #452C7A;
+}
+
+html.dark[data-paleta='lilas'] {
+  --c-bg:         #131019;
+  --c-surface:    #1D1926;
+  --c-sidebar:    #181420;
+  --c-sidebar-dk: #131019;
+  --c-border:     #322B40;
+  --c-text:       #EDE9F5;
+  --c-text-2:     #A29AB3;
+  --c-primary:    #B79CF0;
+  --c-primary-lt: rgba(183, 156, 240, .14);
+  --mat-sys-on-primary: #2C1760;
+  --mat-sys-on-primary-container: #D9CBF9;
+}
+
+html[data-paleta='areia'] {
+  --c-bg:         #FAF7F2;
+  --c-surface:    #FFFFFF;
+  --c-sidebar:    #FFFFFF;
+  --c-sidebar-dk: #FAF7F2;
+  --c-border:     #E9E1D5;
+  --c-text:       #2E2620;
+  --c-text-2:     #6E6257;
+  --c-primary:    #7A5236;
+  --c-primary-lt: #F5EADF;
+  --mat-sys-on-primary: #FFFFFF;
+  --mat-sys-on-primary-container: #51331D;
+}
+
+html.dark[data-paleta='areia'] {
+  --c-bg:         #14110E;
+  --c-surface:    #201B17;
+  --c-sidebar:    #1A1613;
+  --c-sidebar-dk: #14110E;
+  --c-border:     #373029;
+  --c-text:       #F1EBE4;
+  --c-text-2:     #A99D91;
+  --c-primary:    #D9AE8A;
+  --c-primary-lt: rgba(217, 174, 138, .14);
+  --mat-sys-on-primary: #3D2411;
+  --mat-sys-on-primary-container: #EED3BC;
+}
+
 // ── Global Reset ───────────────────────────────────────────────────────────
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -149,7 +245,7 @@ mat-dialog-content {
 
 .btn-salvar {
   background: var(--c-primary) !important;
-  color: #fff !important;
+  color: var(--mat-sys-on-primary) !important;
   border-radius: 10px !important;
   font-weight: 600 !important;
 }
