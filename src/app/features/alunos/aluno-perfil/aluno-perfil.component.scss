@@ -340,6 +340,18 @@
   }
 }
 
+.tl-extra { margin: 4px 0 0; font-size: 12px; color: var(--c-text-2); }
+
+.tl-vencido {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 600;
+  color: var(--c-nivel-vermelho);
+
+  mat-icon { font-size: 14px; width: 14px; height: 14px; }
+}
+
 .tl-status-badge {
   font-size: 10px;
   font-weight: 600;

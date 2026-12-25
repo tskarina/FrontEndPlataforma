@@ -130,8 +130,11 @@
               <mat-icon>pending</mat-icon> Iniciar andamento
             </button>
             <button mat-menu-item *ngIf="item.status !== 'CONCLUIDA'"
-              (click)="atualizarStatus(item, 'CONCLUIDA')">
+              (click)="concluir(item)">
               <mat-icon>check_circle</mat-icon> Marcar como concluída
+            </button>
+            <button mat-menu-item *ngIf="item.status !== 'CONCLUIDA'" (click)="mudarPrazo(item)">
+              <mat-icon>event</mat-icon> {{ item.prazo ? 'Mudar prazo' : 'Definir prazo' }}
             </button>
             <button mat-menu-item class="item-excluir"
               *ngIf="item.idUsuario === idUsuario"
@@ -149,7 +152,12 @@
 
         <div class="int-footer" *ngIf="item.dataConclusao">
           <mat-icon class="footer-icon">event_available</mat-icon>
-          <span>Concluída em {{ formatarData(item.dataConclusao) }}</span>
+          <span>Concluída em {{ formatarData(item.dataConclusao) }}<ng-container *ngIf="item.resultado"> · {{ labelResultado(item.resultado) }}</ng-container></span>
+        </div>
+
+        <div class="int-footer" *ngIf="item.prazo && item.status !== 'CONCLUIDA'" [class.vencido]="vencida(item)">
+          <mat-icon>{{ vencida(item) ? 'event_busy' : 'event' }}</mat-icon>
+          <span>Prazo: {{ formatarData(item.prazo) }}{{ vencida(item) ? ' · vencido' : '' }}</span>
         </div>
 
         <!-- Comentários toggle -->

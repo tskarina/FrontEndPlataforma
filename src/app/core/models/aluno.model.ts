@@ -1,3 +1,5 @@
+import { ResultadoIntervencao } from './intervencao.model';
+
 export interface AlunoResponse {
   id: number;
   idInstituicao: number;
@@ -31,6 +33,10 @@ export interface IntervencaoHistorico {
   descricao: string;
   status: 'ABERTA' | 'EM_ANDAMENTO' | 'CONCLUIDA';
   dataIntervencao: string;
+  prazo?: string;
+  resultado?: ResultadoIntervencao;
+  /** Como o aluno estava quando ela foi aberta. Para o professor, só o comportamento. */
+  situacaoInicial?: Situacao;
 }
 
 export interface MatriculaAlunoResponse {
@@ -74,6 +80,8 @@ export interface DisciplinaAcompanhada {
   anterior: number | null;
   emQueda: boolean;
   situacao: Situacao;
+  /** Do 1º ao 4º bimestre, só os que têm nota. */
+  notas: { bimestre: number; valor: number }[];
 }
 
 export interface AcompanhamentoAprendizagem {

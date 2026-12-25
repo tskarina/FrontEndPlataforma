@@ -28,6 +28,10 @@ export class IntervencaoService {
     return this.http.patch<IntervencaoResponse>(`${this.api}/${id}/status`, dados);
   }
 
+  atualizarPrazo(id: number, prazo: string): Observable<IntervencaoResponse> {
+    return this.http.patch<IntervencaoResponse>(`${this.api}/${id}/prazo`, { prazo });
+  }
+
   excluir(id: number): Observable<void> {
     return this.http.delete<void>(`${this.api}/${id}`);
   }

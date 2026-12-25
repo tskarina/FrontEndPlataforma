@@ -17,6 +17,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 
 import { AnelAcompanhamentoComponent } from '../../shared/components/anel-acompanhamento/anel-acompanhamento.component';
+import { EvolucaoNotasComponent } from '../../shared/components/evolucao-notas/evolucao-notas.component';
 import { AlunosRoutingModule } from './alunos-routing.module';
 import { AlunoListComponent } from './aluno-list/aluno-list.component';
 import { AlunoDialogComponent } from './aluno-dialog/aluno-dialog.component';
@@ -46,6 +47,7 @@ import { AlunoImportarDialogComponent } from './aluno-importar-dialog/aluno-impo
     MatTooltipModule,
     MatProgressBarModule,
     AnelAcompanhamentoComponent,
+    EvolucaoNotasComponent,
   ]
 })
 export class AlunosModule {}

@@ -42,3 +42,9 @@ export function isoLocal(data: Date): string {
 export function hojeIso(): string {
   return isoLocal(new Date());
 }
+
+export function daquiADias(dias: number): string {
+  const data = new Date();
+  data.setDate(data.getDate() + dias);
+  return isoLocal(data);
+}

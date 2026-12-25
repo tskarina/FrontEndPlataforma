@@ -16,9 +16,10 @@ import { SharedModule } from '../../shared/shared.module';
 import { IntervencoesRoutingModule } from './intervencoes-routing.module';
 import { IntervencaoListComponent } from './intervencao-list/intervencao-list.component';
 import { IntervencaoDialogComponent } from './intervencao-dialog/intervencao-dialog.component';
+import { IntervencaoAcaoDialogComponent } from './intervencao-acao-dialog/intervencao-acao-dialog.component';
 
 @NgModule({
-  declarations: [IntervencaoListComponent, IntervencaoDialogComponent],
+  declarations: [IntervencaoListComponent, IntervencaoDialogComponent, IntervencaoAcaoDialogComponent],
   imports: [
     CommonModule,
     ReactiveFormsModule,

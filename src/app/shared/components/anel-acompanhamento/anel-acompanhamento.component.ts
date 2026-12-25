@@ -6,7 +6,7 @@ import {
 } from '../../../core/models/aluno.model';
 
 /** Cor sempre acompanhada de ícone e texto, para quem não distingue cores. */
-const APARENCIA: Record<Situacao, { rotulo: string; icone: string }> = {
+export const APARENCIA: Record<Situacao, { rotulo: string; icone: string }> = {
   SEM_DADOS: { rotulo: 'Sem dados', icone: 'remove' },
   VERDE: { rotulo: 'Em dia', icone: 'check' },
   AMARELO: { rotulo: 'Acompanhar', icone: 'visibility' },
@@ -15,7 +15,7 @@ const APARENCIA: Record<Situacao, { rotulo: string; icone: string }> = {
 };
 
 /** Da menos para a mais grave. */
-const ORDEM: Situacao[] = ['SEM_DADOS', 'VERDE', 'AMARELO', 'LARANJA', 'VERMELHO'];
+export const ORDEM: Situacao[] = ['SEM_DADOS', 'VERDE', 'AMARELO', 'LARANJA', 'VERMELHO'];
 
 type Visao = 'barras' | 'circulo';
 const CHAVE_VISAO = 'acompanhamento.grafico';

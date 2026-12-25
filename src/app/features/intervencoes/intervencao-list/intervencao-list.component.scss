@@ -162,6 +162,8 @@
   font-size: 12px;
   color: var(--c-text-2);
 
+  mat-icon { font-size: 16px; width: 16px; height: 16px; }
+  &.vencido { color: var(--c-nivel-vermelho); font-weight: 600; }
   .footer-icon { font-size: 16px; width: 16px; height: 16px; color: #15803d; }
 }
 

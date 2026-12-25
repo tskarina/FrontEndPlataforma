@@ -1,4 +1,4 @@
-import { formatarDataBr, hojeIso } from '../../../shared/utils/datas';
+import { daquiADias, formatarDataBr, hojeIso } from '../../../shared/utils/datas';
 import { Component, Inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -45,6 +45,7 @@ export class IntervencaoDialogComponent implements OnInit {
       descricao: ['', [Validators.required, Validators.minLength(10)]],
       tipo: ['PLANEJADA', Validators.required],
       dataIntervencao: [hojeIso(), Validators.required],
+      prazo: [daquiADias(30)],
     });
   }
 
@@ -75,8 +76,18 @@ export class IntervencaoDialogComponent implements OnInit {
     return `${quem} · ${data} — ${texto}`;
   }
 
+  get planejada(): boolean {
+    return this.form.value.tipo === 'PLANEJADA';
+  }
+
+  /** O prazo é opcional, mas não pode vir antes da intervenção. */
+  get prazoAntesDaData(): boolean {
+    const { prazo, dataIntervencao } = this.form.value;
+    return this.planejada && !!prazo && !!dataIntervencao && prazo < dataIntervencao;
+  }
+
   salvar(): void {
-    if (this.form.invalid) return;
+    if (this.form.invalid || this.prazoAntesDaData) return;
     this.salvando = true;
     const v = this.form.value;
     this.intervencaoService.criar({
@@ -86,6 +97,7 @@ export class IntervencaoDialogComponent implements OnInit {
       descricao: v.descricao,
       tipo: v.tipo,
       dataIntervencao: v.dataIntervencao,
+      prazo: this.planejada && v.prazo ? v.prazo : undefined,
     }).subscribe({
       next: () => {
         this.snack.open('Intervenção registrada!', '', { duration: 3000 });

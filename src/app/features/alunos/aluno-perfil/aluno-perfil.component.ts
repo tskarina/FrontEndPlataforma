@@ -6,13 +6,15 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { EMPTY, Observable, Subject, forkJoin, of } from 'rxjs';
 import { catchError, map, startWith, switchMap, takeUntil } from 'rxjs/operators';
 import {
-  Acompanhamento, AlunoResponse, HistoricoAluno, IntervencaoHistorico, MatriculaAlunoResponse, ObservacaoHistorico,
+  Acompanhamento, AlunoResponse, HistoricoAluno, IntervencaoHistorico, MatriculaAlunoResponse, ObservacaoHistorico, Situacao,
 } from '../../../core/models/aluno.model';
+import { RESULTADOS, prazoVencido } from '../../../core/models/intervencao.model';
 import { TurmaResponse } from '../../../core/models/turma.model';
 import { AlunoService } from '../../../core/services/aluno.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { TurmaService } from '../../../core/services/turma.service';
-import { dataLocal, formatarDataBr, idadeEmAnos } from '../../../shared/utils/datas';
+import { APARENCIA, ORDEM } from '../../../shared/components/anel-acompanhamento/anel-acompanhamento.component';
+import { dataLocal, formatarDataBr, hojeIso, idadeEmAnos } from '../../../shared/utils/datas';
 import { salvarArquivo, slugArquivo } from '../../../shared/utils/download';
 import { labelSerie } from '../../../shared/utils/rotulos';
 import { AlunoDialogComponent } from '../aluno-dialog/aluno-dialog.component';
@@ -139,6 +141,37 @@ export class AlunoPerfilComponent implements OnInit, OnDestroy {
     if (!a || a.comportamento.emAcompanhamento || this.aluno?.statusAluno !== 'ATIVO') return false;
     return [a.comportamento, ...a.aprendizagem.disciplinas]
       .some(x => x.situacao === 'LARANJA' || x.situacao === 'VERMELHO');
+  }
+
+  get temNotas(): boolean {
+    return !!this.acompanhamento?.aprendizagem.disciplinas.some(d => d.notas.length);
+  }
+
+  /** O mesmo recorte de situacaoInicial: professor compara só o comportamento. */
+  private get situacaoAgora(): Situacao | null {
+    const a = this.acompanhamento;
+    if (!a) return null;
+    if (this.isProfessor) return a.comportamento.situacao;
+    return [a.comportamento, ...a.aprendizagem.disciplinas]
+      .map(x => x.situacao)
+      .reduce((x, y) => ORDEM.indexOf(y) > ORDEM.indexOf(x) ? y : x);
+  }
+
+  /** "Situação: Prioridade ao abrir → Acompanhar agora" */
+  antesEDepois(i: IntervencaoHistorico): string {
+    const agora = this.situacaoAgora;
+    if (!i.situacaoInicial || !agora) return '';
+    return `${this.isProfessor ? 'Comportamento' : 'Situação'}: ${APARENCIA[i.situacaoInicial].rotulo} ao abrir → ${APARENCIA[agora].rotulo} agora`;
+  }
+
+  /** Prazo enquanto está aberta; resultado depois de concluída. */
+  prazoOuResultado(i: IntervencaoHistorico): string {
+    if (i.status === 'CONCLUIDA') return i.resultado ? `Resultado: ${RESULTADOS[i.resultado].toLowerCase()}` : '';
+    return i.prazo ? `Prazo: ${formatarDataBr(i.prazo)}` : '';
+  }
+
+  vencida(i: IntervencaoHistorico): boolean {
+    return prazoVencido(i, hojeIso());
   }
 
   get nomeTurmaAtual(): string {

@@ -8,11 +8,12 @@ import { IntervencaoService } from '../../../core/services/intervencao.service';
 import { ObservacaoService } from '../../../core/services/observacao.service';
 import { ComentarioService } from '../../../core/services/comentario.service';
 import { AuthService } from '../../../core/services/auth.service';
-import { IntervencaoResponse, StatusIntervencao } from '../../../core/models/intervencao.model';
+import { IntervencaoResponse, RESULTADOS, ResultadoIntervencao, StatusIntervencao, prazoVencido } from '../../../core/models/intervencao.model';
 import { ObservacaoResponse } from '../../../core/models/observacao.model';
 import { TurmaService } from '../../../core/services/turma.service';
 import { ComentarioResponse } from '../../../core/models/comentario.model';
 import { IntervencaoDialogComponent } from '../intervencao-dialog/intervencao-dialog.component';
+import { IntervencaoAcaoData, IntervencaoAcaoDialogComponent } from '../intervencao-acao-dialog/intervencao-acao-dialog.component';
 import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
 
 interface IntervencaoCard extends IntervencaoResponse {
@@ -64,6 +65,7 @@ export class IntervencaoListComponent implements OnInit {
     { valor: '', label: 'Todas' },
     { valor: 'ABERTA', label: 'Abertas' },
     { valor: 'EM_ANDAMENTO', label: 'Em andamento' },
+    { valor: 'VENCIDA', label: 'Prazo vencido' },
     { valor: 'CONCLUIDA', label: 'Concluídas' },
   ];
 
@@ -118,7 +120,9 @@ export class IntervencaoListComponent implements OnInit {
   }
 
   aplicarFiltro(): void {
-    this.filtradas = this.filtroStatus
+    this.filtradas = this.filtroStatus === 'VENCIDA'
+      ? this.itens.filter(i => this.vencida(i))
+      : this.filtroStatus
       ? this.itens.filter(i => i.status === this.filtroStatus)
       : [...this.itens];
     this.agrupar();
@@ -220,11 +224,44 @@ export class IntervencaoListComponent implements OnInit {
     });
   }
 
-  atualizarStatus(item: IntervencaoCard, novoStatus: StatusIntervencao): void {
+  vencida(item: IntervencaoCard): boolean {
+    return prazoVencido(item, hojeIso());
+  }
+
+  labelResultado(resultado: ResultadoIntervencao): string {
+    return RESULTADOS[resultado].toLowerCase();
+  }
+
+  concluir(item: IntervencaoCard): void {
+    this.perguntar<ResultadoIntervencao>('concluir', item)
+      .subscribe(resultado => { if (resultado) this.atualizarStatus(item, 'CONCLUIDA', resultado); });
+  }
+
+  mudarPrazo(item: IntervencaoCard): void {
+    this.perguntar<string>('prazo', item).subscribe(prazo => {
+      if (!prazo) return;
+      this.intervencaoService.atualizarPrazo(item.id, prazo).subscribe({
+        next: () => {
+          this.snack.open('Prazo atualizado!', '', { duration: 3000 });
+          this.carregar();
+        },
+        error: () => this.snack.open('Erro ao atualizar o prazo.', 'Fechar', { duration: 4000 })
+      });
+    });
+  }
+
+  private perguntar<T>(acao: IntervencaoAcaoData['acao'], item: IntervencaoCard) {
+    return this.dialog.open<IntervencaoAcaoDialogComponent, IntervencaoAcaoData, T>(IntervencaoAcaoDialogComponent, {
+      width: '360px',
+      data: { acao, prazo: item.prazo, dataIntervencao: item.dataIntervencao }
+    }).afterClosed();
+  }
+
+  atualizarStatus(item: IntervencaoCard, novoStatus: StatusIntervencao, resultado?: ResultadoIntervencao): void {
     const dataConclusao = novoStatus === 'CONCLUIDA'
       ? hojeIso()
       : undefined;
-    this.intervencaoService.atualizarStatus(item.id, { status: novoStatus, dataConclusao }).subscribe({
+    this.intervencaoService.atualizarStatus(item.id, { status: novoStatus, dataConclusao, resultado }).subscribe({
       next: () => {
         this.snack.open('Status atualizado!', '', { duration: 3000 });
         this.carregar();

@@ -85,6 +85,11 @@
         </ng-container>
       </section>
 
+      <section class="bloco" *ngIf="temNotas">
+        <h2>Notas por bimestre</h2>
+        <app-evolucao-notas [disciplinas]="acompanhamento!.aprendizagem.disciplinas"></app-evolucao-notas>
+      </section>
+
       <section class="bloco">
         <h2>Linha do tempo
           <small *ngIf="historico">{{ historico.totalObservacoes }} {{ historico.totalObservacoes === 1 ? 'observação' : 'observações' }}
@@ -121,6 +126,12 @@
                 <span class="tl-data">{{ formatarData(item.data) }}</span>
               </div>
               <p class="tl-desc">{{ item.tipo === 'obs' ? item.obs?.descricao : item.int?.descricao }}</p>
+              <ng-container *ngIf="item.int">
+                <p class="tl-extra" *ngIf="prazoOuResultado(item.int) as texto">
+                  {{ texto }} <span class="tl-vencido" *ngIf="vencida(item.int)"><mat-icon>event_busy</mat-icon> vencido</span>
+                </p>
+                <p class="tl-extra" *ngIf="antesEDepois(item.int) as texto">{{ texto }}</p>
+              </ng-container>
             </div>
           </div>
         </div>

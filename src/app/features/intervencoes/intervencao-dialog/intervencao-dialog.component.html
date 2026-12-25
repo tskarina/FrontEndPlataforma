@@ -31,11 +31,17 @@
     </mat-form-field>
   </div>
 
+  <mat-form-field appearance="outline" class="campo-full" *ngIf="planejada" subscriptSizing="dynamic">
+    <mat-label>Prazo para ver o resultado</mat-label>
+    <input matInput type="date" formControlName="prazo" [min]="form.value.dataIntervencao" />
+    <mat-hint>{{ prazoAntesDaData ? 'O prazo não pode ser antes da data da intervenção.' : 'Opcional. Passado o prazo, ela aparece no painel.' }}</mat-hint>
+  </mat-form-field>
+
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
   <button mat-button mat-dialog-close>Cancelar</button>
-  <button mat-flat-button color="primary" [disabled]="form.invalid || salvando" (click)="salvar()">
+  <button mat-flat-button color="primary" [disabled]="form.invalid || prazoAntesDaData || salvando" (click)="salvar()">
     {{ salvando ? 'Salvando…' : 'Registrar' }}
   </button>
 </mat-dialog-actions>
