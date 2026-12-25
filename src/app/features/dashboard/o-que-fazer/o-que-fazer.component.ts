@@ -6,6 +6,7 @@ const ICONES: Record<string, string> = {
   COMENTARIOS_DE_COLEGAS: 'forum',
   OBSERVACOES_DE_COLEGAS: 'visibility',
   ALUNOS_EM_PRIORIDADE: 'priority_high',
+  RETORNOS_FAMILIA: 'family_restroom',
   INTERVENCOES_VENCIDAS: 'event_busy',
   INTERVENCOES_PARADAS: 'hourglass_bottom',
   TURMAS_SEM_PROFESSOR: 'person_off',
@@ -37,6 +38,7 @@ export class OQueFazerComponent implements OnInit {
   erro = false;
   itens: Pendencia[] = [];
   abertos = new Set<string>();
+  completos = new Set<string>();
 
   constructor(private dashboardService: DashboardService) {}
 
@@ -76,6 +78,11 @@ export class OQueFazerComponent implements OnInit {
   alternar(p: Pendencia): void {
     if (this.abertos.has(p.tipo)) this.abertos.delete(p.tipo);
     else this.abertos.add(p.tipo);
+  }
+
+  /** Sem tela própria, a lista cresce aqui mesmo. */
+  exemplosVisiveis(p: Pendencia): number {
+    return this.completos.has(p.tipo) ? p.exemplos.length : this.EXEMPLOS_VISIVEIS;
   }
 
   /** Quantos casos ficam de fora da lista curta. */

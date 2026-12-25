@@ -32,6 +32,9 @@
           <mat-icon>notes</mat-icon> Ver observações
         </button>
       </ng-container>
+      <button mat-stroked-button class="btn-acao" *ngIf="!isSecretaria" (click)="registrarContato()">
+        <mat-icon>family_restroom</mat-icon> Contato com a família
+      </button>
       <button mat-stroked-button class="btn-acao" *ngIf="!isSecretaria" (click)="baixarHistoricoPdf()" [disabled]="baixandoPdf">
         <mat-icon>picture_as_pdf</mat-icon>
         {{ baixandoPdf ? 'Gerando PDF…' : isProfessor ? 'Minhas observações em PDF' : 'Histórico em PDF' }}
@@ -93,22 +96,24 @@
       <section class="bloco">
         <h2>Linha do tempo
           <small *ngIf="historico">{{ historico.totalObservacoes }} {{ historico.totalObservacoes === 1 ? 'observação' : 'observações' }}
-            · {{ historico.totalIntervencoes }} {{ historico.totalIntervencoes === 1 ? 'intervenção' : 'intervenções' }}</small>
+            · {{ historico.totalIntervencoes }} {{ historico.totalIntervencoes === 1 ? 'intervenção' : 'intervenções' }}<ng-container *ngIf="contatos?.length as n">
+            · {{ n }} {{ n === 1 ? 'contato' : 'contatos' }}</ng-container></small>
         </h2>
         <p class="vazio" *ngIf="!historico">Não foi possível carregar a linha do tempo.</p>
-        <p class="vazio" *ngIf="historico && !timeline.length">Nenhum registro para este aluno.</p>
+        <p class="vazio" *ngIf="!contatos">Não foi possível carregar os contatos com a família.</p>
+        <p class="vazio" *ngIf="historico && contatos && !timeline.length">Nenhum registro para este aluno.</p>
         <div class="tl-lista">
           <div class="tl-item" *ngFor="let item of timeline | slice:0:visiveis; let last = last">
             <div class="tl-indicador">
-              <div class="tl-dot" [class.tl-dot-obs]="item.tipo === 'obs'" [class.tl-dot-int]="item.tipo === 'int'">
-                <mat-icon>{{ item.tipo === 'obs' ? 'edit_note' : 'healing' }}</mat-icon>
+              <div class="tl-dot" [class.tl-dot-obs]="item.tipo === 'obs'" [class.tl-dot-int]="item.tipo === 'int'" [class.tl-dot-contato]="item.tipo === 'contato'">
+                <mat-icon>{{ item.tipo === 'obs' ? 'edit_note' : item.tipo === 'int' ? 'healing' : 'family_restroom' }}</mat-icon>
               </div>
               <div class="tl-linha" *ngIf="!last"></div>
             </div>
             <div class="tl-conteudo">
               <div class="tl-header">
-                <span class="tl-tipo-badge" [class.tl-obs]="item.tipo === 'obs'" [class.tl-int]="item.tipo === 'int'">
-                  {{ item.tipo === 'obs' ? 'Observação' : 'Intervenção' }}
+                <span class="tl-tipo-badge" [class.tl-obs]="item.tipo === 'obs'" [class.tl-int]="item.tipo === 'int'" [class.tl-contato]="item.tipo === 'contato'">
+                  {{ item.tipo === 'obs' ? 'Observação' : item.tipo === 'int' ? 'Intervenção' : 'Família' }}
                 </span>
                 <ng-container *ngIf="item.tipo === 'obs' && item.obs">
                   <span class="obs-badge obs-badge-{{item.obs.categoria | lowercase}}">
@@ -125,7 +130,23 @@
                 </ng-container>
                 <span class="tl-data">{{ formatarData(item.data) }}</span>
               </div>
-              <p class="tl-desc">{{ item.tipo === 'obs' ? item.obs?.descricao : item.int?.descricao }}</p>
+              <p class="tl-desc">{{ item.obs?.descricao ?? item.int?.descricao ?? item.contato?.combinado }}</p>
+              <ng-container *ngIf="item.contato as c">
+                <p class="tl-extra">{{ MEIOS[c.meio] }} com {{ c.comQuem }}{{ !isProfessor && c.nomeUsuario ? ' · por ' + c.nomeUsuario : '' }}</p>
+                <p class="tl-extra" *ngIf="intervencaoDoContato(c) as texto">Sobre a intervenção: {{ texto }}</p>
+                <p class="tl-extra" *ngIf="c.dataRetorno">
+                  Retorno: {{ formatarData(c.dataRetorno) }}
+                  <ng-container *ngIf="c.retornoFeitoEm">· feito em {{ formatarData(c.retornoFeitoEm) }}</ng-container>
+                  <span class="tl-vencido" *ngIf="retornoAtrasado(c)"><mat-icon>event_busy</mat-icon> atrasado</span>
+                </p>
+                <div class="tl-acoes" *ngIf="(c.dataRetorno && !c.retornoFeitoEm) || podeApagarContato(c)">
+                  <ng-container *ngIf="c.dataRetorno && !c.retornoFeitoEm">
+                    <button mat-button (click)="registrarContato(c)">Registrar retorno</button>
+                    <button mat-button (click)="concluirRetorno(c)">Marcar como feito</button>
+                  </ng-container>
+                  <button mat-button *ngIf="podeApagarContato(c)" (click)="apagarContato(c)">Apagar</button>
+                </div>
+              </ng-container>
               <ng-container *ngIf="item.int">
                 <p class="tl-extra" *ngIf="prazoOuResultado(item.int) as texto">
                   {{ texto }} <span class="tl-vencido" *ngIf="vencida(item.int)"><mat-icon>event_busy</mat-icon> vencido</span>

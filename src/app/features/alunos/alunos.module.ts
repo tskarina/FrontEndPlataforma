@@ -23,10 +23,11 @@ import { AlunoListComponent } from './aluno-list/aluno-list.component';
 import { AlunoDialogComponent } from './aluno-dialog/aluno-dialog.component';
 import { AlunoPerfilComponent } from './aluno-perfil/aluno-perfil.component';
 import { AlunoTrocarTurmaDialogComponent } from './aluno-trocar-turma-dialog/aluno-trocar-turma-dialog.component';
+import { ContatoDialogComponent } from './contato-dialog/contato-dialog.component';
 import { AlunoImportarDialogComponent } from './aluno-importar-dialog/aluno-importar-dialog.component';
 
 @NgModule({
-  declarations: [AlunoListComponent, AlunoDialogComponent, AlunoPerfilComponent, AlunoTrocarTurmaDialogComponent, AlunoImportarDialogComponent],
+  declarations: [AlunoListComponent, AlunoDialogComponent, AlunoPerfilComponent, AlunoTrocarTurmaDialogComponent, AlunoImportarDialogComponent, ContatoDialogComponent],
   imports: [
     CommonModule,
     RouterModule,

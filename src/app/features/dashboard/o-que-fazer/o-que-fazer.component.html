@@ -42,7 +42,7 @@
 
       <div class="item-corpo" [id]="'oqf-' + p.tipo" *ngIf="abertos.has(p.tipo)">
         <ul class="exemplos">
-          <li *ngFor="let e of p.exemplos | slice:0:EXEMPLOS_VISIVEIS" class="exemplo">
+          <li *ngFor="let e of p.exemplos | slice:0:exemplosVisiveis(p)" class="exemplo">
             <span class="exemplo-texto">
               <span class="exemplo-nome">{{ e.nome }}</span>
               <span class="exemplo-detalhe">{{ e.detalhe }}</span>
@@ -53,7 +53,10 @@
             </a>
           </li>
         </ul>
-        <a class="ver-todos" [routerLink]="p.rota" [queryParams]="p.parametros">
+        <button mat-button *ngIf="!p.rota && restantes(p) > 0 && !completos.has(p.tipo)" (click)="completos.add(p.tipo)">
+          Ver todos (mais {{ restantes(p) }})
+        </button>
+        <a class="ver-todos" *ngIf="p.rota" [routerLink]="p.rota" [queryParams]="p.parametros">
           {{ restantes(p) > 0 ? 'Ver todos (mais ' + restantes(p) + ')' : 'Abrir a tela' }}
           <mat-icon aria-hidden="true">arrow_forward</mat-icon>
         </a>

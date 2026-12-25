@@ -1,0 +1,51 @@
+<h2 mat-dialog-title>{{ data.retornoDe ? 'Registrar retorno' : 'Contato com a família' }}</h2>
+
+<mat-dialog-content [formGroup]="form">
+  <p class="dialog-sub">{{ data.aluno.nomeAluno }}</p>
+  <p class="anterior" *ngIf="data.retornoDe as r">Em {{ formatarData(r.data) }} ficou combinado: {{ r.combinado }}</p>
+
+  <div class="dupla">
+    <mat-form-field appearance="outline">
+      <mat-label>Data</mat-label>
+      <input matInput type="date" formControlName="data" [max]="hoje" />
+      <mat-hint *ngIf="dataNoFuturo">Não pode ser no futuro.</mat-hint>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Meio</mat-label>
+      <mat-select formControlName="meio">
+        <mat-option *ngFor="let m of meios" [value]="m[0]">{{ m[1] }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Com quem</mat-label>
+    <input matInput formControlName="comQuem" maxlength="120" placeholder="Nome e parentesco" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>O que ficou combinado</mat-label>
+    <textarea matInput formControlName="combinado" rows="3" maxlength="1000"></textarea>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" *ngIf="data.intervencoes.length">
+    <mat-label>Ligar a uma intervenção</mat-label>
+    <mat-select formControlName="idIntervencao">
+      <mat-option [value]="null">Nenhuma</mat-option>
+      <mat-option *ngFor="let i of data.intervencoes" [value]="i.id">{{ rotulo(i) }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ data.retornoDe ? 'Próximo retorno' : 'Data de retorno' }}</mat-label>
+    <input matInput type="date" formControlName="dataRetorno" [min]="form.value.data" />
+    <mat-hint>{{ retornoInvalido ? 'Precisa ser depois da data da conversa.' : 'Opcional. No dia, aparece no painel.' }}</mat-hint>
+  </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancelar</button>
+  <button mat-flat-button class="btn-salvar" (click)="salvar()" [disabled]="invalido || salvando">
+    {{ salvando ? 'Salvando…' : 'Registrar' }}
+  </button>
+</mat-dialog-actions>

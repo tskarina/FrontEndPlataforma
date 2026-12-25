@@ -36,7 +36,7 @@ export interface Pendencia {
   descricao: string;
   quantidade: number;
   prioridade: 'ALTA' | 'NORMAL';
-  rota: string;
+  rota?: string;
   parametros: Record<string, string>;
   exemplos: ExemploPendencia[];
 }

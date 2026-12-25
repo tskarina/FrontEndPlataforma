@@ -18,13 +18,17 @@ import { dataLocal, formatarDataBr, hojeIso, idadeEmAnos } from '../../../shared
 import { salvarArquivo, slugArquivo } from '../../../shared/utils/download';
 import { labelSerie } from '../../../shared/utils/rotulos';
 import { AlunoDialogComponent } from '../aluno-dialog/aluno-dialog.component';
+import { ContatoDialogComponent, ContatoDialogData } from '../contato-dialog/contato-dialog.component';
+import { ContatoFamilia, MEIOS } from '../../../core/models/contato.model';
+import { ContatoService } from '../../../core/services/contato.service';
 import { AlunoTrocarTurmaDialogComponent } from '../aluno-trocar-turma-dialog/aluno-trocar-turma-dialog.component';
 
 interface TimelineItem {
-  tipo: 'obs' | 'int';
+  tipo: 'obs' | 'int' | 'contato';
   data: string;
   obs?: ObservacaoHistorico;
   int?: IntervencaoHistorico;
+  contato?: ContatoFamilia;
 }
 
 const ITENS_POR_VEZ = 10;
@@ -43,6 +47,8 @@ export class AlunoPerfilComponent implements OnInit, OnDestroy {
   acompanhamento: Acompanhamento | null = null;
   historico: HistoricoAluno | null = null;
   historicoTurmas: MatriculaAlunoResponse[] = [];
+  /** null = não carregou. */
+  contatos: ContatoFamilia[] | null = null;
   timeline: TimelineItem[] = [];
   visiveis = ITENS_POR_VEZ;
 
@@ -52,6 +58,8 @@ export class AlunoPerfilComponent implements OnInit, OnDestroy {
   baixandoPdf = false;
 
   readonly role: string;
+  readonly MEIOS = MEIOS;
+  private readonly idUsuario: number;
   private readonly idInstituicao: number;
   private readonly veioDeOutraTela: boolean;
   private readonly recarregar$ = new Subject<void>();
@@ -60,6 +68,7 @@ export class AlunoPerfilComponent implements OnInit, OnDestroy {
   constructor(
     private alunoService: AlunoService,
     private turmaService: TurmaService,
+    private contatoService: ContatoService,
     private route: ActivatedRoute,
     private router: Router,
     private location: Location,
@@ -69,6 +78,7 @@ export class AlunoPerfilComponent implements OnInit, OnDestroy {
   ) {
     const usuario = authService.getUsuarioLogado();
     this.role = usuario?.role ?? '';
+    this.idUsuario = usuario?.idUsuario ?? 0;
     this.idInstituicao = usuario?.idInstituicao ?? 0;
     const navegacao = this.router.getCurrentNavigation();
     // Link antigo (?aluno=) chega por redirecionamento: não há tela anterior para onde voltar.
@@ -92,7 +102,8 @@ export class AlunoPerfilComponent implements OnInit, OnDestroy {
       this.acompanhamento = r.acompanhamento;
       this.historico = r.historico;
       this.historicoTurmas = r.matriculas;
-      this.timeline = this.montarTimeline(r.historico);
+      this.contatos = r.contatos;
+      this.timeline = this.montarTimeline(r.historico, r.contatos ?? []);
       this.erro = '';
       this.carregando = false;
     });
@@ -112,6 +123,8 @@ export class AlunoPerfilComponent implements OnInit, OnDestroy {
         : this.alunoService.acompanhamento(id).pipe(catchError(() => of(null))),
       historico: this.isSecretaria ? of(null)
         : this.alunoService.historico(id).pipe(catchError(() => of(null))),
+      contatos: this.isSecretaria ? of(null)
+        : this.contatoService.listar(id).pipe(catchError(() => of(null))),
       matriculas: this.isProfessor ? of([] as MatriculaAlunoResponse[])
         : this.alunoService.historicoTurmas(id).pipe(catchError(() => of([] as MatriculaAlunoResponse[]))),
     }).pipe(catchError(e => {
@@ -123,11 +136,12 @@ export class AlunoPerfilComponent implements OnInit, OnDestroy {
     }));
   }
 
-  private montarTimeline(historico: HistoricoAluno | null): TimelineItem[] {
+  private montarTimeline(historico: HistoricoAluno | null, contatos: ContatoFamilia[]): TimelineItem[] {
     const observacoes = historico?.observacoes ?? [];
     return [
       ...observacoes.map(o => ({ tipo: 'obs' as const, data: o.dataObservacao, obs: o })),
       ...observacoes.flatMap(o => o.intervencoes.map(i => ({ tipo: 'int' as const, data: i.dataIntervencao, int: i }))),
+      ...contatos.map(c => ({ tipo: 'contato' as const, data: c.data, contato: c })),
     ].sort((a, b) => dataLocal(b.data)!.getTime() - dataLocal(a.data)!.getTime());
   }
 
@@ -172,6 +186,51 @@ export class AlunoPerfilComponent implements OnInit, OnDestroy {
 
   vencida(i: IntervencaoHistorico): boolean {
     return prazoVencido(i, hojeIso());
+  }
+
+  retornoAtrasado(c: ContatoFamilia): boolean {
+    return !c.retornoFeitoEm && !!c.dataRetorno && c.dataRetorno < hojeIso();
+  }
+
+  /** Descrição da intervenção ligada ao contato, se a pessoa a vê. */
+  intervencaoDoContato(c: ContatoFamilia): string {
+    return this.intervencoes.find(i => i.id === c.idIntervencao)?.descricao ?? '';
+  }
+
+  podeApagarContato(c: ContatoFamilia): boolean {
+    return c.idUsuario === this.idUsuario;
+  }
+
+  registrarContato(retornoDe?: ContatoFamilia): void {
+    this.dialog.open<ContatoDialogComponent, ContatoDialogData, boolean>(ContatoDialogComponent, {
+      width: '480px',
+      data: { aluno: this.aluno!, intervencoes: this.intervencoes, retornoDe }
+    }).afterClosed().subscribe(ok => { if (ok) this.recarregar(); });
+  }
+
+  concluirRetorno(c: ContatoFamilia): void {
+    this.contatoService.concluirRetorno(c.idAluno, c.id).subscribe({
+      next: () => {
+        this.snack.open('Retorno concluído.', '', { duration: 3000 });
+        this.recarregar();
+      },
+      error: () => this.snack.open('Erro ao concluir o retorno.', 'Fechar', { duration: 4000 })
+    });
+  }
+
+  apagarContato(c: ContatoFamilia): void {
+    if (!confirm('Apagar este contato? Não dá para desfazer.')) return;
+    this.contatoService.excluir(c.idAluno, c.id).subscribe({
+      next: () => {
+        this.snack.open('Contato apagado.', '', { duration: 3000 });
+        this.recarregar();
+      },
+      error: () => this.snack.open('Erro ao apagar o contato.', 'Fechar', { duration: 4000 })
+    });
+  }
+
+  private get intervencoes(): IntervencaoHistorico[] {
+    return (this.historico?.observacoes ?? []).flatMap(o => o.intervencoes);
   }
 
   get nomeTurmaAtual(): string {

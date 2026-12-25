@@ -340,6 +340,17 @@
   }
 }
 
+.tl-dot.tl-dot-contato { background: color-mix(in srgb, #6366f1 15%, transparent); color: var(--c-text); }
+.tl-tipo-badge.tl-contato { background: color-mix(in srgb, #6366f1 18%, transparent); color: var(--c-text); }
+
+.tl-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 4px 0 0 -12px;
+
+  button { font-size: 13px; }
+}
+
 .tl-extra { margin: 4px 0 0; font-size: 12px; color: var(--c-text-2); }
 
 .tl-vencido {
