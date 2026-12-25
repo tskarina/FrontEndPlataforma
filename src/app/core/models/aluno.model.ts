@@ -89,6 +89,16 @@ export interface AcompanhamentoAprendizagem {
   disciplinas: DisciplinaAcompanhada[];
 }
 
+export interface AcompanhamentoFrequencia {
+  situacao: Situacao;
+  dias: number;
+  faltas: number;
+  justificadas: number;
+  percentual?: number;
+  /** Dias de chamada a partir dos quais há cor. */
+  minimoDias: number;
+}
+
 export interface AlunoMapa {
   idAluno: number;
   nomeAluno: string;
@@ -98,6 +108,7 @@ export interface AlunoMapa {
 
 export interface Acompanhamento {
   aprendizagem: AcompanhamentoAprendizagem;
+  frequencia: AcompanhamentoFrequencia;
   idAluno: number;
   comportamento: AcompanhamentoComportamento;
 }

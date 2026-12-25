@@ -25,6 +25,8 @@ interface TurmaCard extends TurmaResponse {
 
 import { TurmaNotasDialogComponent } from '../turma-notas-dialog/turma-notas-dialog.component';
 
+import { TurmaChamadaDialogComponent } from '../turma-chamada-dialog/turma-chamada-dialog.component';
+
 import { TurmaMapaDialogComponent } from '../turma-mapa-dialog/turma-mapa-dialog.component';
 
 @Component({
@@ -65,6 +67,15 @@ export class TurmaListComponent implements OnInit {
     evento.stopPropagation();
     this.dialog.open(TurmaMapaDialogComponent, {
       data: { idTurma: t.id, nomeTurma: t.nomeTurma },
+      width: '480px',
+      maxWidth: '95vw',
+    });
+  }
+
+  abrirChamada(t: { id: number; nomeTurma: string }, evento: Event): void {
+    evento.stopPropagation();
+    this.dialog.open(TurmaChamadaDialogComponent, {
+      data: { idTurma: t.id, nomeTurma: t.nomeTurma, podeJustificar: !this.isProfessor },
       width: '480px',
       maxWidth: '95vw',
     });

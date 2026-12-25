@@ -44,7 +44,7 @@ export class ObservacaoDialogComponent implements OnInit {
   ];
 
   labelCategoria: Record<string, string> = {
-    COMPORTAMENTO: 'Comportamento',
+    COMPORTAMENTO: 'Atitudinal',
     APRENDIZAGEM: 'Aprendizagem',
     SAUDE: 'Saúde'
   };

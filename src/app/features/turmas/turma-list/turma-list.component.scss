@@ -108,6 +108,7 @@
 
 .turma-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
 }
@@ -131,7 +132,8 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  flex: 1;
+  // em cartão estreito os botões descem de linha, em vez de espremer o nome
+  flex: 1 1 130px;
   min-width: 0;
 }
 
@@ -154,6 +156,7 @@
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 .badge-interv {

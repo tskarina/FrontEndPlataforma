@@ -55,7 +55,7 @@ export class ObservacaoListComponent implements OnInit {
 
   categorias = [
     { valor: '', label: 'Todas' },
-    { valor: 'COMPORTAMENTO', label: 'Comportamento' },
+    { valor: 'COMPORTAMENTO', label: 'Atitudinal' },
     { valor: 'APRENDIZAGEM', label: 'Aprendizagem' },
     { valor: 'SAUDE', label: 'Saúde' },
   ];
@@ -335,7 +335,7 @@ export class ObservacaoListComponent implements OnInit {
 
   labelCategoria(cat: string): string {
     const m: Record<string, string> = {
-      COMPORTAMENTO: 'Comportamento',
+      COMPORTAMENTO: 'Atitudinal',
       APRENDIZAGEM: 'Aprendizagem',
       SAUDE: 'Saúde'
     };

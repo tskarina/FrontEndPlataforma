@@ -1,0 +1,44 @@
+<h2 mat-dialog-title>Chamada · {{ info.nomeTurma }}</h2>
+
+<mat-dialog-content>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="dia">
+    <mat-label>Dia</mat-label>
+    <input matInput type="date" [max]="hoje" [(ngModel)]="data" (change)="carregar()" [disabled]="salvando" />
+  </mat-form-field>
+
+  <mat-progress-bar mode="indeterminate" *ngIf="carregando"></mat-progress-bar>
+  <p class="aviso" *ngIf="data > hoje">Esse dia ainda não chegou.</p>
+
+  <ng-container *ngIf="chamada as c">
+    <p class="aviso" *ngIf="!c.alunos.length">Nenhum aluno ativo nesta turma.</p>
+    <p class="aviso" *ngIf="c.alunos.length && !c.lancada">
+      {{ c.podeEditar ? 'Chamada ainda não feita. Marque só quem faltou.' : 'A chamada desse dia ainda não foi feita.' }}
+    </p>
+    <p class="aviso" *ngIf="c.lancada" aria-live="polite">{{ resumo }}</p>
+
+    <ng-container *ngIf="c.podeEditar">
+      <label class="linha" *ngFor="let a of c.alunos" [class.faltou]="!a.presente">
+        <span>{{ a.nomeAluno }}<small *ngIf="a.justificada && !a.presente">justificada</small></span>
+        <span class="marca">Faltou
+          <input type="checkbox" [ngModel]="!a.presente" (ngModelChange)="a.presente = !$event"
+            [attr.aria-label]="a.nomeAluno + ' faltou'" />
+        </span>
+      </label>
+    </ng-container>
+
+    <ng-container *ngIf="!c.podeEditar && c.lancada">
+      <div class="linha" *ngFor="let a of faltas">
+        <span>{{ a.nomeAluno }}<small>{{ a.justificada ? 'justificada' + (a.motivo ? ': ' + a.motivo : '') : 'sem justificativa' }}</small></span>
+        <button mat-button *ngIf="info.podeJustificar" (click)="justificar(a)">{{ a.justificada ? 'Alterar' : 'Justificar' }}</button>
+      </div>
+    </ng-container>
+  </ng-container>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button class="apagar" *ngIf="chamada?.podeEditar && chamada?.lancada" (click)="apagar()" [disabled]="salvando">Apagar</button>
+  <button mat-button mat-dialog-close>{{ chamada?.podeEditar ? 'Cancelar' : 'Fechar' }}</button>
+  <button mat-flat-button *ngIf="chamada?.podeEditar && chamada?.alunos?.length" (click)="salvar()" [disabled]="salvando">
+    {{ salvando ? 'Salvando…' : 'Salvar chamada' }}
+  </button>
+</mat-dialog-actions>

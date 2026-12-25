@@ -24,7 +24,7 @@ const ROTULOS: Record<string, string> = {
       <p *ngIf="!carregando && !erro && !alunos.length">Nenhum aluno ativo nesta turma.</p>
       <a class="linha" *ngFor="let a of alunos" [routerLink]="['/alunos', a.idAluno]" (click)="fechar($event)">
         <app-anel-acompanhamento #anel [compacto]="true" [dados]="a.acompanhamento.comportamento"
-          [aprendizagem]="a.acompanhamento.aprendizagem"></app-anel-acompanhamento>
+          [aprendizagem]="a.acompanhamento.aprendizagem" [frequencia]="a.acompanhamento.frequencia"></app-anel-acompanhamento>
         <span class="nome">{{ a.nomeAluno }}
           <small>{{ rotulo(a) }}<ng-container *ngIf="anel.motivos.length"> — {{ anel.motivos.join(' · ') }}</ng-container><ng-container *ngIf="a.acompanhamento.comportamento.emAcompanhamento"> · em acompanhamento</ng-container></small>
         </span>

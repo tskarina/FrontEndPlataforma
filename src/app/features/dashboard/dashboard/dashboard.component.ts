@@ -209,7 +209,7 @@ export class DashboardComponent implements OnInit {
         };
 
         const cats = ['COMPORTAMENTO', 'APRENDIZAGEM', 'SAUDE'] as const;
-        const catLabels: Record<string, string> = { COMPORTAMENTO: 'Comportamento', APRENDIZAGEM: 'Aprendizagem', SAUDE: 'Saúde' };
+        const catLabels: Record<string, string> = { COMPORTAMENTO: 'Atitudinal', APRENDIZAGEM: 'Aprendizagem', SAUDE: 'Saúde' };
         const catCores:  Record<string, string> = { COMPORTAMENTO: '#f59e0b', APRENDIZAGEM: 'var(--c-primary)', SAUDE: '#22c55e' };
         const counts = cats.map(c => observacoes.filter(o => o.categoria === c).length);
         const maxCat = Math.max(...counts, 1);

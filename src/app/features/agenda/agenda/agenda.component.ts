@@ -175,7 +175,7 @@ export class AgendaComponent implements OnInit {
 
   labelCategoria(categoria: string): string {
     const map: Record<string, string> = {
-      COMPORTAMENTO: 'Comportamento',
+      COMPORTAMENTO: 'Atitudinal',
       APRENDIZAGEM:  'Aprendizagem',
       SAUDE:         'Saúde',
     };

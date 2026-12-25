@@ -1,0 +1,10 @@
+.dia { width: 100%; padding-top: 8px; }
+.aviso { margin: 12px 0 4px; font-size: 13px; color: var(--c-text-2); }
+.linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px;
+  border-bottom: 1px solid var(--c-border); color: var(--c-text); }
+label.linha { cursor: pointer; }
+.linha small { display: block; font-size: 12px; color: var(--c-text-2); }
+.marca { display: inline-flex; align-items: center; gap: 8px; flex: none; font-size: 13px; color: var(--c-text-2); }
+.faltou .marca { font-weight: 600; color: var(--c-text); }
+input[type='checkbox'] { width: 20px; height: 20px; margin: 0; accent-color: var(--c-primary); cursor: pointer; }
+.apagar { margin-right: auto; }

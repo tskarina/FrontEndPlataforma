@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import {
-  AcompanhamentoAprendizagem, AcompanhamentoComportamento, DisciplinaAcompanhada, Situacao,
+  AcompanhamentoAprendizagem, AcompanhamentoComportamento, AcompanhamentoFrequencia, DisciplinaAcompanhada, Situacao,
 } from '../../../core/models/aluno.model';
 
 /** Cor sempre acompanhada de ícone e texto, para quem não distingue cores. */
@@ -51,18 +51,33 @@ const formatar = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigit
         <div class="coluna">
           <strong>{{ rotulo(pior) }}</strong>
           <span class="detalhe" *ngFor="let m of motivos">{{ m }}</span>
-          <span class="detalhe" *ngIf="!motivos.length">{{ pior === 'VERDE' ? 'Nada pedindo atenção' : 'Sem notas nem registros classificados' }}</span>
+          <span class="detalhe" *ngIf="!motivos.length">{{ pior === 'VERDE' ? 'Nada pedindo atenção' : 'Sem chamada, notas ou registros suficientes' }}</span>
         </div>
       </div>
 
       <ng-container *ngIf="visao === 'barras'">
         <div class="cabecalho">
-          <strong>Comportamento</strong>
+          <strong>Atitudinal</strong>
           <span class="etiqueta" [ngClass]="classe(dados.situacao)">
             <mat-icon>{{ APARENCIA[dados.situacao].icone }}</mat-icon> {{ rotulo(dados.situacao) }}
           </span>
         </div>
         <span class="detalhe">{{ registros }}</span>
+
+        <div class="notas" *ngIf="frequencia as f" [ngClass]="classe(f.situacao)">
+          <div>
+            <div class="cabecalho">
+              <strong>Frequência</strong>
+              <span class="etiqueta"><mat-icon>{{ APARENCIA[f.situacao].icone }}</mat-icon> {{ rotulo(f.situacao) }}</span>
+            </div>
+            <div class="trilho" *ngIf="f.percentual != null" role="img" [attr.aria-label]="'Presença: ' + f.percentual + '%'">
+              <div class="barra" [style.width.%]="f.percentual"></div>
+              <div class="media minimo"></div>
+            </div>
+          </div>
+          <span class="detalhe">{{ presenca }}<ng-container *ngIf="f.dias && f.dias < f.minimoDias">. A cor aparece a partir de {{ f.minimoDias }} dias de chamada</ng-container></span>
+          <span class="detalhe" *ngIf="f.percentual != null">O traço marca 75% de presença</span>
+        </div>
 
         <div class="notas" *ngIf="disciplinas.length">
           <strong>Notas</strong>
@@ -112,12 +127,14 @@ const formatar = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigit
     .trilho { position: relative; height: 8px; margin-top: 4px; border-radius: 4px; background: var(--c-border); }
     .barra { height: 100%; border-radius: 4px; background: var(--cor); }
     .media { position: absolute; left: 70%; top: -3px; width: 2px; height: 14px; background: var(--c-text); }
+    .media.minimo { left: 75%; }
     .selo { margin-top: 10px; font-size: 12px; color: var(--c-primary); }
   `],
 })
 export class AnelAcompanhamentoComponent {
   @Input({ required: true }) dados!: AcompanhamentoComportamento;
   @Input() aprendizagem?: AcompanhamentoAprendizagem;
+  @Input() frequencia?: AcompanhamentoFrequencia;
   /** Só o círculo pequeno, para listas. */
   @Input() compacto = false;
 
@@ -135,7 +152,7 @@ export class AnelAcompanhamentoComponent {
   }
 
   get pior(): Situacao {
-    return [this.dados, ...this.disciplinas]
+    return [this.dados, ...(this.frequencia ? [this.frequencia] : []), ...this.disciplinas]
       .map(x => x.situacao)
       .reduce((a, b) => ORDEM.indexOf(b) > ORDEM.indexOf(a) ? b : a);
   }
@@ -143,8 +160,18 @@ export class AnelAcompanhamentoComponent {
   /** O que explica a cor: só o que pede atenção. */
   get motivos(): string[] {
     const pede = (s: Situacao) => ORDEM.indexOf(s) >= ORDEM.indexOf('AMARELO');
-    const comportamento = pede(this.dados.situacao) ? [`Comportamento: ${this.contagem}`] : [];
-    return [...comportamento, ...this.disciplinas.filter(d => pede(d.situacao)).map(d => `${d.nome}: ${this.nota(d)}`)];
+    const comportamento = pede(this.dados.situacao) ? [`Atitudinal: ${this.contagem}`] : [];
+    const frequencia = this.frequencia && pede(this.frequencia.situacao) ? [`Frequência: ${this.presenca}`] : [];
+    return [...comportamento, ...frequencia, ...this.disciplinas.filter(d => pede(d.situacao)).map(d => `${d.nome}: ${this.nota(d)}`)];
+  }
+
+  /** "82% de presença, 9 faltas em 50 dias (2 justificadas)" */
+  get presenca(): string {
+    const f = this.frequencia;
+    if (!f?.dias) return 'Nenhuma chamada lançada';
+    const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+    const justificadas = f.justificadas ? ` (${plural(f.justificadas, 'justificada', 'justificadas')})` : '';
+    return `${f.percentual}% de presença, ${plural(f.faltas, 'falta', 'faltas')} em ${plural(f.dias, 'dia', 'dias')}${justificadas}`;
   }
 
   get registros(): string {

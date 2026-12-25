@@ -20,6 +20,10 @@ import { labelSerie } from '../../../shared/utils/rotulos';
 import { AlunoDialogComponent } from '../aluno-dialog/aluno-dialog.component';
 import { ContatoDialogComponent, ContatoDialogData } from '../contato-dialog/contato-dialog.component';
 import { ContatoFamilia, MEIOS } from '../../../core/models/contato.model';
+import { Falta, FrequenciaAluno, FrequenciaService } from '../../../core/services/frequencia.service';
+import {
+  JustificarFaltaData, JustificarFaltaDialogComponent,
+} from '../../../shared/components/justificar-falta-dialog/justificar-falta-dialog.component';
 import { ContatoService } from '../../../core/services/contato.service';
 import { AlunoTrocarTurmaDialogComponent } from '../aluno-trocar-turma-dialog/aluno-trocar-turma-dialog.component';
 
@@ -32,6 +36,7 @@ interface TimelineItem {
 }
 
 const ITENS_POR_VEZ = 10;
+const FALTAS_VISIVEIS = 5;
 
 /** Página do aluno (/alunos/:id): acompanhamento, linha do tempo, dados e ações do cargo. */
 @Component({
@@ -52,6 +57,10 @@ export class AlunoPerfilComponent implements OnInit, OnDestroy {
   timeline: TimelineItem[] = [];
   visiveis = ITENS_POR_VEZ;
 
+  /** null = não carregou. */
+  frequencia: FrequenciaAluno | null = null;
+  faltasVisiveis = FALTAS_VISIVEIS;
+
   carregando = true;
   erro = '';
   atualizando = false;
@@ -69,6 +78,7 @@ export class AlunoPerfilComponent implements OnInit, OnDestroy {
     private alunoService: AlunoService,
     private turmaService: TurmaService,
     private contatoService: ContatoService,
+    private frequenciaService: FrequenciaService,
     private route: ActivatedRoute,
     private router: Router,
     private location: Location,
@@ -93,6 +103,7 @@ export class AlunoPerfilComponent implements OnInit, OnDestroy {
         this.carregando = true;
         this.aluno = null;
         this.visiveis = ITENS_POR_VEZ;
+        this.faltasVisiveis = FALTAS_VISIVEIS;
         return this.recarregar$.pipe(startWith(undefined), switchMap(() => this.buscar(id)));
       }),
       takeUntil(this.destruido$),
@@ -103,6 +114,7 @@ export class AlunoPerfilComponent implements OnInit, OnDestroy {
       this.historico = r.historico;
       this.historicoTurmas = r.matriculas;
       this.contatos = r.contatos;
+      this.frequencia = r.frequencia;
       this.timeline = this.montarTimeline(r.historico, r.contatos ?? []);
       this.erro = '';
       this.carregando = false;
@@ -123,7 +135,8 @@ export class AlunoPerfilComponent implements OnInit, OnDestroy {
         : this.alunoService.acompanhamento(id).pipe(catchError(() => of(null))),
       historico: this.isSecretaria ? of(null)
         : this.alunoService.historico(id).pipe(catchError(() => of(null))),
-      contatos: this.isSecretaria ? of(null)
+      frequencia: this.frequenciaService.doAluno(id).pipe(catchError(() => of(null))),
+      contatos: !this.veContatos ? of(null)
         : this.contatoService.listar(id).pipe(catchError(() => of(null))),
       matriculas: this.isProfessor ? of([] as MatriculaAlunoResponse[])
         : this.alunoService.historicoTurmas(id).pipe(catchError(() => of([] as MatriculaAlunoResponse[]))),
@@ -148,12 +161,14 @@ export class AlunoPerfilComponent implements OnInit, OnDestroy {
   get isOrientador(): boolean { return this.role === 'ORIENTADOR'; }
   get isProfessor(): boolean { return this.role === 'PROFESSOR'; }
   get isSecretaria(): boolean { return this.role === 'SECRETARIA'; }
+  /** Assunto da família: fica com orientação, direção e o professor que conversou. */
+  get veContatos(): boolean { return ['ORIENTADOR', 'DIRETOR', 'PROFESSOR'].includes(this.role); }
 
   /** Laranja ou vermelho em algum sinal e nenhuma intervenção aberta. */
   get pedeAcao(): boolean {
     const a = this.acompanhamento;
     if (!a || a.comportamento.emAcompanhamento || this.aluno?.statusAluno !== 'ATIVO') return false;
-    return [a.comportamento, ...a.aprendizagem.disciplinas]
+    return [a.comportamento, a.frequencia, ...a.aprendizagem.disciplinas]
       .some(x => x.situacao === 'LARANJA' || x.situacao === 'VERMELHO');
   }
 
@@ -166,7 +181,7 @@ export class AlunoPerfilComponent implements OnInit, OnDestroy {
     const a = this.acompanhamento;
     if (!a) return null;
     if (this.isProfessor) return a.comportamento.situacao;
-    return [a.comportamento, ...a.aprendizagem.disciplinas]
+    return [a.comportamento, a.frequencia, ...a.aprendizagem.disciplinas]
       .map(x => x.situacao)
       .reduce((x, y) => ORDEM.indexOf(y) > ORDEM.indexOf(x) ? y : x);
   }
@@ -175,7 +190,7 @@ export class AlunoPerfilComponent implements OnInit, OnDestroy {
   antesEDepois(i: IntervencaoHistorico): string {
     const agora = this.situacaoAgora;
     if (!i.situacaoInicial || !agora) return '';
-    return `${this.isProfessor ? 'Comportamento' : 'Situação'}: ${APARENCIA[i.situacaoInicial].rotulo} ao abrir → ${APARENCIA[agora].rotulo} agora`;
+    return `${this.isProfessor ? 'Atitudinal' : 'Situação'}: ${APARENCIA[i.situacaoInicial].rotulo} ao abrir → ${APARENCIA[agora].rotulo} agora`;
   }
 
   /** Prazo enquanto está aberta; resultado depois de concluída. */
@@ -186,6 +201,23 @@ export class AlunoPerfilComponent implements OnInit, OnDestroy {
 
   vencida(i: IntervencaoHistorico): boolean {
     return prazoVencido(i, hojeIso());
+  }
+
+  get resumoFrequencia(): string {
+    const f = this.frequencia!;
+    const justificadas = f.justificadas ? `, ${f.justificadas} ${f.justificadas === 1 ? 'justificada' : 'justificadas'}` : '';
+    return `${f.percentual}% de presença · ${f.faltas} ${f.faltas === 1 ? 'falta' : 'faltas'} em ${f.dias} ${f.dias === 1 ? 'dia' : 'dias'}${justificadas}`;
+  }
+
+  mostrarTodasAsFaltas(): void {
+    this.faltasVisiveis = this.frequencia!.ausencias.length;
+  }
+
+  justificar(falta: Falta): void {
+    this.dialog.open<JustificarFaltaDialogComponent, JustificarFaltaData, boolean>(JustificarFaltaDialogComponent, {
+      width: '400px',
+      data: { idAluno: this.aluno!.id, nomeAluno: this.aluno!.nomeAluno, falta }
+    }).afterClosed().subscribe(ok => { if (ok) this.recarregar(); });
   }
 
   retornoAtrasado(c: ContatoFamilia): boolean {

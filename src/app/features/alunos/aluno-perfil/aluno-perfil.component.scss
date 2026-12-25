@@ -80,6 +80,20 @@
   small { font-family: inherit; font-size: 12px; font-weight: 500; color: var(--c-text-2); }
 }
 
+.falta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  font-size: 14px;
+  color: var(--c-text);
+
+  & + & { border-top: 1px solid var(--c-border); }
+  small { display: block; font-size: 12px; color: var(--c-text-2); overflow-wrap: anywhere; }
+  button { flex: none; font-size: 13px; }
+}
+
 .vazio { margin: 0; font-size: 13px; color: var(--c-text-2); }
 
 .badge-status {
