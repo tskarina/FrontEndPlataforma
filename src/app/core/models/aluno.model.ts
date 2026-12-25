@@ -49,7 +49,23 @@ export interface AcompanhamentoComportamento {
   emAcompanhamento: boolean;
 }
 
+export interface DisciplinaAcompanhada {
+  idDisciplina: number;
+  nome: string;
+  bimestre: number | null;
+  valor: number | null;
+  anterior: number | null;
+  emQueda: boolean;
+  situacao: Situacao;
+}
+
+export interface AcompanhamentoAprendizagem {
+  seAplica: boolean;
+  disciplinas: DisciplinaAcompanhada[];
+}
+
 export interface Acompanhamento {
+  aprendizagem: AcompanhamentoAprendizagem;
   idAluno: number;
   comportamento: AcompanhamentoComportamento;
 }

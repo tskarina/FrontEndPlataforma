@@ -1,0 +1,9 @@
+.filtros { display: flex; flex-wrap: wrap; gap: 12px; padding: 8px 0 12px; }
+.filtros mat-form-field { flex: 1 1 140px; }
+.linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0;
+  border-bottom: 1px solid var(--c-border); }
+input { width: 72px; padding: 8px; text-align: center; font: inherit; color: var(--c-text);
+  background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 8px; }
+input:invalid { border-color: var(--c-error); }
+.aviso { color: var(--c-text-2); }
+.erro { color: var(--c-error); }

@@ -23,6 +23,8 @@ interface TurmaCard extends TurmaResponse {
   intervAbertas: number;
 }
 
+import { TurmaNotasDialogComponent } from '../turma-notas-dialog/turma-notas-dialog.component';
+
 @Component({
   selector: 'app-turma-list',
   standalone: false,
@@ -51,6 +53,20 @@ export class TurmaListComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
   ) {}
+
+  /** Educação infantil não usa notas. */
+  usaNotas(t: { serie: string }): boolean {
+    return !['BERCARIO', 'MATERNAL_I', 'MATERNAL_II', 'JARDIM_I', 'JARDIM_II'].includes(t.serie);
+  }
+
+  abrirNotas(t: { id: number; nomeTurma: string }, evento: Event): void {
+    evento.stopPropagation();
+    this.dialog.open(TurmaNotasDialogComponent, {
+      data: { idTurma: t.id, nomeTurma: t.nomeTurma },
+      width: '480px',
+      maxWidth: '95vw',
+    });
+  }
 
   get isSecretaria(): boolean {
     return this.authService.getUsuarioLogado()?.role === 'SECRETARIA';

@@ -1,0 +1,37 @@
+<h2 mat-dialog-title>Notas · {{ data.nomeTurma }}</h2>
+
+<mat-dialog-content>
+  <div class="filtros">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Disciplina</mat-label>
+      <mat-select [(value)]="idDisciplina" (selectionChange)="carregar()">
+        <mat-option *ngFor="let d of disciplinas" [value]="d.id">{{ d.nome }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Bimestre</mat-label>
+      <mat-select [(value)]="bimestre" (selectionChange)="carregar()">
+        <mat-option *ngFor="let b of [1, 2, 3, 4]" [value]="b">{{ b }}º bimestre</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <mat-progress-bar mode="indeterminate" *ngIf="carregando"></mat-progress-bar>
+  <p class="aviso" *ngIf="!carregando && !disciplinas.length">Nenhuma disciplina com professor nesta turma.</p>
+  <p class="aviso" *ngIf="!carregando && disciplinas.length && !podeEditar">Somente consulta.</p>
+
+  <label class="linha" *ngFor="let a of alunos">
+    <span>{{ a.nomeAluno }}</span>
+    <input type="number" min="0" max="10" step="0.1" [(ngModel)]="a.valor" [readonly]="!podeEditar"
+      [attr.aria-label]="'Nota de ' + a.nomeAluno" placeholder="—" />
+  </label>
+  <p class="erro" *ngIf="temInvalida">As notas vão de 0 a 10.</p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>{{ podeEditar ? 'Cancelar' : 'Fechar' }}</button>
+  <button mat-flat-button *ngIf="podeEditar" (click)="salvar()"
+    [disabled]="salvando || carregando || temInvalida || !alunos.length">
+    {{ salvando ? 'Salvando…' : 'Salvar notas' }}
+  </button>
+</mat-dialog-actions>

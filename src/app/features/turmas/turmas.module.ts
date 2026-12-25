@@ -18,6 +18,7 @@ import { TurmaListComponent } from './turma-list/turma-list.component';
 import { TurmaRematriculaDialogComponent } from './turma-rematricula-dialog/turma-rematricula-dialog.component';
 import { TurmaAlunosDialogComponent } from './turma-alunos-dialog/turma-alunos-dialog.component';
 import { TurmaDialogComponent } from './turma-dialog/turma-dialog.component';
+import { TurmaNotasDialogComponent } from './turma-notas-dialog/turma-notas-dialog.component';
 
 @NgModule({
   declarations: [
@@ -25,6 +26,7 @@ import { TurmaDialogComponent } from './turma-dialog/turma-dialog.component';
     TurmaRematriculaDialogComponent,
     TurmaAlunosDialogComponent,
     TurmaDialogComponent,
+    TurmaNotasDialogComponent,
   ],
   imports: [
     CommonModule,
