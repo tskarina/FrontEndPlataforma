@@ -77,6 +77,12 @@
 
   </div>
 
+  <!-- Acompanhamento -->
+  <div class="historico-bloco" *ngIf="acompanhamento">
+    <p class="historico-titulo">Acompanhamento</p>
+    <app-anel-acompanhamento [dados]="acompanhamento.comportamento"></app-anel-acompanhamento>
+  </div>
+
   <!-- Histórico acadêmico -->
   <div class="historico-bloco" *ngIf="historico">
     <p class="historico-titulo">Histórico acadêmico</p>

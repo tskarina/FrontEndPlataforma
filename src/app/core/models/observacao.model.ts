@@ -6,6 +6,7 @@ export interface ObservacaoResponse {
   idDisciplina?: number;
   escopo: 'INDIVIDUAL' | 'TURMA';
   categoria: 'COMPORTAMENTO' | 'APRENDIZAGEM' | 'SAUDE';
+  nivel?: 'POSITIVA' | 'ATENCAO' | 'PREOCUPANTE' | 'URGENTE' | null;
   dataObservacao: string;
   descricao: string;
   criadoEm: string;
@@ -21,6 +22,7 @@ export interface SujeitoResponse {
 
 export interface AtualizarObservacaoRequest {
   categoria: string;
+  nivel?: string | null;
   descricao: string;
 }
 
@@ -31,6 +33,7 @@ export interface CriarObservacaoRequest {
   idDisciplina?: number;
   escopo: string;
   categoria: string;
+  nivel?: string | null;
   dataObservacao: string;
   descricao: string;
   sujeitos: { idAluno: number; papel: string }[];

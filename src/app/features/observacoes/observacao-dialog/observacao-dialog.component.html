@@ -20,6 +20,15 @@
     </mat-form-field>
   </div>
 
+  <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic" style="margin-bottom: 16px" *ngIf="pedeNivel">
+    <mat-label>Nível</mat-label>
+    <mat-select formControlName="nivel">
+      <mat-option *ngFor="let n of niveis" [value]="n.valor">{{ n.label }}</mat-option>
+    </mat-select>
+    <mat-hint>Define a cor do acompanhamento do aluno</mat-hint>
+    <mat-error>Selecione o nível</mat-error>
+  </mat-form-field>
+
   <mat-form-field appearance="outline" class="w-full">
     <mat-label>Turma</mat-label>
     <mat-select formControlName="idTurma">

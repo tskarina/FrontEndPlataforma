@@ -10,7 +10,7 @@ import { AlunoService } from '../../../core/services/aluno.service';
 import { ObservacaoService } from '../../../core/services/observacao.service';
 import { IntervencaoService } from '../../../core/services/intervencao.service';
 import { AuthService } from '../../../core/services/auth.service';
-import { AlunoResponse, HistoricoAluno, MatriculaAlunoResponse } from '../../../core/models/aluno.model';
+import { Acompanhamento, AlunoResponse, HistoricoAluno, MatriculaAlunoResponse } from '../../../core/models/aluno.model';
 import { ObservacaoResponse } from '../../../core/models/observacao.model';
 import { IntervencaoResponse } from '../../../core/models/intervencao.model';
 import { TurmaResponse } from '../../../core/models/turma.model';
@@ -52,6 +52,8 @@ export class AlunoDetalheComponent implements OnInit {
   timeline: TimelineItem[] = [];
   carregandoTimeline = false;
 
+  acompanhamento?: Acompanhamento;
+
   constructor(
     @Inject(MAT_BOTTOM_SHEET_DATA) data: AlunoDetalheData,
     private sheetRef: MatBottomSheetRef<AlunoDetalheComponent>,
@@ -70,6 +72,11 @@ export class AlunoDetalheComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (!this.isSecretaria) {
+      this.alunoService.acompanhamento(this.aluno.id).subscribe({
+        next: a => { this.acompanhamento = a; },
+      });
+    }
     this.alunoService.historico(this.aluno.id).subscribe({
       next: h => { this.historico = h; },
     });

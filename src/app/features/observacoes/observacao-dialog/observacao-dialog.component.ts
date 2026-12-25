@@ -36,6 +36,13 @@ export class ObservacaoDialogComponent implements OnInit {
   escopos = ['INDIVIDUAL', 'TURMA'];
   papeis = ['PROTAGONISTA', 'ENVOLVIDO'];
 
+  niveis = [
+    { valor: 'POSITIVA', label: 'Positiva' },
+    { valor: 'ATENCAO', label: 'Atenção' },
+    { valor: 'PREOCUPANTE', label: 'Preocupante' },
+    { valor: 'URGENTE', label: 'Urgente' },
+  ];
+
   labelCategoria: Record<string, string> = {
     COMPORTAMENTO: 'Comportamento',
     APRENDIZAGEM: 'Aprendizagem',
@@ -60,7 +67,8 @@ export class ObservacaoDialogComponent implements OnInit {
       dataObservacao: [obs?.dataObservacao ?? this.hoje, Validators.required],
       descricao: [obs?.descricao ?? '', [Validators.required, Validators.minLength(10)]],
       idAluno: [obs?.sujeitos?.[0]?.idAluno ?? null, Validators.required],
-      papel: [obs?.sujeitos?.[0]?.papel ?? 'PROTAGONISTA']
+      papel: [obs?.sujeitos?.[0]?.papel ?? 'PROTAGONISTA'],
+      nivel: [obs?.nivel ?? null]
     });
     if (obs) {
       this.form.get('escopo')?.disable();
@@ -69,6 +77,9 @@ export class ObservacaoDialogComponent implements OnInit {
     }
     this.form.get('escopo')?.valueChanges.subscribe(v => this.atualizarValidacaoAluno(v));
     this.atualizarValidacaoAluno(escopoInicial);
+    this.form.get('categoria')?.valueChanges.subscribe(() => this.atualizarValidacaoNivel());
+    this.form.get('escopo')?.valueChanges.subscribe(() => this.atualizarValidacaoNivel());
+    this.atualizarValidacaoNivel();
     this.form.get('idTurma')?.valueChanges.subscribe(id => {
       if (id) { this.carregarAlunosDaTurma(id); }
       this.form.get('idAluno')?.setValue(null);
@@ -89,6 +100,18 @@ export class ObservacaoDialogComponent implements OnInit {
     } else {
       ctrl?.clearValidators();
     }
+    ctrl?.updateValueAndValidity();
+  }
+
+  /** O nível só vale para comportamento de um aluno; em observação antiga continua opcional. */
+  get pedeNivel(): boolean {
+    const v = this.form.getRawValue();
+    return v.categoria === 'COMPORTAMENTO' && v.escopo === 'INDIVIDUAL';
+  }
+
+  private atualizarValidacaoNivel(): void {
+    const ctrl = this.form.get('nivel');
+    ctrl?.setValidators(this.pedeNivel && !this.modoEdicao ? Validators.required : null);
     ctrl?.updateValueAndValidity();
   }
 
@@ -128,6 +151,7 @@ export class ObservacaoDialogComponent implements OnInit {
       this.obsService.atualizar(this.data.observacaoParaEditar!.id, {
         categoria: v.categoria,
         descricao: v.descricao,
+        nivel: this.pedeNivel ? v.nivel : null,
       }).subscribe({
         next: () => {
           this.snack.open('Observação atualizada!', '', { duration: 3000 });
@@ -150,6 +174,7 @@ export class ObservacaoDialogComponent implements OnInit {
       idUsuario: this.data.idUsuario,
       idTurma: v.idTurma,
       categoria: v.categoria,
+      nivel: this.pedeNivel ? v.nivel : null,
       escopo: v.escopo,
       dataObservacao: v.dataObservacao,
       descricao: v.descricao,

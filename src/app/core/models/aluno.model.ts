@@ -35,3 +35,21 @@ export interface CriarAlunoRequest {
   nomeResponsavel?: string;
   telefoneResponsavel?: string;
 }
+
+export type Situacao = 'SEM_DADOS' | 'VERDE' | 'AMARELO' | 'LARANJA' | 'VERMELHO';
+
+export interface AcompanhamentoComportamento {
+  situacao: Situacao;
+  positivas: number;
+  atencao: number;
+  preocupantes: number;
+  urgentes: number;
+  semClassificacao: number;
+  dias: number;
+  emAcompanhamento: boolean;
+}
+
+export interface Acompanhamento {
+  idAluno: number;
+  comportamento: AcompanhamentoComportamento;
+}
