@@ -23,6 +23,7 @@ interface TurmaCard extends TurmaResponse {
   intervAbertas: number;
 }
 
+import { PAPEIS_CONSELHO } from '../../../core/guards/conselho.guard';
 import { TurmaNotasDialogComponent } from '../turma-notas-dialog/turma-notas-dialog.component';
 
 import { TurmaChamadaDialogComponent } from '../turma-chamada-dialog/turma-chamada-dialog.component';
@@ -88,6 +89,10 @@ export class TurmaListComponent implements OnInit {
       width: '480px',
       maxWidth: '95vw',
     });
+  }
+
+  get veConselho(): boolean {
+    return PAPEIS_CONSELHO.includes(this.authService.getUsuarioLogado()?.role ?? '');
   }
 
   get isSecretaria(): boolean {

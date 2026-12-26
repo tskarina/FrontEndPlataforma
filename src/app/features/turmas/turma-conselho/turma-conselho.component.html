@@ -1,0 +1,98 @@
+<button mat-button class="btn-voltar" (click)="voltar()">
+  <mat-icon>arrow_back</mat-icon> Turmas
+</button>
+
+<header class="topo">
+  <div>
+    <h1>Conselho de classe<ng-container *ngIf="conselho as c"> · {{ c.nomeTurma }}</ng-container></h1>
+    <p *ngIf="conselho as c">{{ labelSerie(c.serie) }} · {{ c.anoLetivo }} · Uso interno</p>
+  </div>
+  <button mat-stroked-button class="btn-pdf" *ngIf="conselho" (click)="baixarPdf()" [disabled]="baixando || editando !== null"
+    [matTooltip]="editando !== null ? 'Salve ou cancele o encaminhamento antes' : ''">
+    <mat-icon>picture_as_pdf</mat-icon> {{ baixando ? 'Gerando…' : 'PDF interno' }}
+  </button>
+</header>
+
+<div class="bimestres" role="group" aria-label="Bimestre">
+  <button type="button" *ngFor="let b of bimestres" [attr.aria-pressed]="b === bimestre" [disabled]="salvando" (click)="trocar(b)">
+    {{ b }}º bimestre
+  </button>
+</div>
+
+<mat-progress-bar mode="indeterminate" *ngIf="carregando" aria-label="Carregando conselho"></mat-progress-bar>
+
+<div class="estado" *ngIf="erro" role="alert">
+  <p>Não foi possível carregar o conselho.</p>
+  <button mat-stroked-button (click)="carregar()">Tentar de novo</button>
+</div>
+
+<ng-container *ngIf="conselho as c">
+  <div class="periodo">
+    <ng-container *ngIf="!mudandoFim; else formFim">
+      <span>{{ dataBr(c.inicio) }} a {{ dataBr(c.fim) }}<ng-container *ngIf="c.emAndamento"> · ainda não terminou</ng-container></span>
+      <button mat-button (click)="abrirFim()">Mudar o fim</button>
+    </ng-container>
+    <ng-template #formFim>
+      <label>Último dia do {{ c.bimestre }}º bimestre
+        <input type="date" [(ngModel)]="novoFim" />
+      </label>
+      <button mat-flat-button (click)="salvarFim()" [disabled]="salvando || !novoFim">Salvar</button>
+      <button mat-button (click)="mudandoFim = false" [disabled]="salvando">Cancelar</button>
+      <small>Vale para todas as turmas de {{ c.anoLetivo }}. O bimestre seguinte começa no outro dia.</small>
+    </ng-template>
+  </div>
+
+  <h2>Para discutir <small>{{ paraDiscutir.length }} de {{ c.alunos.length }} alunos</small></h2>
+  <p class="vazio" *ngIf="!paraDiscutir.length">
+    {{ c.alunos.length ? 'Nenhum aluno pedindo atenção neste bimestre.' : 'Nenhum aluno nesta turma.' }}
+  </p>
+
+  <article class="aluno" *ngFor="let l of paraDiscutir; trackBy: porAluno">
+    <div class="nome">
+      <a [routerLink]="['/alunos', l.idAluno]">{{ l.nomeAluno }}</a>
+      <span>{{ rotulo(l) }}</span>
+    </div>
+    <ng-container *ngIf="l.motivos.length">
+      <h3>Motivo</h3>
+      <ul><li *ngFor="let m of l.motivos">{{ m }}</li></ul>
+    </ng-container>
+    <h3>Já foi feito</h3>
+    <p *ngIf="!l.feito.length">Nenhuma intervenção registrada.</p>
+    <ul *ngIf="l.feito.length">
+      <li *ngFor="let a of l.feito">{{ dataBr(a.data) }}: {{ a.descricao }} <small>({{ situacaoDaAcao(a) }})</small></li>
+    </ul>
+    <h3>Encaminhamento</h3>
+    <ng-container *ngTemplateOutlet="encaminhamento; context: { $implicit: l }"></ng-container>
+  </article>
+
+  <ng-container *ngIf="demais.length">
+    <h2>Demais alunos</h2>
+    <article class="aluno curto" *ngFor="let l of demais; trackBy: porAluno">
+      <div class="nome">
+        <a [routerLink]="['/alunos', l.idAluno]">{{ l.nomeAluno }}</a>
+        <span>{{ rotulo(l) }}</span>
+      </div>
+      <ng-container *ngTemplateOutlet="encaminhamento; context: { $implicit: l }"></ng-container>
+    </article>
+  </ng-container>
+</ng-container>
+
+<ng-template #encaminhamento let-l>
+  <ng-container *ngIf="editando === l.idAluno; else leitura">
+    <textarea rows="3" maxlength="1000" [(ngModel)]="texto" [disabled]="salvando"
+      [attr.aria-label]="'Encaminhamento de ' + l.nomeAluno" placeholder="O que ficou decidido, quem faz e até quando"></textarea>
+    <div class="botoes">
+      <button mat-flat-button (click)="salvar(l)" [disabled]="salvando">{{ salvando ? 'Salvando…' : 'Salvar' }}</button>
+      <button mat-button (click)="cancelar()" [disabled]="salvando">Cancelar</button>
+    </div>
+  </ng-container>
+  <ng-template #leitura>
+    <p class="decidido" *ngIf="l.encaminhamento">{{ l.encaminhamento }}
+      <small>{{ l.encaminhadoPor }}, {{ l.encaminhadoEm | date: 'dd/MM/yyyy' }}</small>
+    </p>
+    <button mat-button class="btn-escrever" (click)="editar(l)" [disabled]="salvando"
+      [attr.aria-label]="(l.encaminhamento ? 'Alterar' : 'Escrever') + ' encaminhamento de ' + l.nomeAluno">
+      <mat-icon>edit</mat-icon> {{ l.encaminhamento ? 'Alterar' : 'Escrever encaminhamento' }}
+    </button>
+  </ng-template>
+</ng-template>

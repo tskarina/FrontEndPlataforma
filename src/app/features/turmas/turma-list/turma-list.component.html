@@ -51,6 +51,10 @@
               (click)="abrirNotas(t, $event)" matTooltip="Notas da turma" aria-label="Abrir notas da turma">
               <mat-icon>grading</mat-icon>
             </button>
+            <a mat-icon-button class="btn-relatorio" *ngIf="veConselho" [routerLink]="['/turmas', t.id, 'conselho']"
+              (click)="$event.stopPropagation()" matTooltip="Conselho de classe" aria-label="Abrir conselho de classe da turma">
+              <mat-icon>groups</mat-icon>
+            </a>
             <button mat-icon-button class="btn-relatorio" *ngIf="!isSecretaria"
               (click)="baixarRelatorioPdf(t, $event)" [disabled]="baixandoRelatorio[t.id]"
               matTooltip="Baixar relatório da turma (PDF)" aria-label="Baixar relatório da turma em PDF">

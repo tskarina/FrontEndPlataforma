@@ -21,6 +21,7 @@ import { TurmaDialogComponent } from './turma-dialog/turma-dialog.component';
 import { TurmaMapaDialogComponent } from './turma-mapa-dialog/turma-mapa-dialog.component';
 import { AnelAcompanhamentoComponent } from '../../shared/components/anel-acompanhamento/anel-acompanhamento.component';
 import { TurmaChamadaDialogComponent } from './turma-chamada-dialog/turma-chamada-dialog.component';
+import { TurmaConselhoComponent } from './turma-conselho/turma-conselho.component';
 import { TurmaNotasDialogComponent } from './turma-notas-dialog/turma-notas-dialog.component';
 
 @NgModule({
@@ -32,6 +33,7 @@ import { TurmaNotasDialogComponent } from './turma-notas-dialog/turma-notas-dial
     TurmaNotasDialogComponent,
     TurmaChamadaDialogComponent,
     TurmaMapaDialogComponent,
+    TurmaConselhoComponent,
   ],
   imports: [
     CommonModule,
