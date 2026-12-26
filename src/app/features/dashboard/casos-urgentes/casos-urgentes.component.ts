@@ -44,6 +44,7 @@ export class CasosUrgentesComponent implements OnInit {
     const prazo = c.prazo ? c.prazo.substring(8, 10) + '/' + c.prazo.substring(5, 7) : '';
     switch (c.andamento) {
       case 'SEM_INTERVENCAO': return 'Sem intervenção';
+      case 'NAO_RESOLVEU': return 'Não resolveu';
       case 'PRAZO_VENCIDO': return `Prazo vencido em ${prazo}`;
       case 'ABERTA': return 'Intervenção aberta' + (prazo ? `, prazo ${prazo}` : ', sem prazo');
       default: return 'Intervenção em andamento' + (prazo ? `, prazo ${prazo}` : ', sem prazo');
@@ -52,10 +53,11 @@ export class CasosUrgentesComponent implements OnInit {
 
   icone(c: CasoUrgente): string {
     if (c.andamento === 'SEM_INTERVENCAO') return 'priority_high';
+    if (c.andamento === 'NAO_RESOLVEU') return 'replay';
     return c.andamento === 'PRAZO_VENCIDO' ? 'event_busy' : 'handshake';
   }
 
   parado(c: CasoUrgente): boolean {
-    return c.andamento === 'SEM_INTERVENCAO' || c.andamento === 'PRAZO_VENCIDO';
+    return ['SEM_INTERVENCAO', 'NAO_RESOLVEU', 'PRAZO_VENCIDO'].includes(c.andamento);
   }
 }

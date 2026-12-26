@@ -32,7 +32,7 @@ export interface CasoUrgente {
   nomeTurma: string | null;
   dataRegistro: string;
   dias: number;
-  andamento: 'SEM_INTERVENCAO' | 'PRAZO_VENCIDO' | 'ABERTA' | 'EM_ANDAMENTO';
+  andamento: 'SEM_INTERVENCAO' | 'NAO_RESOLVEU' | 'PRAZO_VENCIDO' | 'ABERTA' | 'EM_ANDAMENTO';
   prazo: string | null;
 }
 
