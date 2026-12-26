@@ -23,11 +23,21 @@
   <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic" style="margin-bottom: 16px" *ngIf="pedeNivel">
     <mat-label>Nível</mat-label>
     <mat-select formControlName="nivel">
-      <mat-option *ngFor="let n of niveis" [value]="n.valor">{{ n.label }}</mat-option>
+      <mat-select-trigger>{{ nivelEscolhido?.label }}</mat-select-trigger>
+      <mat-option *ngFor="let n of niveis" [value]="n.valor" class="opcao-nivel">
+        <strong>{{ n.label }}</strong>
+        <small>{{ n.criterio }}. Ex.: {{ n.exemplos }}</small>
+      </mat-option>
     </mat-select>
-    <mat-hint>Define a cor do acompanhamento do aluno</mat-hint>
+    <mat-hint>{{ nivelEscolhido ? nivelEscolhido.criterio + '. Ex.: ' + nivelEscolhido.exemplos : 'Define a cor do acompanhamento do aluno' }}</mat-hint>
     <mat-error>Selecione o nível</mat-error>
   </mat-form-field>
+
+  <div class="lembrete-urgente" role="status" *ngIf="pedeNivel && nivelEscolhido?.valor === 'URGENTE'">
+    <mat-icon>priority_high</mat-icon>
+    <p>Se há risco, avise a orientação ou a direção agora: este registro não substitui o aviso.
+      Suspeita de violência ou abuso segue o protocolo da escola e deve ser comunicada ao Conselho Tutelar.</p>
+  </div>
 
   <mat-form-field appearance="outline" class="w-full">
     <mat-label>Turma</mat-label>

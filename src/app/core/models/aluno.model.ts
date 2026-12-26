@@ -67,6 +67,8 @@ export interface AcompanhamentoComportamento {
   preocupantes: number;
   urgentes: number;
   semClassificacao: number;
+  /** Quantas pessoas fizeram os registros que pedem atenção. */
+  autores: number;
   dias: number;
   emAcompanhamento: boolean;
   idObservacaoPrincipal?: number;

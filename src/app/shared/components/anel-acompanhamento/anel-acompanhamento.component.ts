@@ -160,7 +160,7 @@ export class AnelAcompanhamentoComponent {
   /** O que explica a cor: só o que pede atenção. */
   get motivos(): string[] {
     const pede = (s: Situacao) => ORDEM.indexOf(s) >= ORDEM.indexOf('AMARELO');
-    const comportamento = pede(this.dados.situacao) ? [`Atitudinal: ${this.contagem}`] : [];
+    const comportamento = pede(this.dados.situacao) ? [`Atitudinal: ${this.contagem}${this.autores}`] : [];
     const frequencia = this.frequencia && pede(this.frequencia.situacao) ? [`Frequência: ${this.presenca}`] : [];
     return [...comportamento, ...frequencia, ...this.disciplinas.filter(d => pede(d.situacao)).map(d => `${d.nome}: ${this.nota(d)}`)];
   }
@@ -176,8 +176,15 @@ export class AnelAcompanhamentoComponent {
 
   get registros(): string {
     return this.contagem
-      ? `${this.contagem} nos últimos ${this.dados.dias} dias`
+      ? `${this.contagem} nos últimos ${this.dados.dias} dias${this.autores}`
       : `Nenhum registro nos últimos ${this.dados.dias} dias`;
+  }
+
+  /** Vários olhares pesam mais que vários registros da mesma pessoa. Com um registro só, não há o que comparar. */
+  private get autores(): string {
+    const d = this.dados;
+    if (d.urgentes + d.preocupantes + d.atencao < 2 || !d.autores) return '';
+    return ` (alertas de ${d.autores} ${d.autores === 1 ? 'pessoa' : 'pessoas'})`;
   }
 
   private get contagem(): string {

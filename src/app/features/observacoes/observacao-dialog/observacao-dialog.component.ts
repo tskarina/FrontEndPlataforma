@@ -22,6 +22,15 @@ export interface ObservacaoDialogData {
   selector: 'app-observacao-dialog',
   standalone: false,
   templateUrl: './observacao-dialog.component.html',
+  styles: [`
+    .opcao-nivel { padding-top: 8px; padding-bottom: 8px; }
+    .opcao-nivel strong, .opcao-nivel small { display: block; line-height: 1.4; }
+    .opcao-nivel small { font-size: 12px; color: var(--c-text-2); }
+    .lembrete-urgente { display: flex; gap: 8px; margin-bottom: 16px; padding: 12px; border: 1px solid var(--c-nivel-vermelho);
+      border-radius: 10px; font-size: 13px; color: var(--c-text); }
+    .lembrete-urgente mat-icon { flex: none; color: var(--c-nivel-vermelho); }
+    .lembrete-urgente p { margin: 0; }
+  `],
 })
 export class ObservacaoDialogComponent implements OnInit {
   form: FormGroup;
@@ -36,12 +45,17 @@ export class ObservacaoDialogComponent implements OnInit {
   escopos = ['INDIVIDUAL', 'TURMA'];
   papeis = ['PROTAGONISTA', 'ENVOLVIDO'];
 
+  /** O critério ajuda pessoas diferentes a escolher o mesmo nível para o mesmo fato. */
   niveis = [
-    { valor: 'POSITIVA', label: 'Positiva' },
-    { valor: 'ATENCAO', label: 'Atenção' },
-    { valor: 'PREOCUPANTE', label: 'Preocupante' },
-    { valor: 'URGENTE', label: 'Urgente' },
+    { valor: 'POSITIVA', label: 'Positiva', criterio: 'Merece ser reconhecido', exemplos: 'ajudou um colega, cumpriu um combinado' },
+    { valor: 'ATENCAO', label: 'Atenção', criterio: 'Atrapalhou, mas se resolveu na aula', exemplos: 'conversa fora de hora, esqueceu o material' },
+    { valor: 'PREOCUPANTE', label: 'Preocupante', criterio: 'Repete ou prejudicou alguém', exemplos: 'ofensa a colega, recusa constante, isolamento' },
+    { valor: 'URGENTE', label: 'Urgente', criterio: 'Há risco ou precisa de ação hoje', exemplos: 'agressão física, ameaça, sinal de bullying' },
   ];
+
+  get nivelEscolhido() {
+    return this.niveis.find(n => n.valor === this.form.value.nivel);
+  }
 
   labelCategoria: Record<string, string> = {
     COMPORTAMENTO: 'Atitudinal',
