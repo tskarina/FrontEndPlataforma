@@ -16,9 +16,24 @@ export class DashboardService {
     return this.http.get<PendenciasResponse>(`${this.api}/pendencias`);
   }
 
+  /** Só a direção: registros urgentes sem desfecho e o que está sendo feito. */
+  casosUrgentes(): Observable<CasoUrgente[]> {
+    return this.http.get<CasoUrgente[]>(`${this.api}/casos-urgentes`);
+  }
+
   resumo(idInstituicao: number): Observable<DashboardResponse> {
     return this.http.get<DashboardResponse>(`${this.api}?idInstituicao=${idInstituicao}`);
   }
+}
+
+export interface CasoUrgente {
+  idAluno: number;
+  nomeAluno: string;
+  nomeTurma: string | null;
+  dataRegistro: string;
+  dias: number;
+  andamento: 'SEM_INTERVENCAO' | 'PRAZO_VENCIDO' | 'ABERTA' | 'EM_ANDAMENTO';
+  prazo: string | null;
 }
 
 export interface ExemploPendencia {

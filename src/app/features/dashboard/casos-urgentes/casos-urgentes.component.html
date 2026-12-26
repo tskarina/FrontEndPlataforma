@@ -1,0 +1,41 @@
+<section class="urg" aria-labelledby="urg-titulo">
+
+  <div class="urg-topo">
+    <h2 id="urg-titulo">Casos urgentes</h2>
+    <span *ngIf="casos.length">{{ casos.length === 1 ? '1 aluno' : casos.length + ' alunos' }}</span>
+  </div>
+
+  <p class="urg-aviso" *ngIf="carregando">Carregando…</p>
+
+  <p class="urg-aviso" *ngIf="erro" role="alert">
+    Não foi possível carregar os casos urgentes.
+    <button mat-button (click)="carregar()">Tentar de novo</button>
+  </p>
+
+  <ng-container *ngIf="!carregando && !erro">
+    <p class="urg-aviso">
+      {{ casos.length ? 'Registro atitudinal urgente nos últimos 60 dias, ainda sem desfecho.'
+                      : 'Nenhum registro urgente sem desfecho nos últimos 60 dias.' }}
+    </p>
+
+    <ul *ngIf="casos.length">
+      <li *ngFor="let c of todos ? casos : (casos | slice:0:VISIVEIS)">
+        <a class="urg-linha" [routerLink]="['/alunos', c.idAluno]">
+          <span class="urg-aluno">
+            <strong>{{ c.nomeAluno }}</strong>
+            <small>{{ c.nomeTurma ?? 'Sem turma' }} · registro {{ quando(c) }}</small>
+          </span>
+          <span class="urg-andamento" [class.parado]="parado(c)">
+            <mat-icon aria-hidden="true">{{ icone(c) }}</mat-icon>{{ andamento(c) }}
+          </span>
+          <mat-icon class="urg-seta" aria-hidden="true">chevron_right</mat-icon>
+        </a>
+      </li>
+    </ul>
+
+    <button mat-button *ngIf="!todos && casos.length > VISIVEIS" (click)="todos = true">
+      Ver todos ({{ casos.length }})
+    </button>
+  </ng-container>
+
+</section>
