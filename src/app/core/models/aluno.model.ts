@@ -72,6 +72,17 @@ export interface AcompanhamentoComportamento {
   dias: number;
   emAcompanhamento: boolean;
   idObservacaoPrincipal?: number;
+  /** Da mais antiga à mais nova. */
+  registros: RegistroAtitudinal[];
+}
+
+export interface RegistroAtitudinal {
+  id: number;
+  data: string;
+  /** Ausente nas observações de antes da classificação. */
+  nivel?: 'POSITIVA' | 'ATENCAO' | 'PREOCUPANTE' | 'URGENTE';
+  descricao: string;
+  autor?: string;
 }
 
 export interface DisciplinaAcompanhada {

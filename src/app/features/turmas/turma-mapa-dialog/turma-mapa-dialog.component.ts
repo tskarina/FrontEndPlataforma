@@ -9,7 +9,7 @@ export interface TurmaMapaDialogData {
 }
 
 const ROTULOS: Record<string, string> = {
-  VERMELHO: 'Prioridade', LARANJA: 'Atenção', AMARELO: 'Acompanhar', VERDE: 'Em dia', SEM_DADOS: 'Sem dados',
+  VERMELHO: 'Agir agora', LARANJA: 'Planejar ação', AMARELO: 'Acompanhar', VERDE: 'Em dia', SEM_DADOS: 'Sem dados',
 };
 
 @Component({

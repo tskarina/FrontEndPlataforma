@@ -186,11 +186,11 @@ export class AlunoPerfilComponent implements OnInit, OnDestroy {
       .reduce((x, y) => ORDEM.indexOf(y) > ORDEM.indexOf(x) ? y : x);
   }
 
-  /** "Situação: Prioridade ao abrir → Acompanhar agora" */
+  /** "Situação ao abrir: Agir agora → hoje: Acompanhar" */
   antesEDepois(i: IntervencaoHistorico): string {
     const agora = this.situacaoAgora;
     if (!i.situacaoInicial || !agora) return '';
-    return `${this.isProfessor ? 'Atitudinal' : 'Situação'}: ${APARENCIA[i.situacaoInicial].rotulo} ao abrir → ${APARENCIA[agora].rotulo} agora`;
+    return `${this.isProfessor ? 'Atitudinal' : 'Situação'} ao abrir: ${APARENCIA[i.situacaoInicial].rotulo} → hoje: ${APARENCIA[agora].rotulo}`;
   }
 
   /** Prazo enquanto está aberta; resultado depois de concluída. */
