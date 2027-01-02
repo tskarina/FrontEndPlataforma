@@ -168,7 +168,168 @@
   &:hover { text-decoration: underline; }
 }
 
+// ── Alternar modo (professor) ────────────────────────────
+
+.btn-modo {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--c-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+
+  &:hover { background: color-mix(in srgb, var(--c-primary) 10%, transparent); }
+  &:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+}
+
+.oqf-resumo + .btn-modo { margin-left: 12px; }
+
+// ── Modo foco ────────────────────────────────────────────
+
+.foco { display: flex; flex-direction: column; gap: 12px; }
+
+.foco-cartao,
+.foco-fim {
+  padding: 20px;
+  border-radius: 14px;
+  border: 1px solid var(--c-border);
+  background: color-mix(in srgb, var(--c-text-2) 4%, transparent);
+}
+
+.foco-cartao.alta { border-color: color-mix(in srgb, var(--c-accent) 45%, transparent); }
+
+.foco-origem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--c-text-2);
+
+  .item-icone { width: 30px; height: 30px; }
+  .item-icone mat-icon { font-size: 18px; width: 18px; height: 18px; }
+}
+
+.foco-nome {
+  margin: 14px 0 4px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--c-text);
+}
+
+.foco-detalhe { margin: 0; font-size: 14px; color: var(--c-text-2); }
+
+.foco-acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+.foco-fim {
+  text-align: center;
+
+  > mat-icon { color: var(--c-primary); font-size: 32px; width: 32px; height: 32px; }
+  .foco-nome { margin-top: 6px; font-size: 17px; }
+  .foco-acoes { justify-content: center; }
+}
+
+.foco-rodape { display: flex; align-items: center; gap: 10px; }
+
+.btn-voltar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-text-2);
+  cursor: pointer;
+
+  &:hover:not(:disabled) { background: color-mix(in srgb, var(--c-text-2) 10%, transparent); }
+  &:disabled { opacity: .35; cursor: default; }
+  &:focus-visible { outline: 2px solid var(--c-primary); }
+}
+
+.foco-progresso { font-size: 13px; color: var(--c-text-2); white-space: nowrap; }
+
+.foco-barra {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--c-text-2) 15%, transparent);
+  overflow: hidden;
+}
+
+.foco-barra-cheia { height: 100%; background: var(--c-primary); transition: width .25s ease; }
+
+// ── Modo cards ───────────────────────────────────────────
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.card-num {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+
+  &:hover { background: color-mix(in srgb, var(--c-text-2) 6%, transparent); }
+  &:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+
+  &.ativo {
+    border-color: var(--c-primary);
+    background: color-mix(in srgb, var(--c-primary) 8%, transparent);
+  }
+
+  .item-icone { width: 30px; height: 30px; }
+  .item-icone mat-icon { font-size: 18px; width: 18px; height: 18px; }
+}
+
+.card-topo { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+
+.card-urgente {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-accent);
+}
+
+.card-valor {
+  margin-top: 4px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--c-text);
+}
+
+.card-rotulo { font-size: 13px; color: var(--c-text-2); }
+
+.painel-desc { margin: 0 0 10px; font-size: 13px; color: var(--c-text-2); }
+
 @media (max-width: 600px) {
   .oqf { padding: 16px 14px; }
   .item-corpo { padding-left: 4px; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .foco-cartao, .foco-fim { padding: 16px; }
+  .foco-acoes > * { flex: 1 0 auto; white-space: nowrap; }
 }

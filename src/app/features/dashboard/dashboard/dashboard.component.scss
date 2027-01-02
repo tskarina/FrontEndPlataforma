@@ -24,7 +24,7 @@
 }
 
 .dash-sub {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--c-text-2);
   margin: 0;
   text-transform: capitalize;
@@ -56,23 +56,24 @@
   100% { background-position: -200% 0; }
 }
 
-// ── Metric card ───────────────────────────────────────────────────────────
+// ── Metric card: visual calmo, cor só onde tem significado ───────────────────────────────────────────────────────────
 .metric-card {
   border-radius: 14px !important;
   background: var(--c-surface) !important;
   border: 1px solid var(--c-border) !important;
-  border-top: 3px solid var(--c-primary) !important;
-  box-shadow: 0 2px 8px var(--c-shadow) !important;
+  box-shadow: none !important;
   transition: transform .2s, box-shadow .2s;
   animation: cardIn .35s ease both;
 
   &:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 6px 20px var(--c-shadow-md) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px var(--c-shadow) !important;
   }
 
+  // "Pede atenção" (intervenções abertas, notificações): fundo âmbar suave
   &.destaque {
-    border-top-color: var(--c-accent) !important;
+    background: color-mix(in srgb, var(--c-accent-lt) 70%, var(--c-surface)) !important;
+    border-color: color-mix(in srgb, var(--c-accent) 30%, var(--c-border)) !important;
   }
 
   mat-card-content {
@@ -116,7 +117,7 @@
 .metric-num {
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 32px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--c-text);
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -124,7 +125,7 @@
 }
 
 .metric-label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--c-text-2);
   text-transform: none;
@@ -133,17 +134,13 @@
 
 // ── Secretaria card variants ───────────────────────────────────────────────
 .dash-secao {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--c-text-2);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c-text);
   text-transform: none;
   letter-spacing: 0;
   margin: 0 0 16px;
 }
-
-.card-ativos    { border-top-color: #22c55e !important; }
-.card-transferidos { border-top-color: #f59e0b !important; }
-.card-inativos  { border-top-color: #ef4444 !important; }
 
 .grafico-card {
   border-radius: 14px !important;
@@ -262,19 +259,19 @@
   font-variant-numeric: tabular-nums;
 }
 
-.badge-critico {
+.badge-critico, .badge-andamento {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 22px;
   height: 22px;
   border-radius: 11px;
-  background: #e67e22;
-  color: #fff;
   font-size: 12px;
   font-weight: 700;
   padding: 0 6px;
 }
+
+.badge-critico { background: #e67e22; color: #fff; }
 
 .text-ok {
   color: var(--c-text-2);
@@ -282,9 +279,6 @@
 }
 
 // ── Orientador ─────────────────────────────────────────────────────────────
-
-.card-interv-abertas  { border-top-color: #e67e22 !important; }
-.card-concluidas      { border-top-color: #22c55e !important; }
 
 .icon-interv-abertas {
   background: color-mix(in srgb, #e67e22 12%, transparent) !important;
@@ -297,17 +291,8 @@
 }
 
 .badge-andamento {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 22px;
-  height: 22px;
-  border-radius: 11px;
   background: color-mix(in srgb, #3b82f6 18%, transparent);
   color: #1d4ed8;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 0 6px;
 }
 
 .orient-grid {
@@ -315,8 +300,6 @@
 }
 
 // ── Coordenador ────────────────────────────────────────────────────────────
-
-.card-andamento { border-top-color: #3b82f6 !important; }
 
 .icon-andamento {
   background: color-mix(in srgb, #3b82f6 12%, transparent) !important;
@@ -449,39 +432,19 @@
 .aviso-titulo { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: var(--c-text); }
 .aviso-texto { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--c-text-2); }
 
-// ── Visual calmo: cor só onde tem significado ────────────────────────────
-.metric-card {
-  border-top: 1px solid var(--c-border) !important;
-  box-shadow: none !important;
+// ── Botão flutuante "Nova observação" ─────────────────────
 
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 14px var(--c-shadow) !important;
-  }
-
-  // "Pede atenção" (intervenções abertas, notificações): fundo âmbar suave
-  &.destaque {
-    background: color-mix(in srgb, var(--c-accent-lt) 70%, var(--c-surface)) !important;
-    border-color: color-mix(in srgb, var(--c-accent) 30%, var(--c-border)) !important;
-  }
+.fab-observacao {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 10;
+  background: var(--c-primary);
+  color: var(--mat-sys-on-primary);
 }
 
-.card-ativos, .card-transferidos, .card-inativos,
-.card-interv-abertas, .card-concluidas, .card-andamento {
-  border-top-color: var(--c-border) !important;
+@media (max-width: 600px) {
+  .fab-observacao { right: 16px; bottom: 16px; }
+  // espaço para o botão não cobrir o fim da página
+  .dashboard { padding-bottom: 72px; }
 }
-
-.metric-num { font-weight: 700; }
-
-.metric-label {
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.dash-secao {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--c-text);
-}
-
-.dash-sub { font-size: 14px; }

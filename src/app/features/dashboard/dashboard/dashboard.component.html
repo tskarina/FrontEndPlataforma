@@ -9,7 +9,7 @@
   </div>
 
   <!-- Pendências do dia, conforme o cargo -->
-  <app-o-que-fazer></app-o-que-fazer>
+  <app-o-que-fazer [modo]="isProfessor ? 'foco' : 'cards'"></app-o-que-fazer>
 
   <app-casos-urgentes *ngIf="isDiretor"></app-casos-urgentes>
 
@@ -547,3 +547,10 @@
   </ng-container>
 
 </div>
+
+<!-- Ação mais frequente de quem está em sala, sempre à mão -->
+<a mat-fab extended class="fab-observacao" *ngIf="isProfessor || isCoordenador || isOrientador"
+  routerLink="/observacoes" [queryParams]="{ novaObservacao: 'true' }">
+  <mat-icon>edit_note</mat-icon>
+  Nova observação
+</a>

@@ -2,9 +2,14 @@
 
   <div class="oqf-topo">
     <h2 id="oqf-titulo" class="oqf-titulo">O que fazer hoje</h2>
-    <span class="oqf-resumo" *ngIf="!carregando && !erro && itens.length">
+    <span class="oqf-resumo" *ngIf="!carregando && !erro && itens.length && modo !== 'foco'">
       {{ itens.length === 1 ? '1 assunto' : itens.length + ' assuntos' }}
     </span>
+    <button type="button" class="btn-modo" *ngIf="podeAlternar && !carregando && !erro && itens.length"
+      (click)="alternarModo()">
+      <mat-icon aria-hidden="true">{{ modo === 'foco' ? 'view_list' : 'filter_center_focus' }}</mat-icon>
+      {{ modo === 'foco' ? 'Ver em lista' : 'Um por vez' }}
+    </button>
   </div>
 
   <!-- Carregando -->
@@ -26,42 +31,117 @@
     <span>Tudo em dia. Nenhuma pendência para hoje.</span>
   </div>
 
-  <!-- Pendências -->
-  <ul class="oqf-lista" *ngIf="!carregando && !erro && itens.length">
-    <li *ngFor="let p of itens" class="item" [class.alta]="p.prioridade === 'ALTA'" [class.aberto]="abertos.has(p.tipo)">
+  <ng-container *ngIf="!carregando && !erro && itens.length">
 
-      <button type="button" class="item-cabeca" (click)="alternar(p)"
-        [attr.aria-expanded]="abertos.has(p.tipo)" [attr.aria-controls]="'oqf-' + p.tipo">
-        <span class="item-icone"><mat-icon>{{ icone(p) }}</mat-icon></span>
-        <span class="item-texto">
-          <span class="item-titulo">{{ p.titulo }}</span>
-          <span class="item-desc">{{ p.descricao }}</span>
-        </span>
-        <mat-icon class="item-seta" aria-hidden="true">expand_more</mat-icon>
-      </button>
+    <!-- ── Modo foco: um caso por vez ─────────────────── -->
+    <div class="foco" *ngIf="modo === 'foco'" aria-live="polite">
 
-      <div class="item-corpo" [id]="'oqf-' + p.tipo" *ngIf="abertos.has(p.tipo)">
-        <ul class="exemplos">
-          <li *ngFor="let e of p.exemplos | slice:0:exemplosVisiveis(p)" class="exemplo">
-            <span class="exemplo-texto">
-              <span class="exemplo-nome">{{ e.nome }}</span>
-              <span class="exemplo-detalhe">{{ e.detalhe }}</span>
-            </span>
-            <a mat-stroked-button class="btn-exemplo" [routerLink]="e.rota" [queryParams]="e.parametros"
-              [attr.aria-label]="acao(p) + ': ' + e.nome">
-              {{ acao(p) }}
-            </a>
-          </li>
-        </ul>
-        <button mat-button *ngIf="!p.rota && restantes(p) > 0 && !completos.has(p.tipo)" (click)="completos.add(p.tipo)">
-          Ver todos (mais {{ restantes(p) }})
-        </button>
-        <a class="ver-todos" *ngIf="p.rota" [routerLink]="p.rota" [queryParams]="p.parametros">
-          {{ restantes(p) > 0 ? 'Ver todos (mais ' + restantes(p) + ')' : 'Abrir a tela' }}
-          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
-        </a>
+      <div class="foco-cartao" *ngIf="casoAtual as c" [class.alta]="c.pendencia.prioridade === 'ALTA'">
+        <div class="foco-origem">
+          <span class="item-icone"><mat-icon>{{ icone(c.pendencia) }}</mat-icon></span>
+          <span>{{ rotulo(c.pendencia) }}</span>
+        </div>
+        <p class="foco-nome">{{ c.exemplo.nome }}</p>
+        <p class="foco-detalhe">{{ c.exemplo.detalhe }}</p>
+
+        <div class="foco-acoes">
+          <a mat-flat-button class="btn-resolver" [routerLink]="c.exemplo.rota" [queryParams]="c.exemplo.parametros"
+            (click)="marcarVisto(c)">
+            {{ acaoFoco(c.pendencia) }}
+          </a>
+          <button mat-stroked-button type="button" (click)="pular(c)">Pular</button>
+        </div>
       </div>
-    </li>
-  </ul>
+
+      <div class="foco-fim" *ngIf="filaTerminada" role="status">
+        <mat-icon>done_all</mat-icon>
+        <p class="foco-nome">Você passou por todos os casos de hoje.</p>
+        <p class="foco-detalhe" *ngIf="alemDaFila > 0">
+          Há mais {{ alemDaFila }} na lista completa.
+        </p>
+        <div class="foco-acoes">
+          <button mat-stroked-button type="button" (click)="recomecar()">Ver de novo</button>
+        </div>
+      </div>
+
+      <div class="foco-rodape" *ngIf="!filaTerminada">
+        <button type="button" class="btn-voltar" (click)="voltar()" [disabled]="posicao === 0"
+          aria-label="Caso anterior">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <span class="foco-progresso">{{ posicao + 1 }} de {{ fila.length }}</span>
+        <div class="foco-barra" aria-hidden="true">
+          <div class="foco-barra-cheia" [style.width.%]="(posicao / fila.length) * 100"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Modo cards: volume de cada assunto ─────────── -->
+    <ng-container *ngIf="modo === 'cards'">
+      <div class="cards" role="group" aria-label="Assuntos pendentes">
+        <button type="button" *ngFor="let p of itens" class="card-num"
+          [class.alta]="p.prioridade === 'ALTA'" [class.ativo]="selecionado === p.tipo"
+          [attr.aria-pressed]="selecionado === p.tipo" aria-controls="oqf-painel"
+          (click)="selecionar(p)">
+          <span class="card-topo">
+            <span class="item-icone"><mat-icon>{{ icone(p) }}</mat-icon></span>
+            <span class="card-urgente" *ngIf="p.prioridade === 'ALTA'">Urgente</span>
+          </span>
+          <span class="card-valor">{{ p.quantidade | number }}</span>
+          <span class="card-rotulo">{{ rotulo(p) }}</span>
+        </button>
+      </div>
+
+      <div class="cards-painel" id="oqf-painel" aria-live="polite" *ngIf="itemSelecionado as p">
+        <p class="painel-desc">{{ p.descricao }}</p>
+        <ng-container *ngTemplateOutlet="casos; context: { $implicit: p }"></ng-container>
+      </div>
+    </ng-container>
+
+    <!-- ── Modo lista: assuntos recolhíveis ───────────── -->
+    <ul class="oqf-lista" *ngIf="modo === 'lista'">
+      <li *ngFor="let p of itens" class="item" [class.alta]="p.prioridade === 'ALTA'" [class.aberto]="abertos.has(p.tipo)">
+
+        <button type="button" class="item-cabeca" (click)="alternar(p)"
+          [attr.aria-expanded]="abertos.has(p.tipo)" [attr.aria-controls]="'oqf-' + p.tipo">
+          <span class="item-icone"><mat-icon>{{ icone(p) }}</mat-icon></span>
+          <span class="item-texto">
+            <span class="item-titulo">{{ p.titulo }}</span>
+            <span class="item-desc">{{ p.descricao }}</span>
+          </span>
+          <mat-icon class="item-seta" aria-hidden="true">expand_more</mat-icon>
+        </button>
+
+        <div class="item-corpo" [id]="'oqf-' + p.tipo" *ngIf="abertos.has(p.tipo)">
+          <ng-container *ngTemplateOutlet="casos; context: { $implicit: p }"></ng-container>
+        </div>
+      </li>
+    </ul>
+
+  </ng-container>
 
 </section>
+
+<!-- Casos de uma pendência, com ação direta e link para a tela completa -->
+<ng-template #casos let-p>
+  <ul class="exemplos">
+    <li *ngFor="let e of exemplosVisiveis(p)" class="exemplo">
+      <span class="exemplo-texto">
+        <span class="exemplo-nome">{{ e.nome }}</span>
+        <span class="exemplo-detalhe">{{ e.detalhe }}</span>
+      </span>
+      <a mat-stroked-button class="btn-exemplo" [routerLink]="e.rota" [queryParams]="e.parametros"
+        [attr.aria-label]="acao(p) + ': ' + e.nome">
+        {{ acao(p) }}
+      </a>
+    </li>
+  </ul>
+  <button mat-button type="button" *ngIf="!p.rota && restantes(p) > 0 && !completos.has(p.tipo)"
+    (click)="completos.add(p.tipo)">
+    Ver todos (mais {{ restantes(p) }})
+  </button>
+  <a class="ver-todos" *ngIf="p.rota" [routerLink]="p.rota" [queryParams]="p.parametros">
+    {{ restantes(p) > 0 ? 'Ver todos (mais ' + restantes(p) + ')' : 'Abrir a tela' }}
+    <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+  </a>
+</ng-template>
